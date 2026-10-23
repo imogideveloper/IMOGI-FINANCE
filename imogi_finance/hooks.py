@@ -25,12 +25,39 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/imogi_finance/css/imogi_finance.css"
-# app_include_js = "/assets/imogi_finance/js/imogi_finance.js"
+# the desk-wide theme (ported from Auto Trust's design, trimmed to what this app owns: no Sales/Purchase
+# Order, Item, RFQ etc. styling, no Reset Data button) - served as it is, no build
+app_include_css = "/assets/imogi_finance/css/imogi_finance.bundle.css"
 # the sidebar's sections closed on opening (public/js/imogi_sidebar.js, served as it is: no build)
 # the budget requests turned off (Budget Control Settings): their menus hidden (imogi_sidebar.js)
 extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.budget_control_settings.boot"
-app_include_js = ["/assets/imogi_finance/js/imogi_sidebar.js", "/assets/imogi_finance/js/budget_names.js", "/assets/imogi_finance/js/budget_variance.js", "/assets/imogi_finance/js/tax_withholding.js"]
+app_include_js = [
+	"/assets/imogi_finance/js/imogi_sidebar.js",
+	"/assets/imogi_finance/js/budget_names.js",
+	"/assets/imogi_finance/js/budget_variance.js",
+	"/assets/imogi_finance/js/tax_withholding.js",
+	# generic desk UX polish (list views, reports, form chrome), served as-is: no build
+	"/assets/imogi_finance/js/list_view_columns.js",
+	"/assets/imogi_finance/js/list_avatar.js",
+	"/assets/imogi_finance/js/list_filter_fit.js",
+	"/assets/imogi_finance/js/list_quick_filters.js",
+	"/assets/imogi_finance/js/list_transient_filters.js",
+	"/assets/imogi_finance/js/report_chart_toggle.js",
+	"/assets/imogi_finance/js/report_fit_width.js",
+	"/assets/imogi_finance/js/report_view_fit.js",
+	"/assets/imogi_finance/js/report_filter_layout.js",
+	"/assets/imogi_finance/js/desktop_type_to_search.js",
+	"/assets/imogi_finance/js/form_sidebar_menu.js",
+	"/assets/imogi_finance/js/form_header.js",
+	"/assets/imogi_finance/js/form_title_room.js",
+	"/assets/imogi_finance/js/form_tabs_overflow.js",
+	"/assets/imogi_finance/js/image_view_cards.js",
+	"/assets/imogi_finance/js/form_utils.js",
+	"/assets/imogi_finance/js/form_smart_buttons.js",
+	"/assets/imogi_finance/js/data_exporter_fluent.js",
+	"/assets/imogi_finance/js/print_format_by_doc.js",
+	"/assets/imogi_finance/js/mobile_sidebar.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/imogi_finance/css/imogi_finance.css"
@@ -49,8 +76,9 @@ app_include_js = ["/assets/imogi_finance/js/imogi_sidebar.js", "/assets/imogi_fi
 # include js in doctype views
 # the Tax Invoice tab / section (tax_invoice_tab.js): served as it is, no build
 doctype_js = {
-	"Expense Request": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js"],
-	"Administrative Payment Voucher": ["public/js/document_view.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js"],
+	"Expense Request": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
+	"Administrative Payment Voucher": ["public/js/document_view.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
+	"Tax Invoice OCR Upload": "public/js/imf_layout.js",
 	"Tax Payment Batch": "public/js/document_view.js",
 	"Internal Charge": ["public/js/document_view.js", "public/js/approval_steps.js"],
 	"Transfer Application": ["public/js/document_view.js", "public/js/approval_steps.js"],
@@ -64,7 +92,7 @@ doctype_js = {
 	"Budget Control Settings": "public/js/budget_control_matrix.js",
 	"Additional Budget Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
 	"Budget Reclass Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
-	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js"],
+	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
 	"Sales Invoice": ["public/js/tax_invoice_tab.js", "public/js/customer_receipt_button.js"],
 	"Sales Order": "public/js/customer_receipt_button.js",
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
