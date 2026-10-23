@@ -200,9 +200,19 @@ def tax_invoice_fields(doctype):
 	Tax Invoice section (see tax_invoice_check); editable after submit: the tax invoice often comes later."""
 	meta = frappe.get_meta(doctype)
 	names = [df.fieldname for df in meta.fields]
-	before = names[names.index("payments_tab") - 1] if "payments_tab" in names else names[-1]
-	if before.startswith(("tax_invoice", "fp_")):  # already there
+	# Checked directly for the literal field this function creates, not via
+	# a startswith("tax_invoice", "fp_") guess at whatever field happened to
+	# precede the insertion point - that heuristic broke on Request for
+	# Quotation, which already carries an unrelated "tax_invoice_badge"
+	# field from elsewhere, so "before" landed on it and the subsequent
+	# names.index("tax_invoice_tab") raised ValueError since that field was
+	# never actually created here.
+	if "tax_invoice_tab" in names:  # already there - reinsert at the same spot
 		before = names[names.index("tax_invoice_tab") - 1]
+	elif "payments_tab" in names:
+		before = names[names.index("payments_tab") - 1]
+	else:
+		before = names[-1]
 	common = {"allow_on_submit": 1, "no_copy": 1, "print_hide": 1}
 	currency = "Company:company:default_currency"
 	fields = [
