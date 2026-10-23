@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-10-23 14:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-23 14:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Payment Voucher Settings",
+ "owner": "Administrator",
+ "states": [],
+ "track_changes": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "issingle": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "field_order": [
+  "posting_section",
+  "posting_by",
+  "posting_column",
+  "default_mode_of_payment",
+  "require_mode_of_payment"
+ ],
+ "fields": [
+  {
+   "fieldname": "posting_section",
+   "fieldtype": "Section Break",
+   "label": "Posting"
+  },
+  {
+   "fieldname": "posting_by",
+   "fieldtype": "Select",
+   "label": "Posted By",
+   "options": "Accounts team\nAccounts Manager only",
+   "default": "Accounts team",
+   "description": "Who posts an approved voucher (its Journal Entry): the accounts team (Accounts User, Accounts Manager), or Accounts Managers only"
+  },
+  {
+   "fieldname": "posting_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment",
+   "description": "A new voucher's, until changed"
+  },
+  {
+   "fieldname": "require_mode_of_payment",
+   "fieldtype": "Check",
+   "label": "Mode of Payment Required"
+  }
+ ]
+}

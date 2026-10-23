@@ -1,0 +1,266 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:cost_center",
+ "creation": "2026-10-17 23:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "level",
+  "cost_center",
+  "company",
+  "cost_center_group",
+  "scope",
+  "setting_column",
+  "is_active",
+  "rules_summary",
+  "has_all_accounts",
+  "has_expense_rules",
+  "approvers_summary",
+  "level_1_summary",
+  "level_2_summary",
+  "level_3_summary",
+  "tree_order",
+  "tree_depth",
+  "rules_section",
+  "approval_lines",
+  "coverage_section",
+  "coverage_html",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "level",
+   "fieldtype": "Select",
+   "label": "Level",
+   "options": "National\nBranch\nCost Center",
+   "default": "Cost Center",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "in_list_view": 0,
+   "in_standard_filter": 0,
+   "label": "Cost Center / Branch",
+   "options": "Cost Center",
+   "unique": 1,
+   "set_only_once": 1,
+   "depends_on": "eval:doc.level != \"National\"",
+   "mandatory_depends_on": "eval:doc.level != \"National\""
+  },
+  {
+   "fetch_from": "cost_center.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 0,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_center_group",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Cost Center",
+   "read_only": 1,
+   "in_list_view": 0,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "scope",
+   "fieldtype": "Data",
+   "label": "Scope",
+   "read_only": 1,
+   "in_list_view": 0,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "setting_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 0,
+   "in_standard_filter": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "rules_summary",
+   "fieldtype": "Data",
+   "label": "Rules",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "has_all_accounts",
+   "fieldtype": "Check",
+   "label": "Has All Other Accounts",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "has_expense_rules",
+   "fieldtype": "Check",
+   "label": "Has Expense Request Rules",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approvers_summary",
+   "fieldtype": "Data",
+   "label": "Approvers",
+   "read_only": 1,
+   "in_list_view": 0,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "level_1_summary",
+   "fieldtype": "Data",
+   "label": "Level 1",
+   "read_only": 1,
+   "hidden": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "level_2_summary",
+   "fieldtype": "Data",
+   "label": "Level 2",
+   "read_only": 1,
+   "hidden": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "level_3_summary",
+   "fieldtype": "Data",
+   "label": "Level 3",
+   "read_only": 1,
+   "hidden": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tree_order",
+   "fieldtype": "Int",
+   "label": "Tree Order",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tree_depth",
+   "fieldtype": "Int",
+   "label": "Tree Depth",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "rules_section",
+   "fieldtype": "Section Break",
+   "label": "Approval Rules"
+  },
+  {
+   "fieldname": "approval_lines",
+   "fieldtype": "Table",
+   "label": "Approval Lines",
+   "options": "Approval Line",
+   "reqd": 1
+  },
+  {
+   "fieldname": "coverage_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Centers Covered",
+   "depends_on": "eval:!doc.__islocal",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "coverage_html",
+   "fieldtype": "HTML",
+   "label": "Cost Centers Covered"
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-18 01:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Approval Setting",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Expense Approver"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User"
+  }
+ ],
+ "sort_field": "tree_order",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "cost_center",
+ "track_changes": 1
+}

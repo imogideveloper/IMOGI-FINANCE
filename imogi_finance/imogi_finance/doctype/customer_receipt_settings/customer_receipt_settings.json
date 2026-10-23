@@ -1,0 +1,248 @@
+{
+ "actions": [],
+ "creation": "2026-10-23 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-23 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Customer Receipt Settings",
+ "owner": "Administrator",
+ "states": [],
+ "track_changes": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "issingle": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "field_order": [
+  "receipt_section",
+  "receipt_required",
+  "allow_mixed_payment",
+  "design_section",
+  "receipt_title",
+  "receipt_logo",
+  "design_column",
+  "receipt_note",
+  "stamp_section",
+  "stamp_mode",
+  "stamp_threshold",
+  "stamp_column",
+  "stamp_cost",
+  "stamp_expense_account",
+  "stamp_credit_account",
+  "stamp_provider",
+  "stamp_image",
+  "letter_section",
+  "letter_bank_account",
+  "letter_column",
+  "signer_name",
+  "signer_title",
+  "default_letter_template",
+  "branch_section",
+  "branches",
+  "default_branch"
+ ],
+ "fields": [
+  {
+   "fieldname": "receipt_section",
+   "fieldtype": "Section Break",
+   "label": "Receipts"
+  },
+  {
+   "fieldname": "receipt_required",
+   "fieldtype": "Check",
+   "label": "Payments must go through a receipt",
+   "default": "1",
+   "description": "A customer's payment (Payment Entry, Receive) is refused without its Customer Receipt while the customer has one open in that branch"
+  },
+  {
+   "fieldname": "allow_mixed_payment",
+   "fieldtype": "Check",
+   "label": "Allow a payment beyond its receipt",
+   "description": "Off: a payment can't be more than its receipt's outstanding amount, nor pay invoices not on it"
+  },
+  {
+   "fieldname": "design_section",
+   "fieldtype": "Section Break",
+   "label": "Receipt Print"
+  },
+  {
+   "fieldname": "receipt_title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "default": "KUITANSI TAGIHAN"
+  },
+  {
+   "fieldname": "receipt_logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "Beside the company's name; none: the name alone"
+  },
+  {
+   "fieldname": "design_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "receipt_note",
+   "fieldtype": "Small Text",
+   "label": "Bottom Note",
+   "default": "Kuitansi ini sah sebagai tanda terima setelah pembayaran diterima efektif di rekening perusahaan. Pembayaran dengan cek / bilyet giro / transfer dianggap sah setelah dana diterima."
+  },
+  {
+   "fieldname": "stamp_section",
+   "fieldtype": "Section Break",
+   "label": "Materai"
+  },
+  {
+   "fieldname": "stamp_mode",
+   "fieldtype": "Select",
+   "label": "Materai",
+   "options": "Chosen per receipt\nPhysical only\nE-materai only",
+   "default": "Chosen per receipt"
+  },
+  {
+   "fieldname": "stamp_threshold",
+   "fieldtype": "Currency",
+   "label": "Required Above",
+   "default": "5000000",
+   "description": "A receipt over this amount needs a materai (UU 10/2020: above Rp 5.000.000)"
+  },
+  {
+   "fieldname": "stamp_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stamp_cost",
+   "fieldtype": "Currency",
+   "label": "E-materai Cost",
+   "default": "10000"
+  },
+  {
+   "fieldname": "stamp_expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account",
+   "description": "E-materai: debited when a receipt's e-materai is recorded"
+  },
+  {
+   "fieldname": "stamp_credit_account",
+   "fieldtype": "Link",
+   "label": "Paid From",
+   "options": "Account",
+   "description": "E-materai: credited, the account the e-materai quota was bought from or is owed to"
+  },
+  {
+   "fieldname": "stamp_provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "\nPeruri\nPrivy\nMekari\nOther",
+   "description": "E-materai's provider"
+  },
+  {
+   "fieldname": "stamp_image",
+   "fieldtype": "Attach Image",
+   "label": "Default Image",
+   "description": "Printed on a receipt whose e-materai has no image of its own (its serial number under it)"
+  },
+  {
+   "fieldname": "letter_section",
+   "fieldtype": "Section Break",
+   "label": "Payment Letter"
+  },
+  {
+   "fieldname": "letter_bank_account",
+   "fieldtype": "Link",
+   "label": "Pay To",
+   "options": "Bank Account",
+   "description": "The company account a payment letter asks customers to transfer to"
+  },
+  {
+   "fieldname": "letter_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signer_name",
+   "fieldtype": "Data",
+   "label": "Signed By"
+  },
+  {
+   "fieldname": "signer_title",
+   "fieldtype": "Data",
+   "label": "Signer's Title"
+  },
+  {
+   "fieldname": "default_letter_template",
+   "fieldtype": "Link",
+   "label": "Letter Template",
+   "options": "Letter Template",
+   "description": "For a branch without its own (Letter Template: Branch)"
+  },
+  {
+   "fieldname": "branch_section",
+   "fieldtype": "Section Break",
+   "label": "Branches",
+   "description": "Each branch's cost center group: a receipt, its invoices or orders and its payments are of one branch"
+  },
+  {
+   "fieldname": "branches",
+   "fieldtype": "Table",
+   "label": "Branches",
+   "options": "Customer Receipt Branch"
+  },
+  {
+   "fieldname": "default_branch",
+   "fieldtype": "Link",
+   "label": "Default Branch",
+   "options": "Branch",
+   "description": "A receipt's branch when its invoices' cost centers are in none of the groups above"
+  }
+ ]
+}

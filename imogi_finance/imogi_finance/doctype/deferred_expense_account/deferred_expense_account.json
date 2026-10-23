@@ -1,0 +1,62 @@
+{
+ "actions": [],
+ "creation": "2026-10-20 16:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "expense_account",
+  "prepaid_account",
+  "default_periods",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "prepaid_account",
+   "fieldtype": "Link",
+   "label": "Prepaid Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "default_periods",
+   "fieldtype": "Int",
+   "label": "Months",
+   "default": "12",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Over how many months it is expensed, by default (each request may say otherwise)"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-20 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Deferred Expense Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

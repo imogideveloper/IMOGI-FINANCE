@@ -1,0 +1,420 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-10-16 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "upload_section",
+  "tax_invoice_file",
+  "direction",
+  "company",
+  "upload_column",
+  "ocr_status",
+  "ocr_error",
+  "upload_ref",
+  "basic_section",
+  "fp_no",
+  "fp_date",
+  "transaction_code",
+  "basic_column",
+  "fp_status",
+  "reference_doctype",
+  "reference_name",
+  "tax_section",
+  "seller_name",
+  "seller_npwp",
+  "buyer_name",
+  "buyer_npwp",
+  "ppn_type",
+  "tax_rate",
+  "tax_column",
+  "harga_jual",
+  "potongan_harga",
+  "uang_muka",
+  "dpp",
+  "ppn",
+  "ppnbm",
+  "party_name",
+  "npwp",
+  "verification_section",
+  "verification_status",
+  "verification_column",
+  "verification_notes",
+  "ocr_section",
+  "ocr_source",
+  "ocr_confidence",
+  "ocr_column",
+  "ocr_started_on",
+  "ocr_text_section",
+  "ocr_text",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "upload_section",
+   "fieldtype": "Section Break",
+   "label": "Upload Tax Invoice"
+  },
+  {
+   "fieldname": "tax_invoice_file",
+   "fieldtype": "Attach",
+   "label": "Tax Invoice File (PDF)",
+   "reqd": 1
+  },
+  {
+   "default": "Input",
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Input\nOutput",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "upload_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not Started",
+   "fieldname": "ocr_status",
+   "fieldtype": "Select",
+   "label": "Reading",
+   "no_copy": 1,
+   "options": "Not Started\nQueued\nProcessing\nDone\nFailed",
+   "read_only": 1
+  },
+  {
+   "depends_on": "ocr_error",
+   "fieldname": "ocr_error",
+   "fieldtype": "Small Text",
+   "label": "Reading Error",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The name it had before it took its tax invoice number",
+   "fieldname": "upload_ref",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Upload Reference",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "basic_section",
+   "fieldtype": "Section Break",
+   "label": "Basic Information"
+  },
+  {
+   "fieldname": "fp_no",
+   "fieldtype": "Data",
+   "label": "Tax Invoice No",
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "fp_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "transaction_code",
+   "fieldtype": "Data",
+   "label": "Transaction Code",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "basic_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Available",
+   "fieldname": "fp_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "FP Status",
+   "no_copy": 1,
+   "options": "Available\nUsed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Used In Type",
+   "no_copy": 1,
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Used In",
+   "no_copy": 1,
+   "options": "reference_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_section",
+   "fieldtype": "Section Break",
+   "label": "Tax Details"
+  },
+  {
+   "fieldname": "seller_name",
+   "fieldtype": "Data",
+   "label": "Supplier",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "seller_npwp",
+   "fieldtype": "Data",
+   "label": "Supplier NPWP",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "buyer_name",
+   "fieldtype": "Data",
+   "label": "Buyer",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "buyer_npwp",
+   "fieldtype": "Data",
+   "label": "Buyer NPWP",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ppn_type",
+   "fieldtype": "Select",
+   "label": "PPN Type",
+   "no_copy": 1,
+   "options": "\nStandard\nDPP Nilai Lain\nBesaran Tertentu\nTo Bendahara / Pemungut\nTidak Dipungut\nDibebaskan\nBukan Objek PPN\nOther"
+  },
+  {
+   "fieldname": "tax_rate",
+   "fieldtype": "Percent",
+   "label": "PPN Rate",
+   "no_copy": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "tax_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "harga_jual",
+   "fieldtype": "Currency",
+   "label": "Harga Jual / Penggantian",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "potongan_harga",
+   "fieldtype": "Currency",
+   "label": "Potongan Harga",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "uang_muka",
+   "fieldtype": "Currency",
+   "label": "Uang Muka",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "dpp",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "DPP",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "ppn",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "PPN",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "ppnbm",
+   "fieldtype": "Currency",
+   "label": "PPnBM",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "description": "The other party: the supplier (Input), the buyer (Output)",
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Party",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The other party's: the supplier's (Input), the buyer's (Output)",
+   "fieldname": "npwp",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Party NPWP",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "verification_section",
+   "fieldtype": "Section Break",
+   "label": "Verification"
+  },
+  {
+   "default": "Needs Review",
+   "fieldname": "verification_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verification Status",
+   "no_copy": 1,
+   "options": "Needs Review\nVerified\nRejected"
+  },
+  {
+   "fieldname": "verification_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "verification_notes",
+   "fieldtype": "Small Text",
+   "label": "Verification Notes",
+   "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "ocr_section",
+   "fieldtype": "Section Break",
+   "label": "OCR Result"
+  },
+  {
+   "fieldname": "ocr_source",
+   "fieldtype": "Data",
+   "label": "Read From",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ocr_confidence",
+   "fieldtype": "Percent",
+   "label": "Confidence",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ocr_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ocr_started_on",
+   "fieldtype": "Datetime",
+   "label": "Started On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "ocr_text_section",
+   "fieldtype": "Section Break",
+   "label": "Text Read"
+  },
+  {
+   "fieldname": "ocr_text",
+   "fieldtype": "Long Text",
+   "label": "Text Read",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-17 18:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Tax Invoice OCR Upload",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "party_name,seller_name,buyer_name,npwp,reference_name",
+ "sort_field": "fp_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

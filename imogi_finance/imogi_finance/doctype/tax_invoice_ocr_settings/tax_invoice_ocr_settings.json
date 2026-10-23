@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "creation": "2026-10-16 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ocr_section",
+  "enable_ocr",
+  "ocr_provider",
+  "ocr_file_max_mb",
+  "google_section",
+  "google_vision_service_account_file",
+  "google_vision_endpoint",
+  "ocr_language",
+  "ocr_max_pages",
+  "test_connection",
+  "checks_section",
+  "block_duplicate",
+  "max_ppn_rounding"
+ ],
+ "fields": [
+  {
+   "fieldname": "ocr_section",
+   "fieldtype": "Section Break",
+   "label": "Reading (OCR)"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_ocr",
+   "fieldtype": "Check",
+   "label": "Enable Tax Invoice OCR"
+  },
+  {
+   "default": "PDF Text Only",
+   "description": "PDF Text Only: e-Faktur / Coretax PDFs (free). Google Vision: also scans and photos.",
+   "fieldname": "ocr_provider",
+   "fieldtype": "Select",
+   "label": "OCR Provider",
+   "options": "PDF Text Only\nGoogle Vision",
+   "depends_on": "eval:doc.enable_ocr"
+  },
+  {
+   "default": "10",
+   "fieldname": "ocr_file_max_mb",
+   "fieldtype": "Int",
+   "label": "Max File Size (MB)",
+   "depends_on": "eval:doc.enable_ocr"
+  },
+  {
+   "depends_on": "eval:doc.enable_ocr && doc.ocr_provider=='Google Vision'",
+   "fieldname": "google_section",
+   "fieldtype": "Section Break",
+   "label": "Google Vision"
+  },
+  {
+   "description": "Google Cloud service account with the Vision API enabled (a private file)",
+   "fieldname": "google_vision_service_account_file",
+   "fieldtype": "Attach",
+   "label": "Service Account Key (JSON)"
+  },
+  {
+   "default": "https://vision.googleapis.com/v1/files:annotate",
+   "fieldname": "google_vision_endpoint",
+   "fieldtype": "Data",
+   "label": "Endpoint"
+  },
+  {
+   "default": "id",
+   "fieldname": "ocr_language",
+   "fieldtype": "Data",
+   "label": "Language Hint"
+  },
+  {
+   "default": "5",
+   "fieldname": "ocr_max_pages",
+   "fieldtype": "Int",
+   "label": "Max Pages"
+  },
+  {
+   "fieldname": "test_connection",
+   "fieldtype": "Button",
+   "label": "Test Connection"
+  },
+  {
+   "fieldname": "checks_section",
+   "fieldtype": "Section Break",
+   "label": "Tax Invoice Checks"
+  },
+  {
+   "default": "1",
+   "fieldname": "block_duplicate",
+   "fieldtype": "Check",
+   "label": "Block Duplicate Tax Invoice No"
+  },
+  {
+   "default": "0",
+   "description": "The largest PPN difference taken as rounding; 0 = no limit",
+   "fieldname": "max_ppn_rounding",
+   "fieldtype": "Currency",
+   "label": "Max PPN Rounding"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-10-18 03:37:12.292577",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Tax Invoice OCR Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

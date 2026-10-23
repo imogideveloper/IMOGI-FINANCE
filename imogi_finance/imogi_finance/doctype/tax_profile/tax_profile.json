@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-10-19 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "ppn_section",
+  "ppn_input_account",
+  "ppn_output_account",
+  "ppn_column",
+  "ppn_payable_account",
+  "pph_section",
+  "pph_html",
+  "coretax_section",
+  "npwp",
+  "nitku",
+  "coretax_column",
+  "coretax_trx_code",
+  "coretax_unit"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ppn_section",
+   "fieldtype": "Section Break",
+   "label": "PPN"
+  },
+  {
+   "fieldname": "ppn_input_account",
+   "fieldtype": "Link",
+   "label": "PPN Input Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "PPN Masukan: the VAT paid on purchases (an asset, credited against the output)"
+  },
+  {
+   "fieldname": "ppn_output_account",
+   "fieldtype": "Link",
+   "label": "PPN Output Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "PPN Keluaran: the VAT charged on sales (a liability)"
+  },
+  {
+   "fieldname": "ppn_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ppn_payable_account",
+   "fieldtype": "Link",
+   "label": "PPN Payable Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "PPN Kurang Bayar: what is left to pay after the month's netting (a liability)"
+  },
+  {
+   "fieldname": "pph_section",
+   "fieldtype": "Section Break",
+   "label": "PPh"
+  },
+  {
+   "fieldname": "pph_html",
+   "fieldtype": "HTML",
+   "label": "PPh Accounts"
+  },
+  {
+   "fieldname": "coretax_section",
+   "fieldtype": "Section Break",
+   "label": "CoreTax"
+  },
+  {
+   "fieldname": "npwp",
+   "fieldtype": "Data",
+   "label": "NPWP",
+   "description": "The company's NPWP, 16 digits (the seller on its Faktur Pajak Keluaran)"
+  },
+  {
+   "fieldname": "nitku",
+   "fieldtype": "Data",
+   "label": "NITKU",
+   "description": "22 digits: its place of business (blank: NPWP + 000000, the head office)"
+  },
+  {
+   "fieldname": "coretax_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "coretax_trx_code",
+   "fieldtype": "Select",
+   "label": "Transaction Code",
+   "options": "01 - kepada selain Pemungut PPN\n02 - kepada Pemungut PPN Instansi Pemerintah\n03 - kepada Pemungut PPN selain Instansi Pemerintah\n04 - DPP Nilai Lain\n05 - Besaran tertentu\n06 - kepada orang pribadi pemegang paspor luar negeri\n07 - fasilitas PPN tidak dipungut / ditanggung pemerintah\n08 - fasilitas dibebaskan PPN\n09 - penyerahan aktiva (16D UU PPN)\n10 - Penyerahan lainnya",
+   "default": "04 - DPP Nilai Lain",
+   "description": "A Faktur Pajak Keluaran's (Kode Transaksi): 04 for most sales since 2025 (PPN 12% of 11/12 of the price)"
+  },
+  {
+   "fieldname": "coretax_unit",
+   "fieldtype": "Select",
+   "label": "Default Unit",
+   "options": "UM.0001 Metrik Ton\nUM.0002 Wet Ton\nUM.0003 Kilogram\nUM.0004 Gram\nUM.0005 Karat\nUM.0006 Kiloliter\nUM.0007 Liter\nUM.0008 Barrel\nUM.0009 MMBTU\nUM.0010 Ampere\nUM.0011 Sentimeter Kubik\nUM.0012 Meter Persegi\nUM.0013 Meter\nUM.0014 Inci\nUM.0015 Sentimeter\nUM.0016 Yard\nUM.0017 Lusin\nUM.0018 Unit\nUM.0019 Set\nUM.0020 Lembar\nUM.0021 Piece\nUM.0022 Boks\nUM.0023 Tahun\nUM.0024 Bulan\nUM.0025 Minggu\nUM.0026 Hari\nUM.0027 Jam\nUM.0028 Menit\nUM.0029 Persen\nUM.0030 Kegiatan\nUM.0031 Laporan\nUM.0032 Bahan\nUM.0033 Lainnya\nUM.0034 Meter Kubik\nUM.0035 Sentimeter Persegi\nUM.0036 Drum\nUM.0037 Karton\nUM.0038 Kwh\nUM.0039 Roll",
+   "default": "UM.0018 Unit",
+   "description": "An item's unit on the faktur when its UOM has no CoreTax unit of its own"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-20 01:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Tax Profile",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

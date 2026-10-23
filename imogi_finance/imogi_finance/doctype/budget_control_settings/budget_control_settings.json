@@ -1,0 +1,242 @@
+{
+ "actions": [],
+ "creation": "2026-10-19 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "settings_section",
+  "settings_html",
+  "override_section",
+  "budget_override_role",
+  "check_section",
+  "check_expense_request",
+  "check_column",
+  "check_payment_voucher",
+  "requests_section",
+  "enable_additional_budget",
+  "requests_column",
+  "enable_budget_reclass",
+  "plan_section",
+  "control_matrix",
+  "applicable_on_booking_actual_expenses",
+  "action_if_annual_budget_exceeded",
+  "action_if_accumulated_monthly_budget_exceeded",
+  "applicable_on_purchase_order",
+  "action_if_annual_budget_exceeded_on_po",
+  "action_if_accumulated_monthly_budget_exceeded_on_po",
+  "applicable_on_material_request",
+  "action_if_annual_budget_exceeded_on_mr",
+  "action_if_accumulated_monthly_budget_exceeded_on_mr",
+  "applicable_on_cumulative_expense",
+  "action_if_annual_exceeded_on_cumulative_expense",
+  "action_if_accumulated_monthly_exceeded_on_cumulative_expense"
+ ],
+ "fields": [
+  {
+   "fieldname": "settings_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "settings_html",
+   "fieldtype": "HTML",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "override_section",
+   "fieldtype": "Section Break",
+   "label": "Override"
+  },
+  {
+   "fieldname": "budget_override_role",
+   "fieldtype": "Link",
+   "label": "Budget Override Role",
+   "options": "Role",
+   "description": "Its users submit past a budget's Stop, warned only: Expense Request, Payment Voucher and ERPNext's own check (Purchase Order, Invoice, Journal). Saved to each company."
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "Budget Check"
+  },
+  {
+   "fieldname": "check_expense_request",
+   "fieldtype": "Check",
+   "label": "Check Expense Request",
+   "default": "1",
+   "description": "On submit, its lines against their budgets (each budget's Annual / Monthly Action)",
+   "hidden": 1
+  },
+  {
+   "fieldname": "check_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "check_payment_voucher",
+   "fieldtype": "Check",
+   "label": "Check Payment Voucher",
+   "default": "1",
+   "description": "On submit, money paid out (Pay) against its budgets",
+   "hidden": 1
+  },
+  {
+   "fieldname": "requests_section",
+   "fieldtype": "Section Break",
+   "label": "Budget Requests"
+  },
+  {
+   "fieldname": "enable_additional_budget",
+   "fieldtype": "Check",
+   "label": "Additional Budget Request",
+   "default": "1",
+   "description": "Adds to a budget mid-year (approved). Off: its menu hidden, no new request",
+   "hidden": 1
+  },
+  {
+   "fieldname": "requests_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_budget_reclass",
+   "fieldtype": "Check",
+   "label": "Budget Reclass Request",
+   "default": "1",
+   "description": "Moves budget between cost centers / accounts (approved). Off: its menu hidden, no new request",
+   "hidden": 1
+  },
+  {
+   "fieldname": "plan_section",
+   "fieldtype": "Section Break",
+   "label": "Default Control Action",
+   "description": "A new Budget Plan starts with these (Get Existing Budgets takes the budgets' own)"
+  },
+  {
+   "fieldname": "control_matrix",
+   "fieldtype": "HTML",
+   "label": "Control Matrix"
+  },
+  {
+   "fieldname": "applicable_on_booking_actual_expenses",
+   "fieldtype": "Check",
+   "label": "Applicable on Actual Expenses",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "action_if_annual_budget_exceeded",
+   "fieldtype": "Select",
+   "label": "Annual Action on Actual Expenses",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Warn"
+  },
+  {
+   "fieldname": "action_if_accumulated_monthly_budget_exceeded",
+   "fieldtype": "Select",
+   "label": "Monthly Action on Actual Expenses",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Warn"
+  },
+  {
+   "fieldname": "applicable_on_purchase_order",
+   "fieldtype": "Check",
+   "label": "Applicable on Purchase Order",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "action_if_annual_budget_exceeded_on_po",
+   "fieldtype": "Select",
+   "label": "Annual Action on Purchase Order",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Warn"
+  },
+  {
+   "fieldname": "action_if_accumulated_monthly_budget_exceeded_on_po",
+   "fieldtype": "Select",
+   "label": "Monthly Action on Purchase Order",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Warn"
+  },
+  {
+   "fieldname": "applicable_on_material_request",
+   "fieldtype": "Check",
+   "label": "Applicable on Material Request",
+   "default": "0",
+   "hidden": 1
+  },
+  {
+   "fieldname": "action_if_annual_budget_exceeded_on_mr",
+   "fieldtype": "Select",
+   "label": "Annual Action on Material Request",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Stop"
+  },
+  {
+   "fieldname": "action_if_accumulated_monthly_budget_exceeded_on_mr",
+   "fieldtype": "Select",
+   "label": "Monthly Action on Material Request",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1,
+   "default": "Warn"
+  },
+  {
+   "fieldname": "applicable_on_cumulative_expense",
+   "fieldtype": "Check",
+   "label": "Applicable on Cumulative Expense",
+   "default": "0",
+   "hidden": 1
+  },
+  {
+   "fieldname": "action_if_annual_exceeded_on_cumulative_expense",
+   "fieldtype": "Select",
+   "label": "Annual Action on Cumulative Expense",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1
+  },
+  {
+   "fieldname": "action_if_accumulated_monthly_exceeded_on_cumulative_expense",
+   "fieldtype": "Select",
+   "label": "Monthly Action on Cumulative Expense",
+   "options": "\nStop\nWarn\nIgnore",
+   "hidden": 1
+  }
+ ],
+ "issingle": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-19 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Budget Control Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

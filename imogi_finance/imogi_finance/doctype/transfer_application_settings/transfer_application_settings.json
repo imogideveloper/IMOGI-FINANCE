@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "creation": "2026-10-23 18:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-23 19:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Transfer Application Settings",
+ "owner": "Administrator",
+ "states": [],
+ "track_changes": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "issingle": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "field_order": [
+  "pay_section",
+  "default_bank_account",
+  "mode_of_payment",
+  "pay_column",
+  "prepared_title",
+  "references_section",
+  "allow_purchase_invoice",
+  "allow_expense_request",
+  "allow_purchase_order",
+  "references_column",
+  "allow_expense_claim",
+  "allow_no_reference",
+  "tools_section",
+  "enable_export",
+  "auto_match",
+  "tools_column",
+  "match_tolerance"
+ ],
+ "fields": [
+  {
+   "fieldname": "pay_section",
+   "fieldtype": "Section Break",
+   "label": "Paying"
+  },
+  {
+   "fieldname": "default_bank_account",
+   "fieldtype": "Link",
+   "label": "Default Pay From",
+   "options": "Bank Account",
+   "description": "A new application's company account the transfers leave from"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Mode of Payment",
+   "options": "Mode of Payment",
+   "description": "Its Payment Entries'; none: a bank mode of the Pay From account"
+  },
+  {
+   "fieldname": "pay_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prepared_title",
+   "fieldtype": "Data",
+   "label": "Prepared By Title",
+   "default": "Finance Staff",
+   "description": "Under the first signature on the printed form"
+  },
+  {
+   "fieldname": "references_section",
+   "fieldtype": "Section Break",
+   "label": "What a Line Pays",
+   "description": "The documents a line can pay (its party, amount and bank filled in from it)"
+  },
+  {
+   "fieldname": "allow_purchase_invoice",
+   "fieldtype": "Check",
+   "label": "Purchase Invoice",
+   "default": "1"
+  },
+  {
+   "fieldname": "allow_expense_request",
+   "fieldtype": "Check",
+   "label": "Expense Request (its Purchase Invoice)",
+   "default": "1"
+  },
+  {
+   "fieldname": "allow_purchase_order",
+   "fieldtype": "Check",
+   "label": "Purchase Order (a down payment)"
+  },
+  {
+   "fieldname": "references_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allow_expense_claim",
+   "fieldtype": "Check",
+   "label": "Expense Claim"
+  },
+  {
+   "fieldname": "allow_no_reference",
+   "fieldtype": "Check",
+   "label": "No document (an advance to the party)"
+  },
+  {
+   "fieldname": "tools_section",
+   "fieldtype": "Section Break",
+   "label": "Tools"
+  },
+  {
+   "fieldname": "enable_export",
+   "fieldtype": "Check",
+   "label": "Export to Excel",
+   "description": "An approved application's lines as a spreadsheet (beneficiary, bank, account, amount)"
+  },
+  {
+   "fieldname": "auto_match",
+   "fieldtype": "Check",
+   "label": "Match Bank Transactions",
+   "description": "A bank statement's withdrawal reconciled at once with the one paid Payment Entry of a Transfer Application it equals (same account, its amount within the tolerance, within a week); otherwise left to the Bank Reconciliation Tool"
+  },
+  {
+   "fieldname": "tools_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "match_tolerance",
+   "fieldtype": "Currency",
+   "label": "Match Tolerance",
+   "default": "0",
+   "depends_on": "auto_match",
+   "description": "How far a withdrawal may differ from the payment (a bank fee taken from it)"
+  }
+ ]
+}

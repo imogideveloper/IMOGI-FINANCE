@@ -1,0 +1,83 @@
+{
+ "actions": [],
+ "creation": "2026-10-18 05:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "account",
+  "cost_center",
+  "description",
+  "amount",
+  "is_deferred",
+  "prepaid_account"
+ ],
+ "fields": [
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "bold": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Link",
+   "label": "Description",
+   "in_list_view": 1,
+   "columns": 3,
+   "options": "Expense Description"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "is_deferred",
+   "fieldtype": "Check",
+   "label": "Deferred",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Paid now, expensed over months (PBB, permits, insurance paid directly): its start and months in the voucher's Deferred Expense section"
+  },
+  {
+   "fieldname": "prepaid_account",
+   "fieldtype": "Link",
+   "label": "Prepaid Account",
+   "options": "Account",
+   "read_only": 1,
+   "depends_on": "is_deferred",
+   "description": "Where it waits until expensed (Deferred Expense Settings)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-20 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Administrative Payment Voucher Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "autoname": "hash"
+}

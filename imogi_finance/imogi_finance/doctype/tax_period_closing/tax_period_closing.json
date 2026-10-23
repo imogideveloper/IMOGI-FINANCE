@@ -1,0 +1,285 @@
+{
+ "actions": [],
+ "creation": "2026-10-19 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "field_order": [
+  "company",
+  "month",
+  "year",
+  "header_column",
+  "from_date",
+  "to_date",
+  "posting_date",
+  "lock_month",
+  "ppn_section",
+  "summary_html",
+  "ppn_output",
+  "ppn_output_before",
+  "ppn_input",
+  "ppn_input_before",
+  "ppn_payable",
+  "ppn_carry_forward",
+  "pph_total",
+  "check_section",
+  "invoices",
+  "verified",
+  "to_review",
+  "review_html",
+  "result_section",
+  "netting_journal",
+  "result_column",
+  "accounting_period",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "month",
+   "fieldtype": "Select",
+   "label": "Month",
+   "options": "January\nFebruary\nMarch\nApril\nMay\nJune\nJuly\nAugust\nSeptember\nOctober\nNovember\nDecember",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "label": "Year",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Netting Date",
+   "description": "The netting journal's date (the month's last day by default)"
+  },
+  {
+   "fieldname": "lock_month",
+   "fieldtype": "Check",
+   "label": "Lock the Month",
+   "default": "1",
+   "description": "On submit, no Purchase Invoice, Sales Invoice or Journal Entry can be posted in the month (an Accounting Period)"
+  },
+  {
+   "fieldname": "ppn_section",
+   "fieldtype": "Section Break",
+   "label": "PPN"
+  },
+  {
+   "fieldname": "summary_html",
+   "fieldtype": "HTML",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "ppn_output",
+   "fieldtype": "Currency",
+   "label": "PPN Keluaran This Month",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ppn_output_before",
+   "fieldtype": "Currency",
+   "label": "PPN Keluaran Before",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ppn_input",
+   "fieldtype": "Currency",
+   "label": "PPN Masukan This Month",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ppn_input_before",
+   "fieldtype": "Currency",
+   "label": "PPN Masukan Carried Forward",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ppn_payable",
+   "fieldtype": "Currency",
+   "label": "PPN Kurang Bayar",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ppn_carry_forward",
+   "fieldtype": "Currency",
+   "label": "PPN Lebih Bayar (Carried Forward)",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "pph_total",
+   "fieldtype": "Currency",
+   "label": "PPh Withheld",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "Tax Invoices"
+  },
+  {
+   "fieldname": "invoices",
+   "fieldtype": "Int",
+   "label": "Invoices",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "verified",
+   "fieldtype": "Int",
+   "label": "Verified",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "to_review",
+   "fieldtype": "Int",
+   "label": "To Review",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "review_html",
+   "fieldtype": "HTML",
+   "label": "To Review"
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Closed With",
+   "depends_on": "eval:doc.docstatus==1"
+  },
+  {
+   "fieldname": "netting_journal",
+   "fieldtype": "Link",
+   "label": "Netting Journal",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "result_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accounting_period",
+   "fieldtype": "Link",
+   "label": "Accounting Period",
+   "options": "Accounting Period",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Tax Period Closing",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-19 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Tax Period Closing",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "submit": 0,
+   "cancel": 0,
+   "amend": 0,
+   "print": 1,
+   "email": 1,
+   "share": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

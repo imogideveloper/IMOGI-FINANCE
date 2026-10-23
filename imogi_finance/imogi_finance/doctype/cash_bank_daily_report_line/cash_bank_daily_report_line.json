@@ -1,0 +1,88 @@
+{
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "owner": "Administrator",
+ "states": [],
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "actions": [],
+ "creation": "2026-10-21 08:00:00.000000",
+ "modified": "2026-10-21 08:00:00.000000",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Cash Bank Daily Report Line",
+ "istable": 1,
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "voucher_type",
+   "fieldtype": "Link",
+   "label": "Voucher Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Voucher",
+   "options": "voucher_type",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Data",
+   "label": "From / To",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Data",
+   "label": "Remark",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "inflow",
+   "fieldtype": "Currency",
+   "label": "In",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "outflow",
+   "fieldtype": "Currency",
+   "label": "Out",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "balance",
+   "fieldtype": "Currency",
+   "label": "Balance",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "field_order": [
+  "voucher_type",
+  "voucher_no",
+  "party",
+  "remark",
+  "inflow",
+  "outflow",
+  "balance"
+ ]
+}

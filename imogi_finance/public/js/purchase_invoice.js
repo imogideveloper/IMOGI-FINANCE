@@ -1,0 +1,144 @@
+// Purchase Invoice: only what an expense bill needs, made from an Expense Request or not (its lines are expenses
+// either way: the Items grid has no item). The fields of buying stock (price list, barcode, stock update, landed
+// cost, shipping), of other kinds of invoice (paid at once, return, internal, subscription) and the duplicates
+// (company-currency totals, rounding) are hidden; a paid-at-once, return or stock one keeps its own checkbox
+// shown. Loaded by doctype_js, no build.
+(() => {
+	if (frappe._imf_purchase_invoice) return;
+	frappe._imf_purchase_invoice = true;
+
+	const EXPENSE_HIDDEN = [
+		// header
+		"naming_series", "posting_time", "set_posting_time", "is_paid", "is_return",
+		// each line has its cost center (the request's lines', see the Items table)
+		"cost_center",
+		// set from the request's PPh (its Tax Withholding Entry shows it)
+		"apply_tds",
+		// items
+		"currency_and_price_list", "scan_barcode", "update_stock", "is_subcontracted", "total_qty", "claimed_landed_cost_amount",
+		// taxes and totals
+		"tax_category", "shipping_rule", "incoterm",
+		"base_taxes_and_charges_added", "base_taxes_and_charges_deducted", "base_total_taxes_and_charges",
+		"use_company_roundoff_cost_center", "disable_rounded_total", "rounding_adjustment", "rounded_total",
+		"section_break_44", "write_off",
+		// address & contact, terms
+		"company_shipping_address_section", "terms_section_break",
+		// more info
+		"subscription_section", "printing_settings", "is_internal_supplier", "sender", "title",
+	];
+
+	const KEPT_WHEN_SET = ["is_paid", "is_return", "update_stock"];
+
+	frappe.ui.form.on("Purchase Invoice", {
+		setup(frm) {
+			// the amounts in whole rupiah and the Items grid's account by its name (whole on hover), as the Expense
+			// Request's
+			imf_whole_rupiah("Purchase Invoice", "Purchase Invoice Item");
+			const account = frappe.meta.get_docfield("Purchase Invoice Item", "expense_account", frm.doc.name);
+			if (account)
+				account.formatter = (value) =>
+					value
+						? `<span title="${frappe.utils.escape_html(value)}">${frappe.utils.escape_html(String(value).replace(/ - [^-]+$/, "").replace(/^[\d.]+ - /, ""))}</span>`
+						: "";
+			// the Items grid's cost center without the company's suffix, as the Expense Request's
+			const cost_center = frappe.meta.get_docfield("Purchase Invoice Item", "cost_center", frm.doc.name);
+			if (cost_center)
+				cost_center.formatter = (value) => (value ? frappe.utils.escape_html(String(value).replace(/ - [^-]+$/, "")) : "");
+		},
+		onload(frm) {
+			live_ppn(frm);
+			keep_labels(frm);
+		},
+		refresh(frm) {
+			hide_extras(frm);
+			label_taxes(frm);
+		},
+		taxes_and_charges: label_taxes,
+		posting_date: label_taxes,
+		// PPh on every line (an invoice not made from an Expense Request; the server does it again on save)
+		pph_category(frm) {
+			label_taxes(frm);
+			if (frm.doc.expense_request) return;
+			const category = frm.doc.pph_category || null;
+			frm.doc.apply_tds = category ? 1 : 0;
+			for (const row of frm.doc.items || []) {
+				row.apply_tds = category ? 1 : 0;
+				row.tax_withholding_category = category;
+			}
+			frm.refresh_field("items");
+		},
+	});
+
+	// the totals as the Expense Request's, labelled with their rates: Total (DPP), PPN 11%, PPh 23 2%, Grand Total
+	// (after ERPNext's own labels, which add the currency)
+	async function label_taxes(frm) {
+		const rates = frm.doc.taxes_and_charges || frm.doc.pph_category
+			? await frappe.xcall("imogi_finance.imogi_finance.doctype.expense_request.expense_request.get_tax_rates", {
+					ppn_template: frm.doc.taxes_and_charges || null,
+					tax_withholding_category: frm.doc.pph_category || null,
+					date: frm.doc.posting_date,
+			  })
+			: {};
+		const rate = (value) => `${format_number(value, null, value % 1 ? 2 : 0)}%`;
+		const pph_name = (frm.doc.pph_category || "").split(" - ")[0] || __("PPh");
+		const labels = {
+			total: __("Total (DPP)"),
+			ppn_amount: rates.ppn_rate ? `${__("PPN")} ${rate(rates.ppn_rate)}` : __("PPN"),
+			taxes_and_charges_deducted: frm.doc.pph_category && rates.pph_rate ? `${pph_name} ${rate(rates.pph_rate)}` : __("PPh"),
+			ppn_rounding: __("PPN Rounding"),
+			grand_total: __("Grand Total"),
+			outstanding_amount: __("Outstanding"),
+		};
+		frm._imf_labels = labels;
+		setTimeout(() => apply_labels(frm), 0);
+	}
+
+	function apply_labels(frm) {
+		for (const [fieldname, label] of Object.entries(frm._imf_labels || {})) {
+			if (frm.fields_dict[fieldname]?.df.label !== label) frm.set_df_property(fieldname, "label", label);
+		}
+		// the items' Amount without the currency, as the Expense Request's
+		const amount = frm.fields_dict.items?.grid?.docfields?.find((df) => df.fieldname === "amount");
+		if (amount && amount.label !== __("Amount")) frm.fields_dict.items.grid.update_docfield_property("amount", "label", __("Amount"));
+	}
+
+	// ERPNext labels the totals again (with the currency) whenever it refreshes them: ours put back after it
+	function keep_labels(frm) {
+		const cscript = frm.cscript;
+		if (!cscript?.set_dynamic_labels || cscript._imf_keep_labels) return;
+		cscript._imf_keep_labels = true;
+		const set_dynamic_labels = cscript.set_dynamic_labels;
+		cscript.set_dynamic_labels = function (...args) {
+			const result = set_dynamic_labels.apply(this, args);
+			apply_labels(frm);
+			return result;
+		};
+	}
+
+	// the PPN at the rate follows the taxes as ERPNext calculates them (the server sets it again on save)
+	function live_ppn(frm) {
+		const cscript = frm.cscript;
+		if (!cscript?.calculate_taxes_and_totals || cscript._imf_live_ppn) return;
+		cscript._imf_live_ppn = true;
+		const calculate = cscript.calculate_taxes_and_totals;
+		cscript.calculate_taxes_and_totals = function (...args) {
+			const result = calculate.apply(this, args);
+			frm.doc.ppn_amount = flt(frm.doc.taxes_and_charges_added) - flt(frm.doc.ppn_rounding);
+			frm.refresh_field("ppn_amount");
+			return result;
+		};
+	}
+
+	// only hidden (never shown back: some are hidden for other reasons too); again after ERPNext's own refresh,
+	// which shows the Series of a new invoice (erpnext.toggle_naming_series)
+	function hide_extras(frm) {
+		// the Series too, which ERPNext shows again on a new invoice
+		window.auto_trust?.force_display?.(frm, { naming_series: false });
+		// (a paid-at-once, return or stock invoice says so)
+		const kept = KEPT_WHEN_SET.filter((fieldname) => frm.doc[fieldname]);
+		const fields = EXPENSE_HIDDEN.filter((fieldname) => frm.fields_dict[fieldname] && !kept.includes(fieldname));
+		const hide = () => frm.toggle_display(fields, false);
+		hide();
+		setTimeout(hide, 0);
+	}
+})();

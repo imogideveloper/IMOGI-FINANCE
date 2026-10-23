@@ -1,0 +1,80 @@
+{
+ "app": "imogi_finance",
+ "charts": [],
+ "content": "[{\"id\": \"imf-h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Imogi Finance</b></span>\", \"col\": 12}}, {\"id\": \"imf-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Panduan\", \"col\": 4}}, {\"id\": \"imf-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Expense Request\", \"col\": 4}}, {\"id\": \"imf-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"imf-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Entry\", \"col\": 4}}, {\"id\": \"imf-s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Voucher\", \"col\": 4}}, {\"id\": \"imf-s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Approval Setting\", \"col\": 4}}, {\"id\": \"imf-s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tax Invoice OCR Upload\", \"col\": 4}}]",
+ "creation": "2026-10-16 09:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "wallet",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Imogi Finance",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-10-18 06:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Imogi Finance",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "label": "Panduan",
+   "link_to": "imogi-finance-guide",
+   "type": "Page",
+   "color": "Blue",
+   "doc_view": ""
+  },
+  {
+   "label": "Expense Request",
+   "link_to": "Expense Request",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  },
+  {
+   "label": "Purchase Invoice",
+   "link_to": "Purchase Invoice",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  },
+  {
+   "label": "Payment Entry",
+   "link_to": "Payment Entry",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  },
+  {
+   "label": "Payment Voucher",
+   "link_to": "Administrative Payment Voucher",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  },
+  {
+   "label": "Approval Setting",
+   "link_to": "Approval Setting",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  },
+  {
+   "label": "Tax Invoice OCR Upload",
+   "link_to": "Tax Invoice OCR Upload",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": "List"
+  }
+ ],
+ "title": "Imogi Finance",
+ "type": "Workspace"
+}

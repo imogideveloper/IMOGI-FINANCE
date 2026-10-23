@@ -1,0 +1,114 @@
+{
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "owner": "Administrator",
+ "states": [],
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "actions": [],
+ "creation": "2026-10-20 22:00:00.000000",
+ "modified": "2026-10-20 22:00:00.000000",
+ "name": "Internal Charge Line",
+ "istable": 1,
+ "editable_grid": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "target_cost_center",
+   "fieldtype": "Link",
+   "label": "Charged To",
+   "options": "Cost Center",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "The cost center that bears this share (its approvers agree to it)"
+  },
+  {
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "percentage",
+   "fieldtype": "Percent",
+   "label": "%",
+   "in_list_view": 1,
+   "columns": 1,
+   "depends_on": "eval:parent.allocation_basis == 'Percentage'",
+   "description": "Its share of the Amount to Charge"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "line_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nPending\nApproved\nRejected",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "approval_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approver",
+   "fieldtype": "Link",
+   "label": "Waiting For",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "current_level",
+   "fieldtype": "Int",
+   "label": "Current Level",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Small Text",
+   "label": "Approvers",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "field_order": [
+  "target_cost_center",
+  "expense_account",
+  "percentage",
+  "amount",
+  "line_status",
+  "approval_column",
+  "approver",
+  "approved_on",
+  "current_level",
+  "route"
+ ]
+}

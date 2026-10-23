@@ -1,0 +1,522 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-10-18 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "company",
+  "amount",
+  "requested_by",
+  "header_column",
+  "status",
+  "posting_date",
+  "budget_reason",
+  "reason",
+  "from_section",
+  "from_cost_center",
+  "from_account",
+  "from_column",
+  "from_budget",
+  "from_budget_amount",
+  "from_remaining",
+  "to_section",
+  "to_cost_center",
+  "to_account",
+  "to_column",
+  "to_budget",
+  "to_budget_amount",
+  "to_remaining",
+  "approval_tab",
+  "approval_section",
+  "approval_setting",
+  "cost_center",
+  "approval_column",
+  "current_level",
+  "approval_steps_section",
+  "approval_steps",
+  "level_1_section",
+  "level_1_user",
+  "level_1_column",
+  "level_1_approved_on",
+  "level_2_section",
+  "level_2_user",
+  "level_2_column",
+  "level_2_approved_on",
+  "level_3_section",
+  "level_3_user",
+  "level_3_column",
+  "level_3_approved_on",
+  "rejection_section",
+  "rejected_by",
+  "rejected_on",
+  "rejection_column",
+  "rejection_reason",
+  "result_section",
+  "from_revised_budget",
+  "result_column",
+  "to_revised_budget",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "BRR-.YYYY.-",
+   "default": "BRR-.YYYY.-",
+   "reqd": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount to Move",
+   "options": "Company:company:default_currency",
+   "reqd": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nRejected\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "default": "__user",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_reason",
+   "fieldtype": "Link",
+   "label": "Reason",
+   "options": "Budget Request Reason",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Details",
+   "reqd": 0,
+   "description": "Anything the approver should know beyond the reason (optional)"
+  },
+  {
+   "fieldname": "from_section",
+   "fieldtype": "Section Break",
+   "label": "From"
+  },
+  {
+   "fieldname": "from_cost_center",
+   "fieldtype": "Link",
+   "label": "From Cost Center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "from_account",
+   "fieldtype": "Link",
+   "label": "From Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_budget",
+   "fieldtype": "Link",
+   "label": "Account Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Budget"
+  },
+  {
+   "fieldname": "from_budget_amount",
+   "fieldtype": "Currency",
+   "label": "Current Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "from_remaining",
+   "fieldtype": "Currency",
+   "label": "Available",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "to_section",
+   "fieldtype": "Section Break",
+   "label": "To"
+  },
+  {
+   "fieldname": "to_cost_center",
+   "fieldtype": "Link",
+   "label": "To Cost Center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "to_account",
+   "fieldtype": "Link",
+   "label": "To Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "to_budget",
+   "fieldtype": "Link",
+   "label": "Account Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Budget"
+  },
+  {
+   "fieldname": "to_budget_amount",
+   "fieldtype": "Currency",
+   "label": "Current Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "to_remaining",
+   "fieldtype": "Currency",
+   "label": "Available",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "approval_tab",
+   "fieldtype": "Tab Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "approval_setting",
+   "fieldtype": "Link",
+   "label": "Approval Setting",
+   "options": "Approval Setting",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Approval Cost Center",
+   "options": "Cost Center",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "approval_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "current_level",
+   "fieldtype": "Int",
+   "label": "Waiting For Level",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "current_level",
+   "allow_on_submit": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "approval_steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "approval_steps",
+   "fieldtype": "HTML",
+   "label": "Approval Steps"
+  },
+  {
+   "fieldname": "level_1_section",
+   "fieldtype": "Section Break",
+   "label": "Level 1",
+   "depends_on": "level_1_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_1_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_1_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_1_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_2_section",
+   "fieldtype": "Section Break",
+   "label": "Level 2",
+   "depends_on": "level_2_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_2_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_2_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_2_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_3_section",
+   "fieldtype": "Section Break",
+   "label": "Level 3",
+   "depends_on": "level_3_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_3_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_3_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_3_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejection_section",
+   "fieldtype": "Section Break",
+   "label": "Rejection",
+   "depends_on": "rejected_by",
+   "hidden": 1
+  },
+  {
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejection_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result",
+   "depends_on": "from_revised_budget"
+  },
+  {
+   "fieldname": "from_revised_budget",
+   "fieldtype": "Link",
+   "label": "From: Revised Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Budget",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "result_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "to_revised_budget",
+   "fieldtype": "Link",
+   "label": "To: Revised Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Budget",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Budget Reclass Request",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "hidden": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-10-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Budget Reclass Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Expense Approver",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

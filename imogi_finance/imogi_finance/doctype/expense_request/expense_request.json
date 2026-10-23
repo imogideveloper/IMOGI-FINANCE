@@ -1,0 +1,693 @@
+{
+ "actions": [],
+ "autoname": "ER-.YYYY.-.#####",
+ "creation": "2026-10-16 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "company",
+  "supplier",
+  "supplier_name",
+  "supplier_tax_id",
+  "supplier_invoice_no",
+  "supplier_invoice_date",
+  "header_column",
+  "status",
+  "request_date",
+  "requested_by",
+  "taxes_section",
+  "ppn_template",
+  "ppn_rate",
+  "tax_invoice",
+  "taxes_column",
+  "tax_withholding_category",
+  "pph_rate",
+  "pph_base",
+  "tax_invoice_badge",
+  "items_section",
+  "items",
+  "summary_section",
+  "total",
+  "total_ppn",
+  "total_pph",
+  "ppn_rounding",
+  "grand_total",
+  "deferred_section",
+  "deferred_start_date",
+  "deferred_periods",
+  "deferred_column",
+  "deferred_summary",
+  "deferred_tab",
+  "deferred_schedule",
+  "tax_tab",
+  "tax_invoice_section",
+  "tax_invoice_file",
+  "tax_invoice_no",
+  "tax_invoice_date",
+  "tax_invoice_column",
+  "tax_invoice_check",
+  "fp_dpp",
+  "fp_harga_jual",
+  "fp_ppn",
+  "fp_npwp",
+  "tax_invoice_status",
+  "budget_tab",
+  "budget_html",
+  "approval_tab",
+  "approval_section",
+  "approval_setting",
+  "cost_center",
+  "approval_column",
+  "current_level",
+  "approval_steps_section",
+  "approval_steps",
+  "level_1_section",
+  "level_1_user",
+  "level_1_column",
+  "level_1_approved_on",
+  "level_2_section",
+  "level_2_user",
+  "level_2_column",
+  "level_2_approved_on",
+  "level_3_section",
+  "level_3_user",
+  "level_3_column",
+  "level_3_approved_on",
+  "rejection_section",
+  "rejected_by",
+  "rejected_on",
+  "rejection_column",
+  "rejection_reason",
+  "links_section",
+  "purchase_invoice",
+  "amended_from",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "supplier.supplier_name",
+   "fieldname": "supplier_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Supplier Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "supplier.tax_id",
+   "fetch_if_empty": 1,
+   "fieldname": "supplier_tax_id",
+   "fieldtype": "Data",
+   "label": "Supplier NPWP"
+  },
+  {
+   "fieldname": "supplier_invoice_no",
+   "fieldtype": "Data",
+   "label": "Supplier Invoice No"
+  },
+  {
+   "fieldname": "supplier_invoice_date",
+   "fieldtype": "Date",
+   "label": "Supplier Invoice Date"
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nPending Approval\nApproved\nRejected\nInvoiced\nPaid\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "request_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Request Date",
+   "reqd": 1
+  },
+  {
+   "default": "__user",
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "taxes_section",
+   "fieldtype": "Section Break",
+   "label": "Taxes"
+  },
+  {
+   "fieldname": "ppn_template",
+   "fieldtype": "Link",
+   "label": "PPN",
+   "options": "Purchase Taxes and Charges Template"
+  },
+  {
+   "fieldname": "ppn_rate",
+   "fieldtype": "Percent",
+   "hidden": 1,
+   "label": "PPN Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_invoice",
+   "fieldtype": "Link",
+   "label": "Tax Invoice No",
+   "no_copy": 1,
+   "options": "Tax Invoice OCR Upload"
+  },
+  {
+   "fieldname": "taxes_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_withholding_category",
+   "fieldtype": "Link",
+   "label": "PPh",
+   "options": "Tax Withholding Category"
+  },
+  {
+   "fieldname": "pph_rate",
+   "fieldtype": "Percent",
+   "hidden": 1,
+   "label": "PPh Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pph_base",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "PPh Base",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_invoice_badge",
+   "fieldtype": "HTML",
+   "label": "Tax Invoice Check"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Expense Request Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total (DPP)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_ppn",
+   "fieldtype": "Currency",
+   "label": "PPN",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_pph",
+   "fieldtype": "Currency",
+   "label": "PPh",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "depends_on": "ppn_rounding",
+   "fieldname": "ppn_rounding",
+   "fieldtype": "Currency",
+   "label": "PPN Rounding",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deferred_section",
+   "fieldtype": "Section Break",
+   "label": "Deferred Expense",
+   "depends_on": "eval:(doc.items || []).some((row) => row.is_deferred)"
+  },
+  {
+   "fieldname": "deferred_start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "deferred_periods",
+   "fieldtype": "Int",
+   "label": "Months",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "deferred_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deferred_summary",
+   "fieldtype": "HTML",
+   "label": "Schedule"
+  },
+  {
+   "fieldname": "deferred_tab",
+   "fieldtype": "Tab Break",
+   "label": "Deferred",
+   "depends_on": "eval:(doc.items || []).some((row) => row.is_deferred)"
+  },
+  {
+   "fieldname": "deferred_schedule",
+   "fieldtype": "HTML",
+   "label": "Deferred Schedule"
+  },
+  {
+   "fieldname": "tax_tab",
+   "fieldtype": "Tab Break",
+   "label": "Tax Invoice"
+  },
+  {
+   "depends_on": "ppn_template",
+   "fieldname": "tax_invoice_section",
+   "fieldtype": "Section Break",
+   "label": "Tax Invoice (Faktur Pajak)"
+  },
+  {
+   "fieldname": "tax_invoice_file",
+   "fieldtype": "Attach",
+   "label": "Tax Invoice File",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tax_invoice_no",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Tax Invoice Number",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "tax_invoice_date",
+   "fieldtype": "Date",
+   "label": "Tax Invoice Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_invoice_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_invoice_check",
+   "fieldtype": "HTML",
+   "label": "Check Against the Request"
+  },
+  {
+   "fieldname": "fp_dpp",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Tax Invoice DPP",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "description": "Harga Jual less Potongan and Uang Muka: the transaction's value (the DPP is less with DPP Nilai Lain)",
+   "fieldname": "fp_harga_jual",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Tax Invoice Harga Jual",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "fp_ppn",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Tax Invoice PPN",
+   "no_copy": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "fp_npwp",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Tax Invoice NPWP",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tax_invoice_status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Tax Invoice Check",
+   "no_copy": 1,
+   "options": "\nMatched\nMismatch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_tab",
+   "fieldtype": "Tab Break",
+   "label": "Budget"
+  },
+  {
+   "fieldname": "budget_html",
+   "fieldtype": "HTML",
+   "label": "Budget Check"
+  },
+  {
+   "fieldname": "approval_tab",
+   "fieldtype": "Tab Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "approval_setting",
+   "fieldtype": "Link",
+   "label": "Approval Setting",
+   "no_copy": 1,
+   "options": "Approval Setting",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 0,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "approval_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "current_level",
+   "fieldname": "current_level",
+   "fieldtype": "Int",
+   "label": "Waiting For Level",
+   "no_copy": 1,
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "approval_steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "approval_steps",
+   "fieldtype": "HTML",
+   "label": "Approval Steps"
+  },
+  {
+   "depends_on": "level_1_user",
+   "fieldname": "level_1_section",
+   "fieldtype": "Section Break",
+   "label": "Level 1",
+   "hidden": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_1_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_1_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_1_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "level_2_user",
+   "fieldname": "level_2_section",
+   "fieldtype": "Section Break",
+   "label": "Level 2",
+   "hidden": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_2_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_2_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_2_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "level_3_user",
+   "fieldname": "level_3_section",
+   "fieldtype": "Section Break",
+   "label": "Level 3",
+   "hidden": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_3_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_3_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "level_3_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "rejected_by",
+   "fieldname": "rejection_section",
+   "fieldtype": "Section Break",
+   "label": "Rejection",
+   "hidden": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejection_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "purchase_invoice",
+   "fieldname": "links_section",
+   "fieldtype": "Section Break",
+   "label": "Purchase Invoice"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice",
+   "no_copy": 1,
+   "options": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Expense Request",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-10-20 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Expense Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Expense Approver"
+  }
+ ],
+ "search_fields": "supplier_name,status",
+ "show_title_field_in_link": 0,
+ "sort_field": "request_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "supplier_name",
+ "track_changes": 1,
+ "default_print_format": "Expense Request",
+ "naming_rule": "Expression (old style)"
+}

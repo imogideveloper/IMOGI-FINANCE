@@ -1,0 +1,160 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-10-17 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "applies_to",
+  "expense_account",
+  "all_accounts",
+  "level_1_section",
+  "level_1_user",
+  "level_1_column",
+  "level_1_min_amount",
+  "level_1_max_amount",
+  "level_2_section",
+  "level_2_user",
+  "level_2_column",
+  "level_2_min_amount",
+  "level_2_max_amount",
+  "level_3_section",
+  "level_3_user",
+  "level_3_column",
+  "level_3_min_amount",
+  "level_3_max_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies To",
+   "options": "Expense Request\nPayment Voucher\nPurchase (RFQ/PO)\nBudget\nTransfer Application",
+   "default": "Expense Request",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "columns": 3,
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Account",
+   "mandatory_depends_on": "eval:(doc.applies_to == \"Expense Request\" || doc.applies_to == \"Payment Voucher\") && !doc.all_accounts",
+   "options": "Account",
+   "read_only_depends_on": "eval:doc.all_accounts",
+   "depends_on": "eval:doc.applies_to == \"Expense Request\" || doc.applies_to == \"Payment Voucher\""
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "description": "The rule of every account without a line of its own",
+   "fieldname": "all_accounts",
+   "fieldtype": "Check",
+   "in_list_view": 0,
+   "label": "All Other Accounts",
+   "depends_on": "eval:doc.applies_to == \"Expense Request\" || doc.applies_to == \"Payment Voucher\""
+  },
+  {
+   "fieldname": "level_1_section",
+   "fieldtype": "Section Break",
+   "label": "Level 1 - First Approver"
+  },
+  {
+   "columns": 2,
+   "fieldname": "level_1_user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Level 1 Approver",
+   "options": "User"
+  },
+  {
+   "fieldname": "level_1_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "level_1_min_amount",
+   "fieldtype": "Currency",
+   "label": "Minimum Amount"
+  },
+  {
+   "fieldname": "level_1_max_amount",
+   "fieldtype": "Currency",
+   "label": "Maximum Amount",
+   "placeholder": "No limit"
+  },
+  {
+   "fieldname": "level_2_section",
+   "fieldtype": "Section Break",
+   "label": "Level 2 - Second Approver"
+  },
+  {
+   "columns": 2,
+   "fieldname": "level_2_user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Level 2 Approver",
+   "options": "User"
+  },
+  {
+   "fieldname": "level_2_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "level_2_min_amount",
+   "fieldtype": "Currency",
+   "label": "Minimum Amount"
+  },
+  {
+   "fieldname": "level_2_max_amount",
+   "fieldtype": "Currency",
+   "label": "Maximum Amount",
+   "placeholder": "No limit"
+  },
+  {
+   "fieldname": "level_3_section",
+   "fieldtype": "Section Break",
+   "label": "Level 3 - Final Approver"
+  },
+  {
+   "columns": 2,
+   "fieldname": "level_3_user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Level 3 Approver",
+   "options": "User"
+  },
+  {
+   "fieldname": "level_3_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "level_3_min_amount",
+   "fieldtype": "Currency",
+   "label": "Minimum Amount"
+  },
+  {
+   "fieldname": "level_3_max_amount",
+   "fieldtype": "Currency",
+   "label": "Maximum Amount",
+   "placeholder": "No limit"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-23 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Approval Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
