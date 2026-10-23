@@ -97,11 +97,6 @@ CUSTOM_FIELDS = {
 		{"fieldname": "deferred_row", "label": "Deferred Line", "fieldtype": "Data", "read_only": 1, "hidden": 1, "no_copy": 1,
 			"search_index": 1, "insert_after": "user_remark"},
 	],
-	# the Expense Request of the purchase invoice paid (set on save): its payments on its Connections tab
-	"Payment Entry": [
-		{"fieldname": "expense_request", "label": "Expense Request", "fieldtype": "Link", "options": "Expense Request",
-			"read_only": 1, "hidden": 1, "no_copy": 1, "search_index": 1, "insert_after": "party_name"},
-	],
 	# Budget (ERPNext's) as Budget Control shows it (public/js/budget.js): its control actions as one table
 	"Budget": [
 		{"fieldname": "control_matrix", "label": "Control Action", "fieldtype": "HTML", "insert_after": "section_break_16"},
@@ -121,10 +116,13 @@ CUSTOM_FIELDS = {
 	"Bank Transaction": [
 		{"fieldname": "imf_fee_column_break", "fieldtype": "Column Break", "insert_after": "included_fee"},
 	],
-	# a customer's payment through their Customer Receipt (customer_receipt.py), and its branch
+	# a customer's payment through their Customer Receipt (customer_receipt.py), and its branch; the Expense
+	# Request of the purchase invoice it pays (set on save): its payments on the Expense Request's Connections tab
 	"Payment Entry": [
+		{"fieldname": "expense_request", "label": "Expense Request", "fieldtype": "Link", "options": "Expense Request",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "search_index": 1, "insert_after": "party_name"},
 		{"fieldname": "customer_receipt", "label": "Customer Receipt", "fieldtype": "Link", "options": "Customer Receipt",
-			"insert_after": "party_name", "depends_on": "eval:doc.payment_type == 'Receive' && doc.party_type == 'Customer'",
+			"insert_after": "expense_request", "depends_on": "eval:doc.payment_type == 'Receive' && doc.party_type == 'Customer'",
 			"no_copy": 1, "allow_on_submit": 0, "in_standard_filter": 1},
 		{"fieldname": "branch", "label": "Branch", "fieldtype": "Link", "options": "Branch", "insert_after": "customer_receipt",
 			"read_only": 1, "depends_on": "branch", "in_standard_filter": 1},
