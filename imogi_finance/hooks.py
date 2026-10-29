@@ -138,7 +138,7 @@ doctype_js = {
 	"Budget Reclass Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
 	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
 	"Sales Invoice": ["public/js/tax_invoice_tab.js", "public/js/customer_receipt_button.js"],
-	"Sales Order": "public/js/customer_receipt_button.js",
+	"Sales Order": ["public/js/customer_receipt_button.js", "public/js/sales_order_column_picker.js"],
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
 	"Purchase Order": ["public/js/approval_steps.js", "public/js/purchase_approval.js"],
 }
