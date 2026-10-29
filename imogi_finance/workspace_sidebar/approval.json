@@ -1,0 +1,66 @@
+{
+ "app": "imogi_finance",
+ "creation": "2026-10-29 09:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "badge-check",
+ "idx": 0,
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "inbox",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Inbox",
+   "link_to": "approval-inbox",
+   "link_type": "Page",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 1
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "list-checks",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Outstanding Approvals",
+   "link_to": "Outstanding Approvals",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 2
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Setup",
+   "show_arrow": 0,
+   "type": "Section Break",
+   "idx": 3
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": null,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Approval Setting",
+   "link_to": "Approval Setting",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 4
+  }
+ ],
+ "modified": "2026-10-29 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Approval",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Approval"
+}

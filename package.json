@@ -1,0 +1,10 @@
+{
+	"name": "imogi_finance",
+	"private": true,
+	"description": "Front-end dependencies of Imogi Finance (the Approval inbox is React)",
+	"dependencies": {
+		"pdfjs-dist": "4.10.38",
+		"react": "19.2.7",
+		"react-dom": "19.2.7"
+	}
+}

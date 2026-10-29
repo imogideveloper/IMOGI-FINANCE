@@ -53,3 +53,6 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# the build links public/node_modules to the app's node_modules (a symlink, not matched by node_modules/)
+imogi_finance/public/node_modules

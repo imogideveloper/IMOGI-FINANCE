@@ -173,10 +173,29 @@ def begin(doc, setting, route):
 		doc.set(f"level_{level}_approved_on", None)
 	doc.rejected_by = doc.rejected_on = doc.rejection_reason = None
 	first = min(route) if route else 0
+	if first:
+		check_attachment(doc)
 	doc.current_level = first
 	doc.set(status_field(doc), "Pending Approval" if first else "Approved")
 	if first:
 		ask(doc, first)
+
+
+# (user, 2026-10-29) the kinds asked for approval with their supporting document attached (an invoice, a quotation:
+# PDF / JPG / PNG...), so the approver checks against it
+ATTACHMENT_REQUIRED = ("Expense Request", "Purchase Order")
+
+
+def check_attachment(doc):
+	if doc.doctype not in ATTACHMENT_REQUIRED:
+		return
+	if not frappe.db.exists("File", {"attached_to_doctype": doc.doctype, "attached_to_name": doc.name}):
+		frappe.throw(
+			_("Attach the supporting document (an invoice, a quotation: PDF, JPG or PNG) to {0} before it is asked for approval: the approver checks against it.").format(
+				frappe.bold(doc.name)
+			),
+			title=_("Attachment Required"),
+		)
 
 
 def approve(doc):
