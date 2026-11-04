@@ -53,3 +53,10 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Editing leftovers: a copy saved beside the original before a risky change.
+# They are working files, never part of the app.
+*.bak_*
+*.bak-*
+*.broken_attempt
+*.picker_version

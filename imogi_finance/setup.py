@@ -5,7 +5,10 @@ import json
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from imogi_finance import bom_edit
+
 from imogi_finance.approval import APPROVER_ROLE
+from imogi_finance.receipt import ensure_branding_rows, ensure_receipt_print_format
 
 # a Faktur Pajak Keluaran's transaction code (CoreTax's Kode Transaksi, as Tax Profile's options)
 CORETAX_TRX_CODES = "\n" + "\n".join(
@@ -36,6 +39,36 @@ def party_bank_fields():
 
 
 CUSTOM_FIELDS = {
+	# POS: which named discount the cashier picked (pos_discount.py). A POS Invoice posts no ledger
+	# entry and consolidation flattens the discount into the item rate, so after that this field is
+	# the only record of which account the potongan belongs to.
+	"POS Invoice": [
+		{
+			"fieldname": "imf_discount_type",
+			"label": "Jenis Diskon",
+			"fieldtype": "Link",
+			"options": "IMOGI POS Discount",
+			"insert_after": "additional_discount_percentage",
+			"read_only": 1,
+			"no_copy": 1,
+			"print_hide": 1,
+			"depends_on": "imf_discount_type",
+		},
+	],
+	# the Journal Entry that reclassed this consolidated invoice's discounts out of revenue
+	"Sales Invoice": [
+		{
+			"fieldname": "imf_discount_journal",
+			"label": "Discount Journal Entry",
+			"fieldtype": "Link",
+			"options": "Journal Entry",
+			"insert_after": "additional_discount_percentage",
+			"hidden": 1,
+			"read_only": 1,
+			"no_copy": 1,
+			"print_hide": 1,
+		},
+	],
 	"Purchase Invoice": [
 		{
 			"fieldname": "expense_request",
@@ -154,6 +187,26 @@ CUSTOM_FIELDS = {
 		{"fieldname": "coretax_nitku", "label": "NITKU", "fieldtype": "Data", "insert_after": "coretax_id_type", "depends_on": "eval:doc.coretax_id_type!='National ID'",
 			"description": "22 digits, the buyer's place of business (blank: its NPWP + 000000, the head office)"},
 	],
+	# an outlet's POS Profile: which branch it is, and which item codes it is allowed to
+	# sell. The catalogue is filtered by the item code's prefix (DS / DSC = Dirnosaurus,
+	# PLT = Pecel Lele Tobrut), which pos_variant.get_items applies to the POS grid.
+	"Stock Entry": [
+		# the sale whose ingredients this entry issued (pos_backflush.py), so cancelling the sale
+		# can find its issue and put the ingredients back
+		{"fieldname": "imogi_pos_invoice", "label": "POS Invoice", "fieldtype": "Link", "options": "POS Invoice",
+			"insert_after": "remarks", "read_only": 1, "no_copy": 1, "search_index": 1},
+	],
+	"POS Profile": [
+		{"fieldname": "imogi_branch", "label": "Branch", "fieldtype": "Link", "options": "Branch",
+			"insert_after": "warehouse",
+			"description": "Cabang yang memakai POS Profile ini"},
+		# inside the stock "Filters" section, under the users table — see set_pos_profile_ui
+		# for how the two columns are formed
+		{"fieldname": "imogi_prefix_picker", "fieldtype": "HTML", "insert_after": "applicable_for_users"},
+		{"fieldname": "imogi_item_prefixes", "label": "Prefix Kode Item", "fieldtype": "Data",
+			"insert_after": "imogi_prefix_picker",
+			"description": "Dipisah koma, mis. DS,DSC. Kosongkan untuk menampilkan semua produk."},
+	],
 }
 
 
@@ -261,18 +314,50 @@ def after_migrate():
 	ensure_display_names()
 	add_budget_sidebar_links()
 	add_tax_sidebar_links()
+	add_selling_sidebar_links()
 	set_budget_ui()
 	set_deferred_ui()
 	create_custom_fields(CUSTOM_FIELDS, update=True)
 	# (after the custom fields: their field orders place some of them)
+	set_pos_profile_ui()
+	ensure_receipt_print_format()
+	ensure_branding_rows()
 	set_bank_account_ui()
+	set_stock_reconciliation_ui()
 	set_bank_statement_import_ui()
 	set_bank_reconciliation_ui()
+	# a submitted BOM's recipe editable in place, instead of cancel-and-amend
+	bom_edit.enable_inline_edit()
 	create_custom_fields({doctype: tax_invoice_fields(doctype) for doctype in ("Purchase Invoice", "Sales Invoice", "Request for Quotation")}, update=True)
 	# the purchases' approval (their tabs placed by Auto Trust's field order)
 	create_custom_fields(
 		{"Request for Quotation": approval_fields("Request for Quotation", "tax_invoice_status"),
-			"Purchase Order": approval_fields("Purchase Order", "connections_tab")},
+			"Purchase Order": [
+				# the Request for Quotation a Purchase Order was made from, if any - purchase_approval.start()
+				# inherits that RFQ's approval instead of asking for its own when this is set
+				# (approved_with()), and tax_invoice_check.purchase_request_of() looks a Purchase Order's
+				# tax invoice up by it. Referenced by both since this app's codebase began, but never
+				# actually declared as a field anywhere - it only ever existed because some earlier site
+				# had it added by hand.
+				{
+					"fieldname": "request_for_quotation", "label": "Request for Quotation", "fieldtype": "Link",
+					"options": "Request for Quotation", "insert_after": "supplier",
+					"hidden": 1, "read_only": 1, "no_copy": 1, "print_hide": 1,
+				},
+				*approval_fields("Purchase Order", "connections_tab"),
+			]},
+		update=True,
+	)
+	# the Material Issue a Sales Invoice's BOM-based lines were deducted by, if any -
+	# pos_bom_stock.py creates it on submit and cancels it on the invoice's own cancel
+	create_custom_fields(
+		{"Sales Invoice": [
+			{
+				"fieldname": "custom_bom_stock_entry", "label": "BOM Stock Entry", "fieldtype": "Link",
+				"options": "Stock Entry", "insert_after": "set_warehouse",
+				"hidden": 1, "read_only": 1, "no_copy": 1, "print_hide": 1,
+			},
+		]},
 		update=True,
 	)
 
@@ -478,6 +563,80 @@ BANK_TRANSACTION_PROPERTIES = [
 ]
 
 
+# "Applicable for Users" and "Filters" become one row: the users table on the left, the
+# filters (item groups, the catalogue badges, customer groups) on the right.
+#
+# The users table is MOVED into the Filters section; only its own, now-empty section is
+# hidden. Nothing else may be: in Frappe a Section Break and a Column Break are both
+# containers (Column.refresh toggles the whole column wrapper), so hiding either takes
+# every field under it off the form.
+#
+# For the same reason the split uses the stock column_break_25 rather than a break of our
+# own — two breaks would make three columns, and the second cannot simply be hidden away.
+POS_PROFILE_PROPERTIES = (
+	("section_break_15", "hidden", "1", "Check"),
+	# Item Groups carries a description and the users table does not, so the two tables
+	# sit a line apart. Giving this one a description of its own levels the columns.
+	("applicable_for_users", "description", "Only allow these Users to open this POS Profile", "Text"),
+)
+
+# Applied in order, each move lifting the field and dropping it back after its anchor.
+# A section flows down one column and then the next, so a 2x2 reading order
+#     Applicable for Users | Item Groups
+#     Katalog Produk       | Customer Groups
+# means stacking users + catalogue in the first column and the two tables in the second.
+POS_PROFILE_MOVES = (
+	("applicable_for_users", "section_break_23"),
+	("imogi_prefix_picker", "applicable_for_users"),
+	("imogi_item_prefixes", "imogi_prefix_picker"),
+	("column_break_25", "imogi_item_prefixes"),
+	("item_groups", "column_break_25"),
+	("customer_groups", "item_groups"),
+)
+
+
+def set_pos_profile_ui():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for fieldname, prop, value, prop_type in POS_PROFILE_PROPERTIES:
+		make_property_setter("POS Profile", fieldname, prop, value, prop_type, validate_fields_for_doctype=False)
+	frappe.clear_cache(doctype="POS Profile")
+
+	order = [df.fieldname for df in frappe.get_meta("POS Profile", cached=False).fields]
+	if {field for move in POS_PROFILE_MOVES for field in move} <= set(order):
+		for fieldname, after in POS_PROFILE_MOVES:
+			order.remove(fieldname)
+			order.insert(order.index(after) + 1, fieldname)
+		make_property_setter("POS Profile", None, "field_order", json.dumps(order), "Data", for_doctype=True)
+	frappe.clear_cache(doctype="POS Profile")
+
+
+# Stock Reconciliation: Cost Center back on the form.
+#
+# ERPNext files cost_center under the Accounting Dimensions section, and that section is hidden on
+# this site. A Section Break is a container, so hiding it took Cost Center off the form with it --
+# while StockReconciliation.get_gl_entries() still refuses to post without one ("Please enter Cost
+# Center"), which left a mandatory field that could not be filled in.
+#
+# Moved out to sit beside Difference Account, which is where ERPNext's own JSON puts it, rather
+# than un-hiding the whole dimensions section: the dimensions were hidden on purpose.
+STOCK_RECONCILIATION_MOVES = (("cost_center", "expense_account"),)
+
+
+def set_stock_reconciliation_ui():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	order = [df.fieldname for df in frappe.get_meta("Stock Reconciliation", cached=False).fields]
+	if {field for move in STOCK_RECONCILIATION_MOVES for field in move} <= set(order):
+		for fieldname, after in STOCK_RECONCILIATION_MOVES:
+			order.remove(fieldname)
+			order.insert(order.index(after) + 1, fieldname)
+		make_property_setter(
+			"Stock Reconciliation", None, "field_order", json.dumps(order), "Data", for_doctype=True
+		)
+	frappe.clear_cache(doctype="Stock Reconciliation")
+
+
 def set_bank_account_ui():
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
@@ -624,6 +783,22 @@ def add_tax_sidebar_links():
 		return
 	doc = frappe.get_doc("Workspace Sidebar", "Taxes")
 	if insert_sidebar_links(doc, TAX_SIDEBAR_LINKS):
+		save_sidebar(doc)
+
+
+# Import Data in the Selling sidebar's Setup section -- the bulk uploads (stock opname, and the
+# product/BOM/price sheet) in the one place the masters they write already live. Re-applied after
+# every migrate for the same reason as the others: the sidebar is synced from ERPNext's own JSON.
+SELLING_SIDEBAR_LINKS = [
+	("Shipping Rule", "imogi-data-import", "Page", "Import Data", "upload"),
+]
+
+
+def add_selling_sidebar_links():
+	if not frappe.db.exists("Workspace Sidebar", "Selling"):
+		return
+	doc = frappe.get_doc("Workspace Sidebar", "Selling")
+	if insert_sidebar_links(doc, SELLING_SIDEBAR_LINKS):
 		save_sidebar(doc)
 
 

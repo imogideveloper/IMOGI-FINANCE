@@ -58,11 +58,21 @@
 		$button.toggleClass("at-active", open);
 	};
 
+	// the count lives on the button, so it has to be rewritten whenever the sidebar is
+	Sidebar.prototype.at_count = function () {
+		const $badge = this.page?.icon_group?.find(".at-form-info-btn .at-form-info-count");
+		if (!$badge?.length) return;
+		const files = this.frm?.attachments?.get_attachments?.() || [];
+		// empty string, not "0": the badge is hidden by :empty rather than by a class
+		$badge.text(files.length || "");
+	};
+
 	const refresh = Sidebar.prototype.refresh;
 	Sidebar.prototype.refresh = function () {
 		refresh.call(this);
 		if (!this.at_panel) return;
 		this.page.sidebar.addClass("hide-sidebar");
+		this.at_count();
 		if (this.frm.doc.__islocal) this.at_toggle(false);
 	};
 
@@ -79,13 +89,21 @@
 				this.page.add_action_icon("printer", () => this.frm.print_doc(), "", __("Print"))
 			);
 		}
+		// A bare glyph did not read as "the attachments are in here" -- nobody guesses a panel's
+		// contents from an icon. So the button carries a paperclip, a label, and the number of
+		// files on the record, which also answers "is there anything in there" without opening it.
 		added.push(
-			this.page.add_action_icon(
-				"es-line-sidebar-expand",
-				() => this.frm.sidebar?.at_toggle(),
-				"at-form-info-btn",
-				__("Assign, Attachments, Tags, Share & Info")
-			)
+			this.page
+				.add_action_icon(
+					"es-line-attachment",
+					() => this.frm.sidebar?.at_toggle(),
+					"at-form-info-btn",
+					__("Lampiran, Assign, Tags, Share & Info")
+				)
+				.append(
+					`<span class="at-form-info-label">${__("Lampiran")}</span>` +
+						`<span class="at-form-info-count"></span>`
+				)
 		);
 		// in front of the previous / next record arrows
 		$icons.prepend(added);

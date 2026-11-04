@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "creation": "2026-10-29 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "prefix",
+  "brand_name",
+  "column_break_brand",
+  "paper_width",
+  "disabled",
+  "logo_section",
+  "logo",
+  "column_break_logo",
+  "logo_height_mm",
+  "text_section",
+  "header_note",
+  "column_break_text",
+  "footer_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "prefix",
+   "fieldtype": "Data",
+   "label": "Prefix Kode Item",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "bold": 1,
+   "description": "Mis. DS, DSC, PLT. Struk memakai branding ini saat item yang dijual berawalan prefix tersebut."
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Nama Brand",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Dicetak besar di bawah logo"
+  },
+  {
+   "fieldname": "column_break_brand",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "80mm",
+   "fieldname": "paper_width",
+   "fieldtype": "Select",
+   "label": "Lebar Kertas",
+   "options": "58mm\n80mm",
+   "in_list_view": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "logo_section",
+   "fieldtype": "Section Break",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo Struk",
+   "description": "PNG/JPG latar putih atau transparan. Dicetak hitam-putih, jadi logo berwarna gelap paling jelas."
+  },
+  {
+   "fieldname": "column_break_logo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "fieldname": "logo_height_mm",
+   "fieldtype": "Int",
+   "label": "Tinggi Logo (mm)",
+   "description": "Kosong atau 0 berarti logo tidak dicetak"
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Teks Struk"
+  },
+  {
+   "fieldname": "header_note",
+   "fieldtype": "Small Text",
+   "label": "Teks Atas",
+   "description": "Alamat outlet, nomor telepon, dsb. Dicetak di bawah nama brand."
+  },
+  {
+   "fieldname": "column_break_text",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Terima kasih atas kunjungan Anda",
+   "fieldname": "footer_note",
+   "fieldtype": "Small Text",
+   "label": "Teks Bawah",
+   "description": "Dicetak paling bawah, mis. ucapan terima kasih atau akun media sosial."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-29 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "IMOGI Receipt Branding",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "prefix",
+ "sort_order": "ASC",
+ "states": [],
+ "autoname": "field:prefix",
+ "naming_rule": "By fieldname",
+ "title_field": "brand_name"
+}

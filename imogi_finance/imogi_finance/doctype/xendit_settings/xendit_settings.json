@@ -1,0 +1,69 @@
+{
+ "actions": [],
+ "creation": "2026-10-30 15:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "api_key",
+  "webhook_section",
+  "webhook_verification_token",
+  "webhook_url_note"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "description": "Secret API Key dari Xendit Dashboard > Settings > Developers > API Keys (butuh akses Money-in products: Write)",
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "Xendit API Key (Secret)"
+  },
+  {
+   "fieldname": "webhook_section",
+   "fieldtype": "Section Break",
+   "label": "Webhook"
+  },
+  {
+   "description": "Verification Token dari Xendit Dashboard > Settings > Developers > Webhooks - dipakai memvalidasi notifikasi pembayaran beneran dari Xendit",
+   "fieldname": "webhook_verification_token",
+   "fieldtype": "Password",
+   "label": "Webhook Verification Token"
+  },
+  {
+   "fieldname": "webhook_url_note",
+   "fieldtype": "HTML",
+   "options": "<p>Daftarkan URL callback ini di Xendit Dashboard &gt; Settings &gt; Developers &gt; Webhooks (Payment Request events):<br><code>https://rcm.imogi.co.id/api/method/imogi_finance.xendit_qris.webhook</code></p>"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-10-30 15:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Xendit Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

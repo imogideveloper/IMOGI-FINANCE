@@ -1,8 +1,10 @@
 // Export Data dialog (list > Export, Data Import > template), laid out after Microsoft Fluent: a wider dialog,
 // the file type as a segmented control, what to export as option cards with their record counts, the fields
 // grouped by the doctype's sections / child tables (collapsible, counted, a group checkbox each), a search, and a
-// footer with what will be exported. Only the dialog is new: the fields offered, the filters and the export
-// itself (frappe.core...download_template, same arguments) are Frappe's (DataExporter, extended here).
+// footer with what will be exported, and a Template bar that saves the whole choice under a name (see
+// imogi_finance/export_template.py) so the next export of the same shape is one click and the previous one
+// is not lost when a different export is needed. Only the dialog is new: the fields offered, the filters and
+// the export itself (frappe.core...download_template, same arguments) are Frappe's (DataExporter, extended here).
 //
 // Frappe loads its DataExporter lazily (data_import_tools.bundle.js); the class is extended as it is assigned.
 (() => {
@@ -25,6 +27,37 @@
 				});
 			},
 		});
+	}
+
+	const TEMPLATE_API = "imogi_finance.export_template.";
+	const STYLE_ID = "at-export-template-style";
+
+	// injected rather than added to public/css/imogi_finance.bundle.css: that bundle is built
+	// (public/dist/css/...<hash>.css) and would need `bench build` on top of the restart a JS
+	// change already needs. One <style>, once, keeps a deploy to the single file that changed.
+	function inject_style() {
+		if (document.getElementById(STYLE_ID)) return;
+		const style = document.createElement("style");
+		style.id = STYLE_ID;
+		style.textContent = `
+			.at-export-tpl { display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+				padding: 8px 12px; margin-bottom: 8px; border-radius: 8px;
+				background: var(--subtle-fg); border: 1px solid var(--border-color); }
+			.at-export-tpl-pick { flex: 1 1 220px; max-width: 340px; height: 28px; padding: 0 8px;
+				border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg);
+				color: var(--text-color); font-size: var(--text-sm); outline: none; }
+			.at-export-tpl-pick:focus { border-color: var(--at-accent); }
+			.at-export-tpl-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+				border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg);
+				color: var(--text-color); font-size: var(--text-sm); white-space: nowrap; }
+			.at-export-tpl-btn:hover:not(:disabled) { border-color: var(--at-accent); color: var(--at-accent); }
+			.at-export-tpl-btn:disabled { opacity: .45; }
+			.at-export-tpl-btn svg { margin: 0; flex: none; width: 12px; height: 12px; }
+			.at-export-tpl-note { flex: 1 1 100%; font-size: var(--text-xs); color: var(--text-muted); }
+			.at-export-tpl-note.hide { display: none; }
+			.at-export-tpl-note.is-warning { color: var(--orange-600, var(--text-color)); }
+		`;
+		document.head.appendChild(style);
 	}
 
 	const SCOPES = [
@@ -72,6 +105,7 @@
 				this.make_filter_area();
 				this.select_mandatory();
 				this.refresh_counts();
+				this.load_templates();
 				this.dialog.show();
 			}
 
@@ -132,11 +166,26 @@
 			// ---- layout --------------------------------------------------------------------------------
 
 			render() {
+				inject_style();
 				const $body = this.dialog.get_field("fluent").$wrapper;
 				const esc = frappe.utils.escape_html;
 				$body.html(`
 					<div class="at-export">
 						<div class="at-export-sub">${esc(__(this.doctype))}</div>
+
+						<div class="at-export-tpl">
+							<span class="at-export-label">${__("Template")}</span>
+							<select class="at-export-tpl-pick" aria-label="${__("Saved export template")}">
+								<option value="">${__("No template")}</option>
+							</select>
+							<button type="button" class="at-export-tpl-btn" data-tpl="save">
+								${frappe.utils.icon("es-line-add", "xs")}${__("Save as template")}
+							</button>
+							<button type="button" class="at-export-tpl-btn" data-tpl="delete" disabled>
+								${frappe.utils.icon("es-line-delete", "xs")}${__("Delete")}
+							</button>
+							<span class="at-export-tpl-note hide"></span>
+						</div>
 
 						<div class="at-export-row">
 							<div class="at-export-label">${__("Format")}</div>
@@ -212,6 +261,9 @@
 					this.sync();
 				});
 				$body.on("input", ".at-export-search input", (e) => this.search(e.currentTarget.value));
+				$body.on("change", ".at-export-tpl-pick", (e) => this.apply_template(e.currentTarget.value));
+				$body.on("click", '[data-tpl="save"]', () => this.save_template_prompt());
+				$body.on("click", '[data-tpl="delete"]', () => this.delete_template());
 
 				this.$body = $body;
 				this.set_file_type(this.file_type);
@@ -416,21 +468,241 @@
 				};
 			}
 
-			export_records() {
-				const export_fields = {};
-				const keys = [...new Set(this.groups.map((g) => g.key))];
-				for (const key of keys) {
-					// in the order the fields are offered, as Frappe's MultiCheck gives them
-					export_fields[key] = this.groups
+			// ---- templates -----------------------------------------------------------------------------
+
+			// { key: [fieldname, ...] } in the order the fields are offered, as Frappe's MultiCheck gives
+			// them. The export and a saved template read the same thing, so the two cannot drift apart.
+			collect_fields({ skip_empty = false } = {}) {
+				const map = {};
+				for (const key of [...new Set(this.groups.map((g) => g.key))]) {
+					const values = this.groups
 						.filter((g) => g.key === key)
 						.flatMap((g) => g.fields.map((o) => o.value))
 						.filter((value) => this.selected[key].has(value));
+					if (values.length || !skip_empty) map[key] = values;
 				}
+				return map;
+			}
+
+			fetch_templates() {
+				return frappe
+					.call({
+						method: TEMPLATE_API + "get_templates",
+						args: { ref_doctype: this.doctype },
+						// the dialog works without templates: neither freeze it nor shout if this fails
+						freeze: false,
+					})
+					.then((r) => {
+						this.templates = (r && r.message) || [];
+						return this.templates;
+					});
+			}
+
+			load_templates() {
+				this.fetch_templates()
+					.then(() => this.paint_templates())
+					.catch(() => {});
+			}
+
+			paint_templates(select) {
+				if (!this.$body) return;
+				const $pick = this.$body.find(".at-export-tpl-pick");
+				if (!$pick.length) return;
+				const esc = frappe.utils.escape_html;
+				const keep = select !== undefined ? select : $pick.val();
+				const templates = this.templates || [];
+				$pick.html(
+					`<option value="">${__("No template")}</option>` +
+						templates
+							.map(
+								(t) =>
+									`<option value="${esc(t.name)}">${esc(t.template_name)} \u00b7 ${__(
+										"{0} fields",
+										[t.field_count || 0]
+									)}</option>`
+							)
+							.join("")
+				);
+				if (keep && templates.some((t) => t.name === keep)) {
+					$pick.val(keep);
+					this.apply_template(keep);
+				} else {
+					$pick.val("");
+					this.set_template_note("");
+					this.$body.find('[data-tpl="delete"]').prop("disabled", true);
+				}
+			}
+
+			set_template_note(text, warning) {
+				this.$body
+					?.find(".at-export-tpl-note")
+					.text(text || "")
+					.toggleClass("hide", !text)
+					.toggleClass("is-warning", !!warning);
+			}
+
+			apply_template(name) {
+				const template = (this.templates || []).find((t) => t.name === name);
+				this.$body?.find('[data-tpl="delete"]').prop("disabled", !template || !template.can_write);
+				if (!template) return this.set_template_note("");
+
+				const parse = (raw, fallback) => {
+					try {
+						const value = JSON.parse(raw || "null");
+						return value === null ? fallback : value;
+					} catch (e) {
+						return fallback;
+					}
+				};
+				const wanted = parse(template.export_fields, {});
+				const filters = parse(template.export_filters, []);
+
+				// a field the template names may have been renamed or removed since it was saved; say so
+				// rather than quietly exporting a narrower file than the template asked for
+				const known = {};
+				for (const [group, option] of this.all_options()) (known[group.key] ||= new Set()).add(option.value);
+				for (const group of this.groups) this.selected[group.key].clear();
+				let applied = 0;
+				let missing = 0;
+				for (const [key, values] of Object.entries(wanted)) {
+					for (const value of values || []) {
+						if (known[key] && known[key].has(value)) {
+							this.selected[key].add(value);
+							applied += 1;
+						} else {
+							missing += 1;
+						}
+					}
+				}
+
+				this.set_file_type(template.file_type || "CSV");
+				this.set_scope(template.export_scope || "all");
+				this.sync();
+				// open what the template filled in, instead of leaving it folded away in collapsed groups
+				for (const group of this.groups) {
+					const on = this.selected[group.key].size > 0;
+					this.$body.find(`.at-export-group[data-group="${group.id}"]`).toggleClass("open", on);
+				}
+
+				// a template without filters leaves the filter area as the caller set it up: list > Export of
+				// selected rows arrives with an ID filter, and a template of columns must not throw it away
+				if (filters.length && this.filter_group) {
+					this.filter_group.clear_filters();
+					Promise.resolve(this.filter_group.add_filters_to_filter_group(filters)).then(() =>
+						setTimeout(() => this.refresh_counts(), 100)
+					);
+				}
+
+				const parts = [__("{0} fields", [applied])];
+				if (filters.length) parts.push(__("{0} filters", [filters.length]));
+				parts.push(__("saved by {0}", [template.owner_name || template.owner]));
+				this.set_template_note(
+					missing
+						? __("{0} \u00b7 {1} fields of this template no longer exist here", [parts.join(" \u00b7 "), missing])
+						: parts.join(" \u00b7 "),
+					!!missing
+				);
+			}
+
+			save_template_prompt() {
+				const chosen = this.$body.find(".at-export-tpl-pick").val();
+				const current = (this.templates || []).find((t) => t.name === chosen);
+				if (!Object.keys(this.collect_fields({ skip_empty: true })).length) {
+					frappe.show_alert({ message: __("Select the fields first"), indicator: "orange" });
+					return;
+				}
+				const filters = this.filter_group ? this.get_filters() : [];
+
+				frappe.prompt(
+					[
+						{
+							fieldtype: "Data",
+							fieldname: "template_name",
+							label: __("Template name"),
+							reqd: 1,
+							default: current ? current.template_name : "",
+							description: __("Re-using the name of an existing template overwrites it."),
+						},
+						filters.length
+							? {
+									fieldtype: "Check",
+									fieldname: "with_filters",
+									label: __("Save the {0} filters as well", [filters.length]),
+									default: current && current.export_filters ? 1 : 0,
+									description: __(
+										"Leave this off for a template of columns only, so the filters stay whatever the next export sets. That is what a one-off selection of rows wants."
+									),
+							  }
+							: null,
+					].filter(Boolean),
+					(values) => this.store_template(values, 0),
+					__("Save as Template"),
+					__("Save")
+				);
+			}
+
+			store_template(values, overwrite) {
+				frappe
+					.call({
+						method: TEMPLATE_API + "save_template",
+						args: {
+							ref_doctype: this.doctype,
+							template_name: values.template_name,
+							file_type: this.file_type,
+							export_scope: this.scope,
+							export_fields: JSON.stringify(this.collect_fields({ skip_empty: true })),
+							export_filters: values.with_filters ? JSON.stringify(this.get_filters()) : "",
+							overwrite: overwrite ? 1 : 0,
+						},
+					})
+					.then((r) => {
+						const result = (r && r.message) || {};
+						// a name already in use is a question, not an error: ask, then save over it
+						if (result.exists) {
+							frappe.confirm(
+								__("Template \u201c{0}\u201d already exists. Overwrite it with the current selection?", [
+									result.template_name,
+								]),
+								() => this.store_template(values, 1)
+							);
+							return;
+						}
+						if (!result.name) return;
+						frappe.show_alert({
+							message:
+								result.action === "updated"
+									? __("Template \u201c{0}\u201d updated", [result.template_name])
+									: __("Template \u201c{0}\u201d saved", [result.template_name]),
+							indicator: "green",
+						});
+						this.fetch_templates().then(() => this.paint_templates(result.name));
+					});
+			}
+
+			delete_template() {
+				const name = this.$body.find(".at-export-tpl-pick").val();
+				const template = (this.templates || []).find((t) => t.name === name);
+				if (!template) return;
+				frappe.confirm(__("Delete the template \u201c{0}\u201d?", [template.template_name]), () => {
+					frappe.call({ method: TEMPLATE_API + "delete_template", args: { name } }).then(() => {
+						frappe.show_alert({
+							message: __("Template \u201c{0}\u201d deleted", [template.template_name]),
+							indicator: "green",
+						});
+						this.templates = (this.templates || []).filter((t) => t.name !== name);
+						this.paint_templates("");
+					});
+				});
+			}
+
+			// ---- the export ----------------------------------------------------------------------------
+
+			export_records() {
 				open_url_post("/api/method/frappe.core.doctype.data_import.data_import.download_template", {
 					doctype: this.doctype,
 					file_type: this.file_type,
 					export_records: this.scope,
-					export_fields,
+					export_fields: this.collect_fields(),
 					export_filters: this.scope === "by_filter" ? this.get_filters() : null,
 				});
 			}

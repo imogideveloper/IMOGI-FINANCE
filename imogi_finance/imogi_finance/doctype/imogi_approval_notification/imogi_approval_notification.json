@@ -1,0 +1,124 @@
+{
+ "actions": [],
+ "creation": "2026-11-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "enabled",
+  "sender",
+  "column_break_main",
+  "cc",
+  "test_recipient",
+  "send_test_button",
+  "scope_section",
+  "scope_help",
+  "doctypes",
+  "template_section",
+  "template_help",
+  "subject",
+  "message"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Kirim Email ke Approver"
+  },
+  {
+   "fieldname": "sender",
+   "fieldtype": "Link",
+   "options": "Email Account",
+   "label": "Akun Email Pengirim",
+   "description": "Email Account outgoing. Kosongkan untuk memakai Default Outgoing site."
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cc",
+   "fieldtype": "Small Text",
+   "label": "CC",
+   "description": "Alamat tambahan, pisahkan dengan koma. Boleh kosong."
+  },
+  {
+   "fieldname": "test_recipient",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Email Uji",
+   "description": "Dipakai tombol di bawah untuk mengetes pengiriman."
+  },
+  {
+   "fieldname": "send_test_button",
+   "fieldtype": "Button",
+   "label": "Kirim Email Uji"
+  },
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Dokumen"
+  },
+  {
+   "fieldname": "scope_help",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted small'>Dokumen yang approver-nya dikirimi email. Kosongkan berarti semua dokumen yang memakai Approval Setting.</p>"
+  },
+  {
+   "fieldname": "doctypes",
+   "fieldtype": "Table MultiSelect",
+   "options": "IMOGI Approval Notification Doctype",
+   "label": "Document Type"
+  },
+  {
+   "fieldname": "template_section",
+   "fieldtype": "Section Break",
+   "label": "Format Pesan"
+  },
+  {
+   "fieldname": "template_help",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted small'>Jinja. Yang tersedia: <code>doc</code> (dokumennya), <code>level</code>, <code>approver</code> (nama approver), <code>requester</code> (nama pembuat), <code>url</code> (tautan dokumen), <code>amount</code> (nilai sudah diformat).</p>"
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subjek",
+   "default": "[Butuh Approval] {{ doc.doctype }} {{ doc.name }} - {{ amount }}"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Text Editor",
+   "label": "Isi Pesan"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "IMOGI Approval Notification",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

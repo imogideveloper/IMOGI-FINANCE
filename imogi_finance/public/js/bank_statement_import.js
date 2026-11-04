@@ -192,6 +192,12 @@ function imf_bsi_bank_preview(frm) {
 	});
 }
 
+// The statement as the bank wrote it, laid out to be read down a column rather than deciphered row by
+// row: a line naming the account, a strip of what the file comes to, then the transactions.
+//
+// The Bank Account column is gone. It repeated the same long value on every row — the account is named
+// once above the table and again on the form — and the width it took was coming out of the description,
+// which is the one column that actually needs it.
 function imf_bsi_render_bank_preview(frm) {
 	const $wrapper = frm.get_field("import_preview")?.$wrapper;
 	if (!$wrapper) return;
@@ -203,38 +209,127 @@ function imf_bsi_render_bank_preview(frm) {
 	$wrapper.addClass("imf-bank-preview-on");
 	imf_bsi_upload_card(frm);
 	if ($wrapper.find(".imf-bank-preview").length) return;
+	imf_bsi_preview_style();
+
 	const esc = frappe.utils.escape_html;
-	const info = data.info.filter(([key]) => !/mata uang/i.test(key)).map(([key, value]) => `<span><span class="text-muted">${esc(key)}</span> ${esc(value)}</span>`);
-	// (whole rupiah unless the bank's amount has sen, as interest does: the room to the description)
+	// (whole rupiah unless the bank's amount has sen, as interest does: the room goes to the description)
 	const amount = (value) => esc(format_number(value, null, Math.round(flt(value) * 100) % 100 ? 2 : 0));
 	const money = (value) => (flt(value) ? amount(value) : "");
-	const rows = data.rows
-		.map((row, index) => `<tr>
-			<td class="imf-bp-nowrap">${index + 1}</td>
-			<td class="imf-bp-nowrap">${esc(frappe.datetime.str_to_user(row.date))}</td>
-			<td class="imf-bp-text">${esc(row.description)}</td>
-			<td class="imf-bp-num">${money(row.deposit)}</td>
-			<td class="imf-bp-num">${money(row.withdrawal)}</td>
-			<td class="imf-bp-nowrap">${esc(data.bank_account)}</td>
-			<td class="imf-bp-num">${amount(row.balance)}</td>
-		</tr>`)
+
+	const totals = data.totals || {};
+	const pending = data.pending || {};
+	const held = flt(pending.withdrawal) + flt(pending.deposit);
+
+	const facts = [
+		data.account_no && `<span class="imf-bp-fact">${__("No. Rekening")} <b>${esc(data.account_no)}</b></span>`,
+		data.holder && `<span class="imf-bp-fact">${esc(data.holder)}</span>`,
+		data.period && `<span class="imf-bp-fact">${esc(data.period)}</span>`,
+	].filter(Boolean);
+
+	const tiles = [
+		[__("Uang Masuk"), money(totals.deposit) || "0", "imf-bp-in"],
+		[__("Uang Keluar"), money(totals.withdrawal) || "0", "imf-bp-out"],
+		[__("Transaksi"), String(totals.count ?? data.rows.length), ""],
+		[__("Saldo Akhir"), totals.closing == null ? "—" : amount(totals.closing), ""],
+	]
+		.map(
+			([label, value, css]) => `<div class="imf-bp-total">
+				<div class="imf-bp-total-label text-muted">${label}</div>
+				<div class="imf-bp-total-value ${css}">${value}</div>
+			</div>`
+		)
 		.join("");
+
+	// the lines the bank has moved but not yet dated: said here, where it stays, instead of in a dialog
+	// that has to be dismissed on every save
+	const note = pending.count
+		? `<div class="imf-bp-note">${frappe.utils.icon("es-line-alert-triangle", "sm")}<span>${__(
+				"{0} baris bertanda PEND ({1}) masih diproses bank dan belum punya tanggal transaksi, jadi tidak ikut diimpor. Baris itu masuk di rekening koran berikutnya.",
+				[pending.count, `<b>${amount(held)}</b>`]
+		  )}</span></div>`
+		: "";
+
+	const rows = data.rows
+		.map(
+			(row, index) => `<tr>
+			<td class="imf-bp-nowrap text-muted">${index + 1}</td>
+			<td class="imf-bp-nowrap imf-bp-date">${esc(frappe.datetime.str_to_user(row.date))}</td>
+			<td class="imf-bp-text">
+				${row.party ? `<div class="imf-bp-party">${esc(row.party)}</div>` : ""}
+				<div class="${row.party ? "imf-bp-raw" : ""}">${esc(row.description)}</div>
+			</td>
+			<td class="imf-bp-num imf-bp-in">${money(row.deposit)}</td>
+			<td class="imf-bp-num imf-bp-out">${money(row.withdrawal)}</td>
+			<td class="imf-bp-num text-muted">${amount(row.balance)}</td>
+		</tr>`
+		)
+		.join("");
+
 	const columns = [
-		[__("Sr. No"), ""],
-		[__("Tanggal Transaksi"), ""],
+		["#", ""],
+		[__("Tanggal"), ""],
 		[__("Keterangan"), ""],
-		[__("Deposit"), "imf-bp-num"],
-		[__("Withdrawal"), "imf-bp-num"],
-		[__("Bank Account"), ""],
-		[__("Balance"), "imf-bp-num"],
+		[__("Masuk"), "imf-bp-num"],
+		[__("Keluar"), "imf-bp-num"],
+		[__("Saldo"), "imf-bp-num"],
 	];
+
 	$wrapper.append(`<div class="imf-bank-preview">
-		<div class="imf-bp-info"><span class="imf-bp-bank">${esc(data.bank)}</span>${info.join("")}</div>
-		<table class="imf-bp-table">
-			<thead><tr>${columns.map(([label, css]) => `<th class="${css}">${esc(label)}</th>`).join("")}</tr></thead>
-			<tbody>${rows}</tbody>
-		</table>
+		<div class="imf-bp-info"><span class="imf-bp-bank">${esc(data.bank)}</span>${facts.join("")}</div>
+		<div class="imf-bp-totals">${tiles}</div>
+		${note}
+		<div class="imf-bp-scroll">
+			<table class="imf-bp-table">
+				<thead><tr>${columns.map(([label, css]) => `<th class="${css}">${esc(label)}</th>`).join("")}</tr></thead>
+				<tbody>${rows}</tbody>
+				<tfoot><tr>
+					<td colspan="3" class="imf-bp-foot-label">${__("Total {0} transaksi", [totals.count ?? data.rows.length])}</td>
+					<td class="imf-bp-num imf-bp-in">${money(totals.deposit)}</td>
+					<td class="imf-bp-num imf-bp-out">${money(totals.withdrawal)}</td>
+					<td></td>
+				</tr></tfoot>
+			</table>
+		</div>
 	</div>`);
+}
+
+// injected rather than added to public/css/imogi_finance.bundle.css, which is built and would want a
+// `bench build` on top of the restart a JS change already needs
+function imf_bsi_preview_style() {
+	if (document.getElementById("imf-bp-style")) return;
+	const style = document.createElement("style");
+	style.id = "imf-bp-style";
+	style.textContent = `
+		.imf-bp-fact + .imf-bp-fact::before { content: "·"; margin-right: 18px; color: var(--text-muted); }
+		.imf-bp-totals { flex-wrap: wrap; }
+		.imf-bp-total { background: var(--card-bg); }
+		.imf-bp-note {
+			display: flex; align-items: flex-start; gap: 8px;
+			padding: 10px 12px; margin-bottom: 12px;
+			border: 1px solid var(--border-color); border-left: 3px solid var(--orange-500, #f59e0b);
+			border-radius: var(--border-radius-md, 8px);
+			background: var(--subtle-fg); font-size: var(--text-sm); color: var(--text-color);
+		}
+		.imf-bp-note svg { flex: none; margin: 1px 0 0; width: 14px; height: 14px; color: var(--orange-600, #d97706); }
+
+		/* the table scrolls inside its own box, so a long statement never widens the page */
+		.imf-bp-scroll { overflow-x: auto; }
+		.imf-bp-table thead th { position: sticky; top: 0; z-index: 1; }
+		.imf-bp-table tbody tr:nth-child(even) td { background: var(--subtle-fg); }
+		.imf-bp-table tbody tr:hover td { background: var(--control-bg); }
+		.imf-bp-table .imf-bp-date { color: var(--text-color); }
+		.imf-bp-party { font-weight: 600; }
+		/* the bank's own wording kept under the name read out of it: quieter, but never hidden */
+		.imf-bp-raw { color: var(--text-muted); font-size: var(--text-sm); margin-top: 1px; }
+		.imf-bp-table tfoot td {
+			background: var(--at-sidebar-active-bg, var(--subtle-fg));
+			font-weight: 600; border-top: 1px solid var(--border-color); border-bottom: none;
+		}
+		.imf-bp-foot-label { text-align: right; color: var(--text-muted); font-weight: 500; }
+		/* an empty amount cell must not be painted green or red by the column's colour */
+		.imf-bp-table td.imf-bp-num:empty { color: inherit !important; }
+	`;
+	document.head.appendChild(style);
 }
 
 // ---- the upload card ----------------------------------------------------------------------------------------------
