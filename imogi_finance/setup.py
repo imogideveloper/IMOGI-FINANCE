@@ -207,8 +207,11 @@ def tax_invoice_fields(doctype):
 	meta = frappe.get_meta(doctype)
 	names = [df.fieldname for df in meta.fields]
 	before = names[names.index("payments_tab") - 1] if "payments_tab" in names else names[-1]
-	if before.startswith(("tax_invoice", "fp_")):  # already there
-		before = names[names.index("tax_invoice_tab") - 1]
+	if before.startswith(("tax_invoice", "fp_")):
+		if "tax_invoice_tab" in names:  # already there
+			before = names[names.index("tax_invoice_tab") - 1]
+		else:  # a fresh site: only other tax invoice fields (e.g. tax_invoice_badge) at the end, not the tab
+			before = next(n for n in reversed(names) if not n.startswith(("tax_invoice", "fp_")))
 	common = {"allow_on_submit": 1, "no_copy": 1, "print_hide": 1}
 	currency = "Company:company:default_currency"
 	fields = [
