@@ -132,6 +132,12 @@ CUSTOM_FIELDS = {
 		{"fieldname": "transfer_application", "label": "Transfer Application", "fieldtype": "Link", "options": "Transfer Application",
 			"insert_after": "branch", "read_only": 1, "no_copy": 1, "depends_on": "transfer_application", "in_standard_filter": 1},
 	],
+	# the Customer Receipt each line of a customer's payment goes to (customer_receipt.py): one payment can pay invoices
+	# of several receipts, and of none
+	"Payment Entry Reference": [
+		{"fieldname": "customer_receipt", "label": "Customer Receipt", "fieldtype": "Link", "options": "Customer Receipt",
+			"insert_after": "reference_name", "read_only": 1, "no_copy": 1, "in_list_view": 1, "columns": 2, "search_index": 1},
+	],
 	"Bank Statement Import": [
 		{"fieldname": "statement_from", "label": "Period From", "fieldtype": "Date", "insert_after": "bank",
 			"hidden": 1, "read_only": 1, "no_copy": 1},
@@ -608,6 +614,8 @@ TAX_SIDEBAR_LINKS = [
 	("Lower Deduction Certificate", "Tax Profile", "DocType", "Tax Profile", "landmark"),
 	("Tax Withholding Details", "VAT Input Register", "Report", "VAT Input Register", "file-spreadsheet"),
 	("VAT Input Register", "VAT Output Register", "Report", "VAT Output Register", "file-spreadsheet"),
+	# the withholdings and their Bukti Potong, In (from customers) and Out (to suppliers): bukti_potong.py
+	("Tax Withholding Details", "Bukti Potong", "DocType", "Bukti Potong", "file-text"),
 ]
 
 

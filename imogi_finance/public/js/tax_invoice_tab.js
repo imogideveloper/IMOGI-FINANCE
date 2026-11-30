@@ -11,9 +11,9 @@
 		"Expense Request": { dpp: "total", ppn: "total_ppn", npwp: "supplier_tax_id", column: __("Request"), after_submit: false, direction: "Input", party: __("supplier"), chosen_on_details: true },
 		"Purchase Invoice": { dpp: "base_net_total", ppn: "ppn_amount", npwp: "tax_id", column: __("Invoice"), after_submit: true, direction: "Input", party: __("supplier"), chosen_on_details: true },
 		"Sales Invoice": { dpp: "base_net_total", ppn: "base_total_taxes_and_charges", npwp: "tax_id", column: __("Invoice"), after_submit: true, direction: "Output", party: __("customer") },
-		// the purchase request (Auto Trust's used-car RFQ): chosen in its Taxes and Charges, its PPN worked out
-		// with its taxes (request_for_quotation.js)
-		"Request for Quotation": { dpp: "total", ppn: "ppn_amount", npwp: "vendor_tax_id", column: __("Request"), after_submit: true, direction: "Input", party: __("vendor"), chosen_on_details: true },
+		// the purchase request (Auto Trust's RFQ): chosen on its Tax Invoice tab as a Sales Invoice's (its Taxes and
+		// Charges as the Purchase Order's, user 2026-11-05), its PPN worked out with its taxes (request_for_quotation.js)
+		"Request for Quotation": { dpp: "total", ppn: "ppn_amount", npwp: "vendor_tax_id", column: __("Request"), after_submit: true, direction: "Input", party: __("vendor") },
 	};
 	// one script for them all (each loads it): handlers registered once, for all of them
 	for (const dt of Object.keys(DOCUMENTS)) {
@@ -141,16 +141,10 @@
 		}
 	}
 
-	// a party without NPWP: every uploaded tax invoice is offered, said under the field
+	// nothing said under the field (user, 2026-11-05: "hapus aja"): the dropdown says what it offers (below)
 	function describe_party(frm, config) {
 		if (!frm.fields_dict.tax_invoice) return;
-		// none under the field when chosen on the Details tab (an Expense Request's): the dropdown says it (below)
-		const description = config.chosen_on_details
-			? ""
-			: !frm.doc[config.npwp]
-			? __("The {0} has no NPWP: every uploaded tax invoice is offered. Set the {0}'s Tax ID to narrow them.", [config.party])
-			: __("The {0}'s tax invoices uploaded (Tax Invoice OCR Upload), not used yet; or attach its PDF below", [config.party]);
-		frm.set_df_property("tax_invoice", "description", description);
+		frm.set_df_property("tax_invoice", "description", "");
 		// the dropdown: a plain word on what it shows (not Frappe's "Filtered by" of the query's filters), and no
 		// "Create a new" (a tax invoice is uploaded, its PDF read)
 		frm.set_df_property("tax_invoice", "only_select", 1);

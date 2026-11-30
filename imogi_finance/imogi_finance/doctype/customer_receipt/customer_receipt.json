@@ -87,20 +87,20 @@
   "customer",
   "customer_name",
   "bill_for",
+  "branch",
   "header_column",
   "posting_date",
   "due_date",
   "customer_ref",
-  "branch",
   "status",
   "items_section",
   "items",
   "totals_section",
-  "remarks",
-  "totals_column",
   "total_amount",
   "paid_amount",
   "outstanding_amount",
+  "notes_section",
+  "remarks",
   "stamp_section",
   "stamp_required",
   "stamp_type",
@@ -136,7 +136,8 @@
    "label": "Customer Name",
    "fetch_from": "customer.customer_name",
    "read_only": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "hidden": 1
   },
   {
    "fieldname": "bill_for",
@@ -144,8 +145,16 @@
    "label": "Bill For",
    "options": "Sales Invoice\nSales Order",
    "default": "Sales Invoice",
-   "reqd": 1,
-   "description": "Sales Order: a down payment billed before the invoice"
+   "reqd": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "header_column",
@@ -170,17 +179,8 @@
    "label": "Customer Ref No",
    "allow_on_submit": 1,
    "in_standard_filter": 1,
-   "description": "The customer's own reference (their PO number): from the invoice's / order's when made from one"
-  },
-  {
-   "fieldname": "branch",
-   "fieldtype": "Link",
-   "label": "Branch",
-   "options": "Branch",
-   "read_only": 1,
-   "in_standard_filter": 1,
-   "in_list_view": 1,
-   "description": "Its invoices' or orders' branch, by their cost center"
+   "description": "The customer's own reference (their PO number)",
+   "show_description_on_click": 1
   },
   {
    "fieldname": "status",
@@ -197,7 +197,7 @@
   {
    "fieldname": "items_section",
    "fieldtype": "Section Break",
-   "label": "Billed"
+   "label": ""
   },
   {
    "fieldname": "items",
@@ -209,15 +209,6 @@
   {
    "fieldname": "totals_section",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "remarks",
-   "fieldtype": "Small Text",
-   "label": "Note"
-  },
-  {
-   "fieldname": "totals_column",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "total_amount",
@@ -235,7 +226,8 @@
    "options": "Company:company:default_currency",
    "read_only": 1,
    "no_copy": 1,
-   "allow_on_submit": 1
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.docstatus==1"
   },
   {
    "fieldname": "outstanding_amount",
@@ -245,7 +237,17 @@
    "read_only": 1,
    "no_copy": 1,
    "allow_on_submit": 1,
-   "bold": 1
+   "bold": 1,
+   "depends_on": "eval:doc.docstatus==1"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Note"
   },
   {
    "fieldname": "stamp_section",
@@ -257,7 +259,8 @@
    "fieldname": "stamp_required",
    "fieldtype": "Check",
    "label": "Materai Required",
-   "read_only": 1
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "stamp_type",
@@ -265,7 +268,8 @@
    "label": "Materai",
    "options": "\nPhysical\nE-materai",
    "depends_on": "stamp_required",
-   "description": "Physical: a stamp stuck on the printed receipt. E-materai: an electronic stamp, recorded with its serial number"
+   "description": "Physical: a stamp stuck on the printed receipt. E-materai: an electronic stamp, recorded with its serial number",
+   "show_description_on_click": 1
   },
   {
    "fieldname": "stamp_column",

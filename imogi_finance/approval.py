@@ -140,12 +140,9 @@ def start(doc, accounts, amount, applies_to=EXPENSE):
 	approval."""
 	setting = get_setting(doc.cost_center, applies_to)
 	if not setting:
-		frappe.throw(
-			_("No active Approval Setting with {0} rules for Cost Center {1} or a group above it (up to the company). Ask your accounts manager to set up its approvers.").format(
-				_(applies_to), frappe.bold(doc.cost_center)
-			),
-			title=_("No Approval Setting"),
-		)
+		# (user, 2026-11-13) approval is optional: no setting for the cost center, approved at once
+		begin(doc, None, {})
+		return
 	begin(doc, setting, route_for(setting, accounts, amount, applies_to))
 
 
@@ -156,12 +153,9 @@ def start_single(doc, applies_to, amount, cost_center=None):
 	setting = get_setting(cost_center, applies_to)
 	line = setting and next(iter(lines_of(setting, applies_to)), None)
 	if not line:
-		frappe.throw(
-			_("No active Approval Setting with a {0} line for Cost Center {1} or a group above it (up to the company). Ask your accounts manager to set up its approvers.").format(
-				_(applies_to), frappe.bold(cost_center or _("(none)"))
-			),
-			title=_("No Approval Setting"),
-		)
+		# (user, 2026-11-13) approval is optional: no setting with that line, approved at once
+		begin(doc, None, {})
+		return
 	begin(doc, setting, levels_for(line, flt(amount)))
 
 

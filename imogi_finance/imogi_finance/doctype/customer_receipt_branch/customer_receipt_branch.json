@@ -29,7 +29,7 @@
    "options": "Cost Center",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "A cost center group (e.g. AAT-001 Bintaro): every cost center under it is that branch's"
+   "description": "A cost center group (e.g. 001 - Bintaro): every cost center under it is that branch's"
   },
   {
    "fieldname": "branch",

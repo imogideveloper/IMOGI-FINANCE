@@ -29,21 +29,17 @@ def cost_center_of(doc):
 
 def start(doc, method=None):
 	"""On submit: approved with its Request for Quotation (a Purchase Order made from an approved one), else the
-	route of its cost center's setting for its amount (none in range: approved at once)."""
+	route of its cost center's setting for its amount (no setting, or none in range: approved at once)."""
 	request = doc.get("request_for_quotation") if doc.doctype == "Purchase Order" else None
 	if request and frappe.db.get_value("Request for Quotation", request, "approval_status") == "Approved":
 		approved_with(doc, request)
 		return
-	cost_center = cost_center_of(doc)
-	setting = approval.get_setting(cost_center, approval.PURCHASE)
+	setting = approval.get_setting(cost_center_of(doc), approval.PURCHASE)
 	line = setting and next(iter(approval.lines_of(setting, approval.PURCHASE)), None)
 	if not line:
-		frappe.throw(
-			_("No active Approval Setting with a purchase (RFQ/PO) line for Cost Center {0} or a group above it (up to the company). Ask your purchase manager to set up its approvers.").format(
-				frappe.bold(cost_center or _("(none)"))
-			),
-			title=_("No Approval Setting"),
-		)
+		# (user, 2026-11-13) approval is optional: a cost center without a purchase line in any setting is approved at once
+		approval.begin(doc, None, {})
+		return
 	approval.begin(doc, setting, approval.levels_for(line, flt(doc.grand_total)))
 
 

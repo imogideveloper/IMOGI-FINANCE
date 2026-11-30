@@ -14,8 +14,18 @@ frappe.ui.form.on("Customer Receipt", {
 			return { filters };
 		});
 		frm.set_query("customer", () => ({ filters: { disabled: 0 } }));
+		// one company only: its field left out (filled by default)
+		frappe.db.count("Company").then((n) => {
+			frm._imf_one_company = n <= 1;
+			frm.toggle_display("company", !frm._imf_one_company);
+		});
 	},
 	refresh(frm) {
+		// the status is the header's; the company shown only when there are several
+		frm.toggle_display("status", false);
+		if (frm._imf_one_company !== undefined) frm.toggle_display("company", !frm._imf_one_company);
+		imf_receipt_bill_for_lock(frm);
+		if (frm.doc.docstatus === 0) imf_receipt_live(frm);
 		window.auto_trust?.align_label_column?.(frm);
 		if (frm.doc.docstatus === 1 && ["Issued", "Partially Paid"].includes(frm.doc.status)) {
 			frm.add_custom_button(__("Create Payment Entry"), () => imf_receipt_payment_dialog(frm)).addClass("btn-primary");
@@ -30,10 +40,19 @@ frappe.ui.form.on("Customer Receipt", {
 	customer(frm) {
 		frm.clear_table("items");
 		frm.refresh_field("items");
+		imf_receipt_live(frm);
 	},
 	bill_for(frm) {
 		frm.clear_table("items");
 		frm.refresh_field("items");
+		imf_receipt_live(frm);
+	},
+	// a Pay By before the receipt's date: its date plus the settings' Pay Within days
+	posting_date(frm) {
+		if (frm.doc.docstatus || !frm.doc.posting_date) return;
+		if (!frm.doc.due_date || frm.doc.due_date < frm.doc.posting_date) {
+			frm.set_value("due_date", frappe.datetime.add_days(frm.doc.posting_date, frm._imf_pay_within ?? 7));
+		}
 	},
 });
 
@@ -48,19 +67,45 @@ frappe.ui.form.on("Customer Receipt Item", {
 			.xcall("imogi_finance.customer_receipt.reference_details", { doctype: frm.doc.bill_for, name: row.reference_name })
 			.then((details) => {
 				Object.entries(details).forEach(([field, value]) => frappe.model.set_value(cdt, cdn, field, value));
-				imf_receipt_total(frm);
+				imf_receipt_live(frm);
 			});
 	},
 	amount(frm) {
-		imf_receipt_total(frm);
+		imf_receipt_live(frm);
 	},
 	items_remove(frm) {
-		imf_receipt_total(frm);
+		imf_receipt_live(frm);
 	},
 });
 
-function imf_receipt_total(frm) {
-	frm.set_value("total_amount", (frm.doc.items || []).reduce((sum, row) => sum + flt(row.amount), 0));
+// Bill For: chosen while the table is empty; with rows, it is what they are (changing it would empty the table)
+function imf_receipt_bill_for_lock(frm) {
+	frm.set_df_property("bill_for", "read_only", frm.doc.docstatus !== 0 || (frm.doc.items || []).some((row) => row.reference_name));
+}
+
+// A draft's figures as they will be saved, shown as it is filled in (the server sets them again on save): its total,
+// its branch (its rows' one branch; two: said at once) and its materai (above the settings' amount: chosen now)
+function imf_receipt_live(frm) {
+	if (frm.doc.docstatus !== 0) return;
+	imf_receipt_bill_for_lock(frm);
+	const total = (frm.doc.items || []).reduce((sum, row) => sum + flt(row.amount), 0);
+	if (flt(frm.doc.total_amount) !== total) frm.set_value("total_amount", total);
+	if (flt(frm.doc.outstanding_amount) !== total) frm.doc.outstanding_amount = total;
+	const items = (frm.doc.items || []).filter((row) => row.reference_name).map((row) => ({ reference_doctype: row.reference_doctype || frm.doc.bill_for, reference_name: row.reference_name }));
+	const key = JSON.stringify([items, total]);
+	if (frm._imf_preview_key === key) return;
+	frm._imf_preview_key = key;
+	frappe.xcall("imogi_finance.customer_receipt.receipt_preview", { items, total }).then((r) => {
+		frm._imf_pay_within = r.pay_within_days;
+		// (a receipt started from the list: its Pay By its date plus the settings' days)
+		if (!frm.doc.due_date && frm.doc.posting_date) frm.set_value("due_date", frappe.datetime.add_days(frm.doc.posting_date, r.pay_within_days));
+		if (r.branch_error) frappe.msgprint({ message: r.branch_error, title: __("Several Branches"), indicator: "orange" });
+		if ((r.branch || null) !== (frm.doc.branch || null) && r.branch) frm.set_value("branch", r.branch);
+		if (cint(frm.doc.stamp_required) !== r.stamp_required) frm.set_value("stamp_required", r.stamp_required);
+		const stamp_type = r.stamp_required ? r.stamp_type || frm.doc.stamp_type || "Physical" : "";
+		if ((frm.doc.stamp_type || "") !== stamp_type) frm.set_value("stamp_type", stamp_type);
+		frm.set_df_property("stamp_type", "read_only", !!r.stamp_type);
+	});
 }
 
 // what is paid: its amount (all that is left, by default), how, into which account (the mode's for the company), when

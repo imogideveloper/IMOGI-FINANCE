@@ -162,7 +162,7 @@ const TOPICS = {
 		<details class="imf-fx-faq"><summary>Salah isi setelah Submit?</summary><p>Selama belum ada invoice: <i>Cancel</i> → <i>Amend</i> → Submit lagi.</p></details>
 		<details class="imf-fx-faq"><summary>Submit ditolak karena anggaran?</summary><p>Minta tambahan lewat <i>Additional Budget Request</i>.</p></details>
 		<details class="imf-fx-faq"><summary>Reserved di tab Budget 0, di dashboard ada isinya?</summary><p>Normal: ER ini ada di kolom <i>This Document</i>.</p></details>
-		<details class="imf-fx-faq"><summary>“No active Approval Setting …”</summary><p>Divisi itu belum punya approver. Hubungi Accounts Manager.</p></details>
+		<details class="imf-fx-faq"><summary>Divisi tanpa Approval Setting?</summary><p>Approval opsional: dokumen divisi yang belum punya approver langsung Approved saat disubmit. Kalau perlu approval, minta Accounts Manager menyiapkan setting-nya.</p></details>
 		<details class="imf-fx-faq"><summary>“… is a group”</summary><p>Pilih divisi (mis. <i>Bintaro Marketing</i>), bukan cabang.</p></details>
 		<details class="imf-fx-faq"><summary>“… have different approvers”</summary><p>Pisahkan jadi dua ER.</p></details>`,
 	},
@@ -525,7 +525,7 @@ const TOPICS = {
 		(<i>This setting</i>), dan mana yang punya setting sendiri.</figcaption></figure>
 
 		<h3>Tanya jawab</h3>
-		<details class="imf-fx-faq"><summary>Dokumen: “No active Approval Setting”?</summary><p>Divisi itu belum tercakup. Tambah baris jenis dokumennya di setting National.</p></details>
+		<details class="imf-fx-faq"><summary>Dokumen langsung Approved tanpa approver?</summary><p>Divisi itu belum tercakup setting mana pun, jadi approval dilewati. Kalau mau diwajibkan, tambah baris jenis dokumennya di setting National.</p></details>
 		<details class="imf-fx-faq"><summary>Ganti approver, dokumen lama ikut?</summary><p>Tidak. Hanya dokumen yang di-Submit setelahnya.</p></details>`,
 	},
 
@@ -882,7 +882,7 @@ const TOPICS = {
 		<details class="imf-fx-faq"><summary>Satu divisi menolak?</summary><p>Seluruhnya Rejected. <i>Cancel</i> → <i>Amend</i> → Submit lagi.</p></details>
 		<details class="imf-fx-faq"><summary>Status Approved, belum Posted?</summary><p>Jurnalnya gagal dibuat. Finance klik <b>Post</b>.</p></details>
 		<details class="imf-fx-faq"><summary>“Not 100%”?</summary><p>Persen semua baris harus berjumlah 100%.</p></details>
-		<details class="imf-fx-faq"><summary>“No Approval Setting”?</summary><p>Divisi yang dibebani belum punya approver Expense Request.</p></details>
+		<details class="imf-fx-faq"><summary>Baris langsung Approved?</summary><p>Divisi yang dibebani belum punya approver Expense Request, jadi barisnya langsung disetujui.</p></details>
 		<details class="imf-fx-faq"><summary>Salah setelah Posted?</summary><p><i>Cancel</i>: jurnalnya ikut batal.</p></details>`,
 	},
 

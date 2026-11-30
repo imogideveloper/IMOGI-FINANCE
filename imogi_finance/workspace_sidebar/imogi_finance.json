@@ -629,6 +629,19 @@
   {
    "child": 1,
    "collapsible": 1,
+   "icon": "file-text",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bukti Potong",
+   "link_to": "Bukti Potong",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 50
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
    "icon": "landmark",
    "indent": 0,
    "keep_closed": 0,
@@ -637,7 +650,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 50
+   "idx": 51
   },
   {
    "child": 1,
@@ -650,7 +663,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 51
+   "idx": 52
   },
   {
    "child": 1,
@@ -663,10 +676,10 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 52
+   "idx": 53
   }
  ],
- "modified": "2026-10-23 19:00:00.000000",
+ "modified": "2026-11-10 21:30:00.000000",
  "modified_by": "Administrator",
  "module": "Imogi Finance",
  "name": "Imogi Finance",

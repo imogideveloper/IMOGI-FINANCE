@@ -1,17 +1,17 @@
 import frappe
 
-# each branch's cost center group (the Branch master's names: Toyota Trust <city>, HO)
+# each branch's cost center group ("CODE - Name", the Branch master's name)
 BRANCHES = [
-	("AAT-001 Bintaro", "Toyota Trust Bintaro"),
-	("AAT-002 Kalimalang", "Toyota Trust Kalimalang"),
-	("AAT-003 Cibinong", "Toyota Trust Cibinong"),
-	("AAT-004 Bandung Cibiru", "Toyota Trust Bandung Cibiru"),
-	("AAT-005 Karawang", "Toyota Trust Karawang"),
-	("AAT-006 Surabaya", "Toyota Trust Surabaya"),
-	("AAT-007 Medan", "Toyota Trust Medan"),
-	("AAT-008 BSD", "Toyota Trust Bumi Serpong Damai"),
-	("AAT-009 Balikpapan", "Toyota Trust Balikpapan MT Haryono"),
-	("Head Office", "HO"),
+	("001 - Bintaro", "Bintaro"),
+	("002 - Kalimalang", "Kalimalang"),
+	("003 - Cibinong", "Cibinong"),
+	("004 - Bandung Cibiru", "Bandung Cibiru"),
+	("005 - Karawang", "Karawang"),
+	("006 - Surabaya", "Surabaya"),
+	("007 - Medan", "Medan"),
+	("008 - Bumi Serpong Damai", "Bumi Serpong Damai"),
+	("009 - Balikpapan MT Haryono", "Balikpapan MT Haryono"),
+	("000 - Head Office", "Head Office"),
 ]
 
 

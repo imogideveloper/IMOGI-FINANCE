@@ -361,10 +361,15 @@ doc_events = {
 		],
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
 		"before_submit": "imogi_finance.tax_invoice_check.before_submit",
-		"on_submit": "imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
+		# (its withholdings in the Bukti Potong register, Out: bukti_potong.py)
+		"on_submit": [
+			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
+			"imogi_finance.bukti_potong.purchase_invoice_changed",
+		],
 		"on_cancel": [
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
 			"imogi_finance.tax_invoice_check.sync_upload",
+			"imogi_finance.bukti_potong.purchase_invoice_changed",
 		],
 	},
 	"Sales Invoice": {

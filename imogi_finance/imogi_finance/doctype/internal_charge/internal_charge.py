@@ -64,14 +64,8 @@ class InternalCharge(Document):
 		budget_control.check(self)
 		for row in self.lines:
 			setting = approval.get_setting(row.target_cost_center, approval.EXPENSE)
-			if not setting:
-				frappe.throw(
-					_("No active Approval Setting with Expense Request rules for {0} or a group above it: its approvers agree to the charge.").format(
-						frappe.bold(row.target_cost_center)
-					),
-					title=_("No Approval Setting"),
-				)
-			route = approval.route_for(setting, [row.expense_account], flt(row.amount))
+			# (user, 2026-11-13) approval is optional: no setting, the line is approved at once
+			route = approval.route_for(setting, [row.expense_account], flt(row.amount)) if setting else {}
 			row.route = json.dumps({str(level): user for level, user in route.items()})
 			row.current_level = min(route) if route else 0
 			row.approver = route.get(row.current_level)

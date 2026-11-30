@@ -66,6 +66,7 @@
   "receipt_section",
   "receipt_required",
   "allow_mixed_payment",
+  "pay_within_days",
   "design_section",
   "receipt_title",
   "receipt_logo",
@@ -99,15 +100,23 @@
   {
    "fieldname": "receipt_required",
    "fieldtype": "Check",
-   "label": "Payments must go through a receipt",
+   "label": "Link payments to their receipts",
    "default": "1",
-   "description": "A customer's payment (Payment Entry, Receive) is refused without its Customer Receipt while the customer has one open in that branch"
+   "description": "Each line of a customer's payment (Payment Entry, Receive) paying an invoice / order on an open receipt is that receipt's, by itself; one payment can pay several receipts, and invoices on none"
   },
   {
    "fieldname": "allow_mixed_payment",
    "fieldtype": "Check",
    "label": "Allow a payment beyond its receipt",
    "description": "Off: a payment can't be more than its receipt's outstanding amount, nor pay invoices not on it"
+  },
+  {
+   "fieldname": "pay_within_days",
+   "fieldtype": "Int",
+   "label": "Pay Within (Days)",
+   "default": "7",
+   "non_negative": 1,
+   "description": "A new receipt's Pay By: its date plus these days, unless its invoice / order is due later"
   },
   {
    "fieldname": "design_section",

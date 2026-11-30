@@ -29,3 +29,5 @@ imogi_finance.patches.bank_statement_import_list_settings
 imogi_finance.patches.setup_customer_receipt
 imogi_finance.patches.setup_payment_letter
 imogi_finance.patches.setup_transfer_application
+imogi_finance.patches.receipt_payment_lines
+imogi_finance.patches.bukti_potong_register
