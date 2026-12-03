@@ -140,7 +140,12 @@ def apply_ppn_rounding(invoice, method=None):
 def before_submit(doc, method=None):
 	# a Purchase Invoice with PPN: its tax invoice (an Expense Request's or a purchase request's may have none:
 	# chosen here, once it has come); not a return (a debit note)
-	if doc.doctype == "Purchase Invoice" and not doc.get("is_return") and not doc.get("tax_invoice"):
+	if (
+		doc.doctype == "Purchase Invoice"
+		and not doc.get("is_return")
+		and not doc.get("tax_invoice")
+		and frappe.db.get_single_value("Tax Invoice OCR Settings", "require_tax_invoice_on_purchase")
+	):
 		row, _rate = ppn_row(doc)
 		if row and flt(row.tax_amount):
 			frappe.throw(

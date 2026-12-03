@@ -15,6 +15,7 @@
   "ocr_max_pages",
   "test_connection",
   "checks_section",
+  "require_tax_invoice_on_purchase",
   "block_duplicate",
   "max_ppn_rounding"
  ],
@@ -85,6 +86,13 @@
    "fieldname": "checks_section",
    "fieldtype": "Section Break",
    "label": "Tax Invoice Checks"
+  },
+  {
+   "default": "1",
+   "description": "Off: a Purchase Invoice with PPN can be submitted without its Tax Invoice (Faktur Pajak) chosen yet - add it later.",
+   "fieldname": "require_tax_invoice_on_purchase",
+   "fieldtype": "Check",
+   "label": "Require Tax Invoice to Submit a Purchase Invoice"
   },
   {
    "default": "1",
