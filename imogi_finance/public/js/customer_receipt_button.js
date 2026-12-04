@@ -2,7 +2,7 @@
 // kuitansi tagihan billing it (imogi_finance/customer_receipt.py make_receipt), opened to be checked and issued; an
 // invoice's Create > Payment Letter, its letter asking the customer to transfer (the Payment Letter print); its
 // receipts listed under View.
-["Sales Invoice", "Sales Order"].forEach((doctype) => {
+;["Sales Invoice", "Sales Order"].forEach((doctype) => {
 	frappe.ui.form.on(doctype, {
 		refresh(frm) {
 			if (frm.doc.docstatus !== 1) return;
