@@ -125,6 +125,27 @@ function imf_brt_patch() {
 		imf_rec_dialog(this);
 		return result;
 	};
+	// ERPNext's own get_selected_attributes() (dialog_manager.js) reads which
+	// voucher kinds to look in from the DOM, by a ".checkbox" wrapper class:
+	// `this.dialog.$wrapper.find(".checkbox input")`. imf_rec_render() below
+	// replaces those checkboxes with its own ".imf-rec-switch" toggles (and
+	// hides the ".checkbox"-wrapped originals via "imf-rec-hidden") so they
+	// look right, but that wrapper class is exactly what the original method
+	// keys off - with none of it left in the DOM, get_selected_attributes()
+	// always finds nothing, update_options() always calls
+	// get_linked_vouchers([]), and "Match against voucher" always shows "No
+	// Matching Vouchers Found" regardless of amount, date range, or which
+	// switches are on. Reading each Check field's actual current value
+	// instead of a DOM selector sidesteps the markup entirely - correct no
+	// matter how the field is styled, and picks up new voucher kinds ERPNext
+	// might add the same way imf_rec_render's own switch list already does.
+	dialog.get_selected_attributes = function () {
+		return this.dialog.$wrapper
+			.find('.frappe-control[data-fieldtype="Check"]')
+			.toArray()
+			.map((el) => el.dataset.fieldname)
+			.filter((fieldname) => fieldname && this.dialog.get_value(fieldname));
+	};
 	const make_proposals = dialog.get_datatable;
 	dialog.get_datatable = function (proposals_wrapper) {
 		if (!this.dialog.$wrapper.get(0).isConnected) this.dialog.$wrapper.appendTo(document.body);
