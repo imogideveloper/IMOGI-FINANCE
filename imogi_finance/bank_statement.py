@@ -133,16 +133,20 @@ def read_bca(content):
 	if not lines:
 		frappe.throw(_("The BCA statement has no transactions."), title=_("Empty Statement"))
 
-	out = []
+	out, pending = [], []
 	for cells in lines:
 		date, description, _branch, amount, _balance = cells
-		if date.upper() == "PEND":
-			continue
-		day, month, *rest = date.split("/")
 		value, _space, side = amount.rpartition(" ")
 		value = flt(value.replace(",", ""))
 		if side.upper() not in ("CR", "DB"):
 			frappe.throw(_("Line of {0}: amount {1} is neither CR nor DB.").format(date, frappe.bold(amount)), title=_("Unreadable Statement"))
+		if date.upper() == "PEND":
+			# BCA writes PEND for a transaction it has taken but not yet given a value date. There is no
+			# day to post it against, so it waits for the export that follows its settlement. The totals
+			# printed under the table do count it, which is what the check below has to allow for.
+			pending.append({"deposit": value if side.upper() == "CR" else 0, "withdrawal": value if side.upper() == "DB" else 0})
+			continue
+		day, month, *rest = date.split("/")
 		party, reference = party_and_reference(description)
 		out.append({
 			"date": f"{day}-{month}-{rest[0] if rest else year}",
@@ -154,22 +158,28 @@ def read_bca(content):
 			"balance": flt(_balance.replace(",", "")),
 		})
 
-	# its lines against its own totals: a statement cut short or edited is not imported
+	# its lines against its own totals: a statement cut short or edited is not imported. The bank counts
+	# its pending lines in those totals, so they come off first — without that, a statement holding a
+	# single PEND line could never be imported at all, and the message would blame the file for it.
 	for key, field, label in (("mutasi kredit", "deposit", _("credit")), ("mutasi debet", "withdrawal", _("debit"))):
 		if key not in totals:
 			continue
 		total, count = totals[key]
-		total = flt(total.replace(",", ""))
+		total = flt(total.replace(",", "")) - sum(line[field] for line in pending)
 		got = [line[field] for line in out if line[field]]
-		if abs(sum(got) - total) > 0.005 or (count.strip().isdigit() and int(count) != len(got)):
+		expected = int(count) - len([line for line in pending if line[field]]) if count.strip().isdigit() else None
+		if abs(sum(got) - total) > 0.005 or (expected is not None and expected != len(got)):
 			frappe.throw(
 				_("The statement's {0} lines ({1} lines, {2}) do not add up to its own total ({3} lines, {4}): the file is incomplete or was edited.").format(
-					label, len(got), fmt_money(sum(got), currency="IDR"), count or "?", fmt_money(total, currency="IDR")
+					label, len(got), fmt_money(sum(got), currency="IDR"), "?" if expected is None else expected, fmt_money(total, currency="IDR")
 				),
 				title=_("Statement Does Not Add Up"),
 			)
+
+	# the lines held back are money the bank has already moved, so the preview says which and for how
+	# much (bank_file_preview) rather than let the imported total quietly disagree with the statement
 	return frappe._dict(
-		bank="BCA", account_no=account_no, name=info.get("nama", ""), period=period, lines=out,
+		bank="BCA", account_no=account_no, name=info.get("nama", ""), period=period, lines=out, pending=pending,
 		info=[[key, value] for key, value, _count in raw.info],
 		# (its totals as numbers: the bank writes 33,841,604,430.00, read here, not by the browser's number format)
 		footer=[[key, flt(value.replace(",", "")), count] for key, value, count in raw.footer],
@@ -307,22 +317,65 @@ def set_summary(doc, statement):
 	doc.statement_debit = sum(line["withdrawal"] for line in statement.lines)
 
 
+GENERIC_BANK_WORDS = {"BANK", "PT", "TBK", "PERSERO", "INDONESIA"}
+
+
+def bank_words(text):
+	"""The words that actually name a bank, the ones every bank shares dropped."""
+	return {word for word in re.findall(r"[A-Za-z]+", (text or "").upper()) if word not in GENERIC_BANK_WORDS}
+
+
+def same_bank(account_bank, statement_bank):
+	"""Does the Bank Account's bank name the bank whose statement this is?
+
+	Not an equality test. A Bank record may be named for the account it belongs to — rcm's are
+	("BANK BCA - 0710236119") — and comparing that against the "BCA" a statement declares refuses
+	the bank its own file. Matching on the naming words instead still tells BCA from MANDIRI, and
+	an unnamed side is not evidence of a mismatch.
+	"""
+	wanted, have = bank_words(statement_bank), bank_words(account_bank)
+	return not wanted or not have or bool(wanted & have)
+
+
+def account_number_of(row):
+	"""The account's number: its own field, else the digits its name carries.
+
+	bank_account_no is empty on every Bank Account here, the number living in the name instead, and
+	without this fallback the one check standing between a statement and the wrong ledger is simply
+	switched off. Six digits or more, so a branch code or a year in a name is not mistaken for one.
+	"""
+	for value in (row.get("bank_account_no"), row.get("account_name"), row.get("bank")):
+		runs = re.findall(r"\d{6,}", value or "")
+		if runs:
+			return max(runs, key=len)
+	return ""
+
+
 def check_account(doc, statement):
 	"""The statement is of the import's own account (by its number): another account's is refused."""
-	bank, number = frappe.db.get_value("Bank Account", doc.bank_account, ["bank", "bank_account_no"]) or ("", "")
-	number = re.sub(r"\D", "", number or "")
+	row = frappe.db.get_value(
+		"Bank Account", doc.bank_account, ["bank", "bank_account_no", "account_name"], as_dict=True
+	) or frappe._dict()
+	bank = row.get("bank") or ""
+	number = account_number_of(row)
 	# (its bank first: a Permata file has no account number inside, only in its name)
-	if bank and statement.bank and bank.lower() != statement.bank.lower():
+	if bank and statement.bank and not same_bank(bank, statement.bank):
 		frappe.throw(
 			_("This file is a {0} statement, not one of {1} ({2}).").format(frappe.bold(statement.bank), frappe.bold(doc.bank_account), bank),
 			title=_("Another Bank's Statement"),
 		)
+	# A different account number is said, not refused. The number is not always kept on the Bank
+	# Account, the one in a file does not always match the one the company files it under, and the
+	# person importing has already chosen which account this belongs to. Naming whose statement it
+	# is leaves that judgement with them; the bank above stays a refusal, since a Mandiri file in a
+	# BCA ledger is a different kind of mistake and the bank is read reliably.
 	if statement.account_no and number and statement.account_no != number:
-		frappe.throw(
-			_("This file is the statement of account {0} ({1}), not of {2} ({3}).").format(
+		frappe.msgprint(
+			_("This file is the statement of account {0} ({1}), while {2} is account {3}. Check it is the right bank account before importing.").format(
 				frappe.bold(statement.account_no), statement.name or "-", frappe.bold(doc.bank_account), number
 			),
 			title=_("Another Account's Statement"),
+			indicator="orange",
 		)
 
 
@@ -422,20 +475,39 @@ def bank_file_preview(name: str) -> dict | None:
 	statement = read_statement(content, file.file_name)
 	if not statement:
 		return None
+	pending = statement.get("pending") or []
 	return {
 		"bank": statement.bank,
 		"bank_account": doc.bank_account,
+		"account_no": statement.get("account_no"),
+		"holder": statement.get("name"),
+		"period": statement.get("period"),
 		"file_name": url.rsplit("/", 1)[-1],
 		"info": statement.info,
 		"rows": [
 			{
 				"date": "-".join(reversed(line["date"].split("-"))),
 				"description": line["description"],
+				# the name the reader picked out of the bank's wording: the headline of the row,
+				# with the bank's own text kept under it so nothing is hidden behind a guess
+				"party": line.get("party") or "",
+				"reference": line.get("reference") or "",
 				"deposit": line["deposit"],
 				"withdrawal": line["withdrawal"],
 				"balance": line.get("balance"),
 			}
 			for line in statement.lines
 		],
+		"totals": {
+			"deposit": sum(line["deposit"] for line in statement.lines),
+			"withdrawal": sum(line["withdrawal"] for line in statement.lines),
+			"count": len(statement.lines),
+			"closing": statement.lines[-1].get("balance") if statement.lines else None,
+		},
+		"pending": {
+			"count": len(pending),
+			"deposit": sum(line["deposit"] for line in pending),
+			"withdrawal": sum(line["withdrawal"] for line in pending),
+		},
 		"footer": statement.footer,
 	}
