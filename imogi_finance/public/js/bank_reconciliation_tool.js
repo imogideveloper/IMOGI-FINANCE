@@ -20,8 +20,69 @@ frappe.ui.form.on("Bank Reconciliation Tool", {
 		window.auto_trust?.align_label_column?.(frm);
 		// (its tables in ERPNext's bundle, loaded on refresh)
 		frappe.require("bank-reconciliation-tool.bundle.js", imf_brt_patch);
+		imf_brt_fill_closing(frm);
+	},
+	bank_account(frm) {
+		imf_brt_fill_closing(frm);
+	},
+	bank_statement_to_date(frm) {
+		imf_brt_fill_closing(frm);
 	},
 });
+
+// "Closing Balance as per Bank Statement" taken from the statement that was imported.
+//
+// ERPNext leaves that field an empty input and nothing ever fills it, while the "Difference" card is that field minus
+// the ERP balance -- so a tool nobody has typed into reports the entire bank balance as a difference (Rp 0,00 against
+// Rp 284.696.072,53). The figure it is asking for is already in the house: the balance the imported statement ends at.
+//
+// What the user typed is never overwritten: the fill only happens while the field holds nothing, or still holds the
+// number this put there. The field keeps saying where its number came from, because a figure that appears on its own
+// and cannot be traced is worse than an empty box.
+function imf_brt_fill_closing(frm) {
+	const bank_account = frm.doc.bank_account;
+	const to_date = frm.doc.bank_statement_to_date;
+	const key = `${bank_account}|${to_date}`;
+	if (!bank_account || !to_date || frm.__imf_closing_key === key) return;
+
+	const typed = flt(frm.doc.bank_statement_closing_balance);
+	if (typed && typed !== flt(frm.__imf_closing_value)) return;
+	frm.__imf_closing_key = key;
+
+	frappe
+		.xcall("imogi_finance.bank_reconciliation.statement_balance", { bank_account, to_date })
+		.then((found) => {
+			// (the account or the date moved on while the server was answering: that answer is no longer the one)
+			if (frm.__imf_closing_key !== key) return;
+			if (!found) {
+				frm.set_df_property(
+					"bank_statement_closing_balance",
+					"description",
+					__("Belum ada statement yang diimpor untuk rekening dan tanggal ini — isi saldo akhirnya sendiri.")
+				);
+				return;
+			}
+			frm.__imf_closing_value = found.closing;
+			frm.set_df_property("bank_statement_closing_balance", "description", imf_brt_closing_note(found));
+			if (flt(frm.doc.bank_statement_closing_balance) !== flt(found.closing)) {
+				frm.set_value("bank_statement_closing_balance", found.closing);
+			}
+		});
+}
+
+// where the number came from, and -- when the tool is comparing two different days -- that it is doing so
+function imf_brt_closing_note(found) {
+	const as_on = frappe.format(found.to_date, { fieldtype: "Date" });
+	const source = __("Saldo akhir {0} menurut {1}.", [
+		as_on,
+		`<a href="/desk/bank-statement-import/${encodeURIComponent(found["import"])}">${frappe.utils.escape_html(found["import"])}</a>`,
+	]);
+	if (found.same_day) return source;
+	return `${source} <span style="color:var(--orange-600,#b45309)">${__(
+		"Dibandingkan dengan saldo ERP per tanggal lain, jadi selisihnya termasuk transaksi setelah {0}.",
+		[as_on]
+	)}</span>`;
+}
 
 // the cards kept while ERPNext works them out again: it empties them, asks the server for the balances and only then
 // draws them, the table moving up by their height and back meanwhile (a flicker). The last ones are put back until
@@ -52,6 +113,8 @@ function imf_brt_patch() {
 	const esc = frappe.utils.escape_html;
 
 	// ---- the unreconciled transactions ----
+	imf_brt_cost_center_on_journal(ns);
+
 	const table = ns.DataTableManager.prototype;
 	table.get_dt_columns = function () {
 		this.columns = [
@@ -110,6 +173,9 @@ function imf_brt_patch() {
 		];
 	};
 	dialog.format_row = function (row) {
+		// the cell below is the amount written out for reading; the number behind it is kept so the
+		// selection can be totalled without parsing thousands separators back out of the text
+		(this.imf_amounts ||= {})[`${row.doctype}|${row.name}`] = flt(row.paid_amount);
 		return [
 			row.doctype,
 			row.name,
@@ -131,6 +197,7 @@ function imf_brt_patch() {
 		proposals_wrapper.addClass("imf-brt-fitting");
 		make_proposals.call(this, proposals_wrapper);
 		imf_brt_watch(this.datatable, "party", proposals_wrapper);
+		imf_rec_watch_selection(this);
 	};
 }
 
@@ -307,6 +374,10 @@ function imf_rec_render(manager) {
 		const deposit = flt(tx.deposit);
 		const amount = deposit || flt(tx.withdrawal);
 		const unallocated = flt(tx.unallocated_amount);
+		// What the person is working against. A transaction already part matched has less left
+		// than it is worth, and that remainder is the figure they are trying to account for --
+		// the full amount in the headline with the remainder in small print had it backwards.
+		const base = unallocated || amount;
 		const tabs = IMF_REC_ACTIONS.map(
 			([value, label]) =>
 				`<button type="button" role="tab" class="imf-rec-tab" data-action="${esc(value)}" aria-selected="${value === action}">${esc(label)}</button>`
@@ -319,15 +390,18 @@ function imf_rec_render(manager) {
 						<div class="imf-rec-tx-desc">${esc(tx.description || "")}</div>
 					</div>
 					<div class="imf-rec-tx-amount">
-						<div class="imf-rec-tx-value ${deposit ? "imf-rec-in" : "imf-rec-out"}">${deposit ? "+" : "−"}${esc(imf_brt_amount(amount))}</div>
+						<div class="imf-rec-tx-value ${deposit ? "imf-rec-in" : "imf-rec-out"}">${deposit ? "+" : "−"}${esc(imf_brt_amount(base))}</div>
 						<div class="imf-rec-tx-left">${
-							unallocated && unallocated !== amount
-								? `${__("Left to match")} <b>${esc(imf_brt_amount(unallocated))}</b>`
+							base !== amount
+								? `${__("of")} <b>${esc(imf_brt_amount(amount))}</b>`
 								: deposit ? __("Money in") : __("Money out")
 						}</div>
 					</div>
 				</div>
-				<div class="imf-rec-tabs" role="tablist">${tabs}</div>
+				<div class="imf-rec-tabs">
+					<div class="imf-rec-tablist" role="tablist">${tabs}</div>
+					<div class="imf-rec-selected" role="status" aria-live="polite" hidden></div>
+				</div>
 			</div>`);
 		$head.find(".imf-rec-tab").on("click", function () {
 			dialog.set_value("action", $(this).attr("data-action"));
@@ -357,6 +431,7 @@ function imf_rec_render(manager) {
 			$head.append($kinds);
 		}
 		$body.prepend($head);
+		imf_rec_selection(manager);
 	}
 	// (ERPNext's Action / Document Type section: in the tabs and switches above)
 	dialog.fields_dict.action?.$wrapper.closest(".form-section").addClass("imf-rec-hidden");
@@ -401,4 +476,163 @@ function imf_rec_render(manager) {
 	});
 	// (in the vouchers' own column, over their table: both at its edges)
 	dialog.fields_dict.payment_proposals.$wrapper.before($filter);
+}
+
+
+// ---- what the ticked vouchers come to ----
+//
+// The table says "2 rows selected" in a toast at its own foot, which on a list of twenty-five vouchers is
+// below the fold -- the one place the person ticking rows is not looking. That toast is turned off and the
+// count said again on the tab row instead, beside the transaction, together with what those rows add up to.
+//
+// The transaction's own amount then counts down as rows are ticked, so the question being asked here -- is
+// this transaction covered yet -- is answered by reading one number instead of adding up a column by eye.
+// It turns green on nothing left and amber once the ticked rows exceed the transaction.
+function imf_rec_watch_selection(manager) {
+	const datatable = manager.datatable;
+	const rows = datatable?.rowmanager;
+	imf_rec_selection(manager);
+	if (!rows || rows.imf_watched) return;
+	rows.imf_watched = true;
+	// checkRow() and checkAll() both end in showCheckStatus(), so wrapping it covers every way a row is
+	// ticked: the checkbox, the header's select-all, and a shift-click over a range
+	datatable.options.checkedRowStatus = false;
+	rows.options.checkedRowStatus = false;
+	const status = rows.showCheckStatus.bind(rows);
+	rows.showCheckStatus = function () {
+		status();
+		imf_rec_selection(manager);
+	};
+	datatable.bodyRenderer?.clearToastMessage?.();
+}
+
+function imf_rec_selection(manager) {
+	const esc = frappe.utils.escape_html;
+	const $head = $(manager.dialog?.body).find(".imf-rec-head");
+	const $value = $head.find(".imf-rec-tx-value");
+	const $note = $head.find(".imf-rec-tx-left");
+	const $selected = $head.find(".imf-rec-selected");
+	if (!$value.length) return;
+	// the wording the header was drawn with, to put back once nothing is selected
+	if ($note.data("imf-rest") === undefined) $note.data("imf-rest", $note.html());
+
+	const tx = manager.bank_transaction || {};
+	const deposit = flt(tx.deposit);
+	// the same figure the header was drawn with: what is left to match, not the whole transaction
+	const amount = flt(tx.unallocated_amount) || deposit || flt(tx.withdrawal);
+	const picked = manager.datatable?.rowmanager?.getCheckedRows?.() || [];
+	const amounts = manager.imf_amounts || {};
+	let total = 0;
+	picked.forEach((index) => {
+		// the row as the table holds it: [checkbox, number, Document Type, Document Name, ...]
+		const row = manager.datatable.datamanager.rows[index];
+		if (row) total += flt(amounts[`${row[2].content}|${row[3].content}`]);
+	});
+
+	$value.removeClass("imf-rec-zero imf-rec-over");
+	if (!picked.length) {
+		$value.text(`${deposit ? "+" : "\u2212"}${imf_brt_amount(amount)}`);
+		$note.html($note.data("imf-rest"));
+		$selected.prop("hidden", true).empty();
+		return;
+	}
+
+	const left = amount - total;
+	const gap = Math.abs(left);
+	// what is left, in the transaction's own direction -- which flips when more is ticked than it holds
+	const plus = left >= 0 ? !!deposit : !deposit;
+	// (imf_brt_amount writes nothing for 0, which is right in a table cell and wrong as the headline)
+	$value.text(left ? `${plus ? "+" : "\u2212"}${imf_brt_amount(gap)}` : format_number(0, null, 0));
+	if (!left) $value.addClass("imf-rec-zero");
+	else if (left < 0) $value.addClass("imf-rec-over");
+	$note.html(
+		left > 0
+			? `${__("Left of")} <b>${esc(imf_brt_amount(amount))}</b>`
+			: left < 0
+			? `${__("Over by")} <b>${esc(imf_brt_amount(gap))}</b>`
+			: `<b>${esc(__("Matched exactly"))}</b>`
+	);
+	const label = picked.length === 1 ? __("1 row selected") : __("{0} rows selected", [picked.length]);
+	$selected.prop("hidden", false).html(`${esc(label)} \u00b7 <b>${esc(imf_brt_amount(total))}</b>`);
+}
+
+
+// ---- a cost center on the Journal Entry made from a bank transaction ----
+//
+// ERPNext's "Create Voucher" dialog has a Cost Center field, but it is shown for a Payment Entry only
+// (depends_on in dialog_manager.js) and its create_journal_entry_bts takes no such argument: both lines of the
+// Journal Entry get the company's default cost center, full stop. This company keeps a cost center per outlet and
+// has set no default, so booking a bank charge -- a Profit and Loss account -- failed outright: "Cost Center is
+// required for 'Profit and Loss' account".
+//
+// The field is therefore shown for a Journal Entry too, and the call routed to our own version, which fills it in.
+// It is required only while the chosen account is a Profit and Loss one, because that is exactly when the ledger
+// insists on it; a transfer between balance-sheet accounts is left alone.
+function imf_brt_cost_center_on_journal(ns) {
+	const journal = ns.voucher_types?.["Journal Entry"];
+	if (journal && !journal.imf_cost_center) {
+		ns.voucher_types["Journal Entry"] = {
+			...journal,
+			imf_cost_center: true,
+			create(dm, values, allow_edit) {
+				return frappe.xcall("imogi_finance.bank_reconciliation.create_journal_entry_bts", {
+					bank_transaction_name: dm.bank_transaction.name,
+					reference_number: values.reference_number,
+					reference_date: values.reference_date,
+					party_type: values.party_type,
+					party: values.party,
+					posting_date: values.posting_date,
+					mode_of_payment: values.mode_of_payment,
+					entry_type: values.journal_entry_type,
+					second_account: values.second_account,
+					cost_center: values.cost_center,
+					allow_edit: allow_edit,
+				});
+			},
+		};
+	}
+
+	// the dialog is built once per DialogManager, before this runs for the first transaction, so the field is
+	// adjusted when the dialog is opened rather than when it is made
+	const manager = ns.DialogManager.prototype;
+	if (manager.imf_cost_center) return;
+	manager.imf_cost_center = true;
+	const show_dialog = manager.show_dialog;
+	manager.show_dialog = function (...args) {
+		imf_brt_cost_center_field(this);
+		return show_dialog.apply(this, args);
+	};
+}
+
+function imf_brt_cost_center_field(dm) {
+	const field = dm.dialog?.fields_dict?.cost_center;
+	if (!field || dm.__imf_cost_center) return;
+	dm.__imf_cost_center = true;
+
+	field.df.depends_on =
+		"eval:doc.action=='Create Voucher' && ['Payment Entry','Journal Entry'].includes(doc.document_type)";
+
+	// (the account's own handler kept: this one only asks whether a cost center has become necessary)
+	const account = dm.dialog.fields_dict.second_account;
+	const previous = account.df.onchange;
+	account.df.onchange = function (...args) {
+		previous?.apply(this, args);
+		imf_brt_cost_center_needed(dm);
+	};
+	// (only the depends_on needs re-evaluating; a full refresh would rebuild the open dialog)
+	dm.dialog.refresh_dependency();
+}
+
+function imf_brt_cost_center_needed(dm) {
+	const account = dm.dialog.get_value("second_account");
+	const set = (reqd, description) => {
+		dm.dialog.set_df_property("cost_center", "reqd", reqd);
+		dm.dialog.set_df_property("cost_center", "description", description);
+	};
+	if (!account) return set(0, "");
+	frappe.db.get_value("Account", account, "report_type").then(({ message }) => {
+		if (dm.dialog.get_value("second_account") !== account) return;
+		if (message?.report_type !== "Profit and Loss") return set(0, "");
+		set(1, __("Akun laba rugi: buku besar menolak jurnal tanpa cost center."));
+	});
 }

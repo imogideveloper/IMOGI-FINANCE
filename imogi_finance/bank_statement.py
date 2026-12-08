@@ -12,7 +12,10 @@ Formats read (read_statement picks by the file's own first line):
 - BCA, KlikBCA Bisnis ("Informasi Rekening - Mutasi Rekening"): its account number in the file.
 - Permata, PermataNet ("Transaction Date,Value Date,Transaction Code,Transaction Type,Amount,..."): one Amount
   column with its Transaction Type D (out) or C (in), the opening / closing balance and the day's totals under it;
-  no account number in the file: the one the file's name starts with ("00701859170 16 oktober 2026 pt aat.csv")."""
+  no account number in the file: the one the file's name starts with ("00701859170 16 oktober 2026 pt aat.csv").
+- Mandiri ("AccountNo;Ccy;PostDate;Remarks;AdditionalDesc;Credit Amount;Debit Amount;Close Balance"): separated by
+  SEMICOLONS, its account number in every line, separate Credit and Debit columns, a running Close Balance, and no
+  totals of its own -- so it is checked against its own balance chain instead."""
 
 import csv
 import io
@@ -37,6 +40,16 @@ COLUMNS = [
 BCA_TITLE = "Informasi Rekening - Mutasi Rekening"
 BCA_HEADER = ["Tanggal Transaksi", "Keterangan", "Cabang", "Jumlah", "Saldo"]
 PERMATA_HEADER = ["Transaction Date", "Value Date", "Transaction Code", "Transaction Type", "Amount"]
+MANDIRI_HEADER = ["AccountNo", "Ccy", "PostDate", "Remarks", "AdditionalDesc", "Credit Amount", "Debit Amount", "Close Balance"]
+
+# Mandiri writes the month out in full. Which language depends on the channel the export came from, so both are
+# read; the two agree on four of the twelve anyway.
+MONTHS = {
+	"januari": 1, "january": 1, "februari": 2, "february": 2, "maret": 3, "march": 3,
+	"april": 4, "mei": 5, "may": 5, "juni": 6, "june": 6, "juli": 7, "july": 7,
+	"agustus": 8, "august": 8, "september": 9, "oktober": 10, "october": 10,
+	"november": 11, "desember": 12, "december": 12,
+}
 
 
 def column_map():
@@ -75,8 +88,8 @@ def validate(doc, method=None):
 		doc.template_warnings = ""
 
 
-def rows_of(content):
-	return [row for row in csv.reader(io.StringIO(content)) if any(cell.strip() for cell in row)]
+def rows_of(content, delimiter=","):
+	return [row for row in csv.reader(io.StringIO(content), delimiter=delimiter) if any(cell.strip() for cell in row)]
 
 
 def is_plain_table(content):
@@ -97,7 +110,94 @@ def read_statement(content, file_name=""):
 		return read_bca(content)
 	if is_permata(content):
 		return read_permata(content, file_name)
+	if is_mandiri(content):
+		return read_mandiri(content)
 	return None
+
+
+def is_mandiri(content):
+	rows = rows_of(content, ";")
+	return bool(rows) and [cell.strip() for cell in rows[0]][: len(MANDIRI_HEADER)] == MANDIRI_HEADER
+
+
+def mandiri_date(text):
+	"""Mandiri's "01 November 2026 04:21:40" as dd-mm-yyyy (the time is dropped: a Bank Transaction has a date)."""
+	parts = (text or "").split()
+	if len(parts) < 3 or not parts[0].isdigit() or parts[1].lower() not in MONTHS or not parts[2].isdigit():
+		frappe.throw(
+			_("Line dated {0}: the date cannot be read.").format(frappe.bold(text or "-")),
+			title=_("Unreadable Statement"),
+		)
+	return "%02d-%02d-%s" % (int(parts[0]), MONTHS[parts[1].lower()], parts[2])
+
+
+def mandiri_party(description):
+	"""Who a Mandiri line is from / to.
+
+	The only shape the bank writes a name in is the slash one, the name sitting between the sending account and the
+	sending bank: "71647890505/DIRNOSAURUS/BSI DR 0000029511812 KR ..." -> DIRNOSAURUS. A fee ("Biaya Adm 16701") or a
+	merchant settlement run together with its reference carries no name that can be told apart from the digits around
+	it, and guessing one would put a wrong party on a Bank Transaction -- so those get none.
+	"""
+	match = re.match(r"^\s*\d{6,}/([^/]{2,}?)/", description or "")
+	return " ".join(match.group(1).split()) if match else ""
+
+
+def read_mandiri(content):
+	"""The statement of a Mandiri export: its account, period, lines and running balance, checked against itself."""
+	rows = rows_of(content, ";")[1:]
+	amount = lambda value: flt(str(value or "").replace(",", ""))
+	out, account_no = [], ""
+	for row in rows:
+		cells = [cell.strip() for cell in row] + [""] * len(MANDIRI_HEADER)
+		account_no = account_no or re.sub(r"\D", "", cells[0])
+		# Remarks and AdditionalDesc are the same text in every file seen so far; the second is kept only when it
+		# actually says something the first does not, rather than printing everything twice.
+		remarks = " ".join(cells[3].split())
+		extra = " ".join(cells[4].split())
+		description = remarks if extra in ("", remarks) else f"{remarks} {extra}".strip()
+		out.append({
+			"date": mandiri_date(cells[2]),
+			"description": description,
+			"party": mandiri_party(remarks),
+			# the file has no reference column of its own
+			"reference": "",
+			"deposit": amount(cells[5]),
+			"withdrawal": amount(cells[6]),
+			"balance": amount(cells[7]),
+		})
+	if not out:
+		frappe.throw(_("The Mandiri statement has no transactions."), title=_("Empty Statement"))
+
+	# No totals are printed under a Mandiri export, so the balance it carries on every line stands in for them: each
+	# must be the one before it plus the credit less the debit. A file cut short mid-way, or with a line changed,
+	# breaks the chain at the first line that does not follow.
+	for before, line in zip(out, out[1:]):
+		expected = flt(before["balance"]) + flt(line["deposit"]) - flt(line["withdrawal"])
+		if abs(expected - flt(line["balance"])) > 0.005:
+			frappe.throw(
+				_("Line of {0}: its balance is {1}, but the line before it ({2}) plus this line's movement makes {3}. The file is incomplete or was edited.").format(
+					line["date"], fmt_money(line["balance"], currency="IDR"),
+					fmt_money(before["balance"], currency="IDR"), fmt_money(expected, currency="IDR"),
+				),
+				title=_("Statement Does Not Add Up"),
+			)
+
+	days = [line["date"].replace("-", "/") for line in out]
+	period = f"{days[0]} - {days[-1]}"
+	debit = sum(line["withdrawal"] for line in out)
+	credit = sum(line["deposit"] for line in out)
+	opening = flt(out[0]["balance"]) - flt(out[0]["deposit"]) + flt(out[0]["withdrawal"])
+	return frappe._dict(
+		bank="Mandiri", account_no=account_no, name="", period=period, lines=out,
+		info=[[key, value] for key, value in (("No. rekening", account_no), ("Periode", period)) if value],
+		footer=[
+			["Saldo Awal", opening, ""],
+			["Mutasi Debet", debit, str(len([line for line in out if line["withdrawal"]]))],
+			["Mutasi Kredit", credit, str(len([line for line in out if line["deposit"]]))],
+			["Saldo Akhir", flt(out[-1]["balance"]), ""],
+		],
+	)
 
 
 def bca_raw(content):
@@ -307,7 +407,9 @@ def bca_name(part):
 
 
 def set_summary(doc, statement):
-	"""The import's period (as its file states it, else its lines' first and last day), lines and totals in and out."""
+	"""The import's period (as its file states it, else its lines' first and last day), lines, totals in and out, and the
+	balances the bank itself printed -- the closing one is what the Bank Reconciliation Tool compares against, and it had
+	no source until now: the tool's own field starts empty, so its "Difference" was the whole ERP balance."""
 	days = re.findall(r"(\d{2})/(\d{2})/(\d{4})", statement.period or "")
 	dates = [getdate(f"{y}-{m}-{d}") for d, m, y in days] or sorted(getdate("-".join(reversed(line["date"].split("-")))) for line in statement.lines)
 	doc.statement_from = dates[0] if dates else None
@@ -315,6 +417,23 @@ def set_summary(doc, statement):
 	doc.statement_lines = len(statement.lines)
 	doc.statement_credit = sum(line["deposit"] for line in statement.lines)
 	doc.statement_debit = sum(line["withdrawal"] for line in statement.lines)
+	opening, closing = statement_balances(statement)
+	doc.statement_opening = opening
+	doc.statement_closing = closing
+
+
+def statement_balances(statement):
+	"""The balance the bank's statement starts and ends at (None, None: the file carries no running balance).
+
+	Both come off the lines rather than off the file's own wording, because only BCA prints a closing balance and only
+	Permata prints an opening one, while both number every line: the last line's balance is where the statement ends,
+	and the first line's balance before its own movement is where it began. Lines the bank has not yet valued (BCA's
+	PEND) are not in `lines` and so cannot move either figure -- correctly, as the bank's own balance excludes them."""
+	lines = [line for line in statement.lines if line.get("balance") is not None]
+	if not lines:
+		return None, None
+	first = lines[0]
+	return flt(first["balance"]) - flt(first["deposit"]) + flt(first["withdrawal"]), flt(lines[-1]["balance"])
 
 
 GENERIC_BANK_WORDS = {"BANK", "PT", "TBK", "PERSERO", "INDONESIA"}
