@@ -174,6 +174,12 @@ CUSTOM_FIELDS = {
 			"hidden": 1, "read_only": 1, "no_copy": 1, "in_list_view": 1},
 		{"fieldname": "statement_debit", "label": "Debit", "fieldtype": "Currency", "insert_after": "statement_credit",
 			"hidden": 1, "read_only": 1, "no_copy": 1, "in_list_view": 1},
+		# the balances the bank printed. The closing one is what the Bank Reconciliation Tool is meant to be compared
+		# against; kept here so the tool can read it from the database instead of opening the statement file again
+		{"fieldname": "statement_opening", "label": "Opening Balance", "fieldtype": "Currency", "insert_after": "statement_debit",
+			"hidden": 1, "read_only": 1, "no_copy": 1},
+		{"fieldname": "statement_closing", "label": "Closing Balance", "fieldtype": "Currency", "insert_after": "statement_opening",
+			"hidden": 1, "read_only": 1, "no_copy": 1},
 	],
 	# a supplier's account (where we pay it), on the supplier itself: Bank Account holds only the company's own
 	"Supplier": [*party_bank_fields()],
@@ -203,9 +209,17 @@ CUSTOM_FIELDS = {
 		# inside the stock "Filters" section, under the users table — see set_pos_profile_ui
 		# for how the two columns are formed
 		{"fieldname": "imogi_prefix_picker", "fieldtype": "HTML", "insert_after": "applicable_for_users"},
+		# Named items this outlet sells on top of its prefixes -- a promo, whose code deliberately
+		# belongs to no family so that no other outlet drags it in. Read together with the prefixes.
+		{"fieldname": "imogi_extra_items", "label": "Produk Khusus Outlet Ini",
+			"fieldtype": "Table MultiSelect", "options": "IMOGI POS Extra Item",
+			"insert_after": "imogi_item_prefixes",
+			"description": "Item yang tampil di outlet ini selain yang tercakup prefix di atas. "
+				"Dipakai untuk promo/paket yang hanya berlaku di cabang tertentu."},
 		{"fieldname": "imogi_item_prefixes", "label": "Prefix Kode Item", "fieldtype": "Data",
 			"insert_after": "imogi_prefix_picker",
-			"description": "Dipisah koma, mis. DS,DSC. Kosongkan untuk menampilkan semua produk."},
+			"description": "Dipisah koma, mis. DS,DSC. Boleh juga kode item utuh (mis. BUY1G1) untuk "
+				"menampilkan satu produk saja di outlet ini. Kosongkan untuk menampilkan semua produk."},
 	],
 }
 
@@ -244,6 +258,15 @@ def approval_fields(doctype, before):
 		field["insert_after"] = before
 		before = field["fieldname"]
 	return fields
+
+
+def journal_approval_fields():
+	"""The Approval tab of a Bank Entry journal (bank_entry_approval.py). A Journal Entry's own last tab
+	holds its remarks, so the tab break goes after the very last field there is; once created, it is put
+	back where it already is, so re-running this does not walk the tab further along each time."""
+	names = [df.fieldname for df in frappe.get_meta("Journal Entry").fields]
+	before = names[names.index("approval_tab") - 1] if "approval_tab" in names else names[-1]
+	return approval_fields("Journal Entry", before)
 
 
 def tax_invoice_fields(doctype):
@@ -323,6 +346,7 @@ def after_migrate():
 	ensure_receipt_print_format()
 	ensure_branding_rows()
 	set_bank_account_ui()
+	set_payment_entry_ui()
 	set_stock_reconciliation_ui()
 	set_bank_statement_import_ui()
 	set_bank_reconciliation_ui()
@@ -348,6 +372,8 @@ def after_migrate():
 			]},
 		update=True,
 	)
+	# the Bank Entry journal's approval: approved as a draft, submitted once approved
+	create_custom_fields({"Journal Entry": journal_approval_fields()}, update=True)
 	# the Material Issue a Sales Invoice's BOM-based lines were deducted by, if any -
 	# pos_bom_stock.py creates it on submit and cancels it on the invoice's own cancel
 	create_custom_fields(
@@ -519,14 +545,53 @@ DEFERRED_PROPERTIES = [
 	("enable_deferred_expense", "in_list_view", "1", "Check"),
 	("enable_deferred_expense", "columns", "1", "Int"),
 	("enable_deferred_expense", "label", "Deferred", "Data"),
+	# The Items grid of an expense bill: the account it is charged to, what it is for, whose cost centre, then the
+	# numbers. ERPNext's own default shows the item code and little else, which is the grid of a stock purchase and
+	# not of an expense -- the account and the cost centre, the two things an approver reads first, were not there
+	# at all. Each person could arrange this for themselves through the grid's settings, but that is kept per user
+	# in __UserSettings, so one person's tidy form was nobody else's: six of the seven people here saw the bare
+	# default. It belongs on the doctype, where it is the same form for everyone.
+	("item_code", "in_list_view", "0", "Check"),
+	("expense_account", "in_list_view", "1", "Check"),
+	("expense_account", "columns", "2", "Int"),
+	("item_name", "in_list_view", "1", "Check"),
+	("item_name", "columns", "2", "Int"),
+	("cost_center", "in_list_view", "1", "Check"),
+	("cost_center", "columns", "2", "Int"),
+	("qty", "columns", "2", "Int"),
+	("rate", "columns", "3", "Int"),
+	("amount", "columns", "2", "Int"),
+]
+
+# A grid shows its columns in the doctype's own field order, and there the account sits at 77 and the cost centre at
+# 112 -- behind Amount. Both are moved to the front so the row reads account, what for, cost centre, then the
+# numbers. Only these two move; everything else keeps the order it had.
+PURCHASE_INVOICE_ITEM_MOVES = [
+	("expense_account", None),          # first
+	("cost_center", "item_name"),
 ]
 
 
 def set_deferred_ui():
+	import json
+
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 	for fieldname, prop, value, prop_type in DEFERRED_PROPERTIES:
 		make_property_setter("Purchase Invoice Item", fieldname, prop, value, prop_type, validate_fields_for_doctype=False)
+
+	fields = [df.fieldname for df in frappe.get_meta("Purchase Invoice Item", cached=False).fields]
+	order = list(fields)
+	for fieldname, after in PURCHASE_INVOICE_ITEM_MOVES:
+		if fieldname not in order or (after and after not in order):
+			continue
+		order.remove(fieldname)
+		order.insert(order.index(after) + 1 if after else 0, fieldname)
+	# (nothing gained or lost by the moves: the order is only ever a rearrangement of what is there)
+	if set(order) == set(fields):
+		make_property_setter("Purchase Invoice Item", None, "field_order", json.dumps(order), "Data",
+		                     for_doctype=True, validate_fields_for_doctype=False)
+	frappe.clear_cache(doctype="Purchase Invoice Item")
 	frappe.clear_cache(doctype="Purchase Invoice")
 
 # the Bank Account list by what tells its accounts apart (the bank, its number, its ledger account), not its name again
@@ -635,6 +700,25 @@ def set_stock_reconciliation_ui():
 			"Stock Reconciliation", None, "field_order", json.dumps(order), "Data", for_doctype=True
 		)
 	frappe.clear_cache(doctype="Stock Reconciliation")
+
+
+# The Payment Entry list: Account Paid From and Account Paid To are the same bank and the same payables
+# account on nearly every row, so the two widest columns on the list carry no information -- while the
+# one thing anyone scanning a list of payments wants, how much, was not there at all. The amount takes
+# their place. (Which account a payment went through is on the payment itself, and is a filter.)
+PAYMENT_ENTRY_PROPERTIES = (
+	("paid_from", "in_list_view", "0", "Check"),
+	("paid_to", "in_list_view", "0", "Check"),
+	("paid_amount", "in_list_view", "1", "Check"),
+)
+
+
+def set_payment_entry_ui():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for fieldname, prop, value, prop_type in PAYMENT_ENTRY_PROPERTIES:
+		make_property_setter("Payment Entry", fieldname, prop, value, prop_type, validate_fields_for_doctype=False)
+	frappe.clear_cache(doctype="Payment Entry")
 
 
 def set_bank_account_ui():
@@ -791,6 +875,9 @@ def add_tax_sidebar_links():
 # every migrate for the same reason as the others: the sidebar is synced from ERPNext's own JSON.
 SELLING_SIDEBAR_LINKS = [
 	("Shipping Rule", "imogi-data-import", "Page", "Import Data", "upload"),
+	# which ingredient is capping the menu, ranked by how many dishes it caps - the outlet's
+	# shopping list (pos_shortage.py)
+	("imogi-data-import", "POS Ingredient Shortage", "Report", "POS Ingredient Shortage", "alert"),
 ]
 
 

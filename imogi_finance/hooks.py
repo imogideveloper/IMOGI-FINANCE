@@ -25,9 +25,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# the desk-wide theme (ported from Auto Trust's design, trimmed to what this app owns: no Sales/Purchase
-# Order, Item, RFQ etc. styling, no Reset Data button) - served as it is, no build
-app_include_css = "/assets/imogi_finance/css/imogi_finance.bundle.css"
+# (app_include_css is set below, once _asset exists: the stylesheet needs the same cache stamp as the scripts)
 # the sidebar's sections closed on opening (public/js/imogi_sidebar.js, served as it is: no build)
 # the budget requests turned off (Budget Control Settings): their menus hidden (imogi_sidebar.js)
 extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.budget_control_settings.boot"
@@ -39,11 +37,11 @@ extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.b
 # So stamp each URL with the file's mtime. hooks.py is imported once per worker, which is
 # exactly the restart a JS change already needs (gunicorn runs --preload), so the stamp
 # moves on every deploy and on no other occasion.
-def _asset(path):
+def _asset(path, folder="js"):
 	import os
 
-	full = os.path.join(os.path.dirname(__file__), "public", "js", path)
-	url = f"/assets/imogi_finance/js/{path}"
+	full = os.path.join(os.path.dirname(__file__), "public", folder, path)
+	url = f"/assets/imogi_finance/{folder}/{path}"
 	try:
 		return f"{url}?v={int(os.path.getmtime(full))}"
 	except OSError:
@@ -51,7 +49,19 @@ def _asset(path):
 		return url
 
 
+# The desk-wide theme (ported from Auto Trust's design, trimmed to what this app owns), served as it is,
+# no build -- and therefore stamped exactly like the scripts above it.
+#
+# This line used to be a bare URL, and that cost days: nginx serves it with a year's cache, so every
+# edit to the stylesheet was invisible to any browser that had already seen it. The page kept its old
+# CSS on every ordinary navigation and only picked up the new one on a hard reload, which looked for
+# all the world like a bug in the rules themselves ("muncul, hilang, muncul").
+app_include_css = _asset("imogi_finance.bundle.css", "css")
+
+
 app_include_js = [
+	# only defines a function; the navbar row that calls it exists in the dev database alone
+	_asset("dev_mirror.js"),
 	_asset("imogi_sidebar.js"),
 	_asset("budget_names.js"),
 	_asset("budget_variance.js"),
@@ -74,10 +84,11 @@ app_include_js = [
 	_asset("image_view_cards.js"),
 	_asset("form_utils.js"),
 	_asset("form_smart_buttons.js"),
+	# every download in the desk as a spreadsheet instead of CSV (excel_download.py)
+	_asset("excel_download.js"),
 	_asset("data_exporter_fluent.js"),
 	_asset("print_format_by_doc.js"),
 	_asset("mobile_sidebar.js"),
-	_asset("reset_testing.js"),
 	_asset("list_company_default.js"),
 	_asset("list_search_bar.js"),
 	# generic: drag to resize any child-table grid column (no native support for this)
@@ -141,10 +152,12 @@ doctype_js = {
 	"Sales Order": "public/js/customer_receipt_button.js",
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
 	"Purchase Order": ["public/js/approval_steps.js", "public/js/purchase_approval.js"],
+	# the Bank Entry journal's approval (bank_entry_approval.py)
+	"Journal Entry": ["public/js/approval_steps.js", "public/js/bank_entry_approval.js"],
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # ERPNext's Budget list as Budget Control shows it; the Bank Transaction / Bank Statement Import lists as Cash & Bank's
-doctype_list_js = {"Budget": "public/js/budget_list.js", "Bank Account": "public/js/bank_account_list.js", "Bank Transaction": "public/js/bank_transaction_list.js", "Bank Statement Import": "public/js/bank_statement_import_list.js"}
+doctype_list_js = {"Budget": "public/js/budget_list.js", "Bank Account": "public/js/bank_account_list.js", "Bank Transaction": "public/js/bank_transaction_list.js", "Bank Statement Import": "public/js/bank_statement_import_list.js", "Payment Entry": "public/js/payment_entry_list.js", "Journal Entry": "public/js/journal_entry_list.js", "Purchase Order": "public/js/purchase_order_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -181,6 +194,8 @@ doctype_list_js = {"Budget": "public/js/budget_list.js", "Bank Account": "public
 jinja = {
 	"methods": [
 		"imogi_finance.jinja.imf_tanggal",
+		# the company logo inlined as a data URI: the stored one is a private file on http://
+		"imogi_finance.jinja.imf_logo",
 		"imogi_finance.jinja.imf_terbilang",
 		"imogi_finance.jinja.imf_receipt_print",
 		"imogi_finance.jinja.imf_payment_letter",
@@ -449,6 +464,8 @@ doc_events = {
 		"on_update_after_submit": "imogi_finance.tax_invoice_check.sync_upload",
 		"after_delete": "imogi_finance.tax_invoice_check.sync_upload",
 		"before_validate": [
+			# first: the form's PPh preview row is cleared, so ERPNext's engine is the only thing that writes one
+			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.clear_withholding_rows",
 			"imogi_finance.tax_invoice_check.take_from_purchase_request",
 			"imogi_finance.tax_invoice_check.apply_ppn_rounding",
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.apply_pph_category",
@@ -516,10 +533,18 @@ doc_events = {
 	},
 	# a payment voucher's Journal Entry cancelled on its own: the voucher back to Approved
 	"Journal Entry": {
+		# a Bank Entry journal waits for its approvers as a draft and is submitted once they have approved it
+		# (bank_entry_approval.py): its submit is what posts the General Ledger
+		"validate": "imogi_finance.bank_entry_approval.start",
+		"on_update": "imogi_finance.bank_entry_approval.notify",
 		# a cash / bank account's closed day (Cash Bank Daily Report): nothing posted or cancelled on it
-		"before_submit": "imogi_finance.cash_bank.check_closed_day",
+		"before_submit": [
+			"imogi_finance.cash_bank.check_closed_day",
+			"imogi_finance.bank_entry_approval.check",
+		],
 		"before_cancel": "imogi_finance.cash_bank.check_closed_day",
 		"on_cancel": [
+			"imogi_finance.bank_entry_approval.cancel",
 			"imogi_finance.imogi_finance.doctype.administrative_payment_voucher.administrative_payment_voucher.journal_entry_cancelled",
 			"imogi_finance.imogi_finance.doctype.internal_charge.internal_charge.journal_entry_cancelled",
 		],
