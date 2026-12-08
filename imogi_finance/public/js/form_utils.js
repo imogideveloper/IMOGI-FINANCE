@@ -97,6 +97,9 @@ imogi_finance.align_label_column = function (frm, { per_tab = false } = {}) {
 				// a table's label is above it, not in the label column
 				if (label.closest(".form-section.at-totals-under")) return;
 				if (label.closest(".frappe-control")?.dataset.fieldtype === "Table") return;
+				// an expanded child-table row carries a form layout of its own; its labels belong to
+				// that row, not to this form's label column, and would widen it for every section
+				if (label.closest(".form-in-grid")) return;
 				let width;
 				if (label.offsetParent) {
 					// the text's own width: the label box itself is stretched to the current column width

@@ -241,6 +241,11 @@ def ask(doc, level):
 		},
 		ignore_permissions=True,
 	)
+	# the assignment above sends Frappe's own one-line mail; this is the one that carries the
+	# amount, who asked, and a link - worded in IMOGI Approval Notification. It cannot raise.
+	from imogi_finance.approval_email import notify_approver
+
+	notify_approver(doc, level, user)
 
 
 def done(doc, level):

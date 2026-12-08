@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "autoname": "format:{ref_doctype} - {template_name}",
+ "creation": "2026-10-30 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "ref_doctype",
+  "field_count",
+  "column_break_main",
+  "file_type",
+  "export_scope",
+  "config_section",
+  "export_fields",
+  "export_filters"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Nama Template",
+   "reqd": 1,
+   "bold": 1,
+   "in_list_view": 1,
+   "description": "Mis. Harga Jual, Stok Opname, Master Item Lengkap."
+  },
+  {
+   "fieldname": "ref_doctype",
+   "fieldtype": "Link",
+   "options": "DocType",
+   "label": "Untuk DocType",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Template hanya muncul di dialog Export DocType ini."
+  },
+  {
+   "fieldname": "field_count",
+   "fieldtype": "Int",
+   "label": "Jumlah Kolom",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "CSV",
+   "fieldname": "file_type",
+   "fieldtype": "Select",
+   "options": "CSV\nExcel",
+   "label": "Format File"
+  },
+  {
+   "default": "all",
+   "fieldname": "export_scope",
+   "fieldtype": "Select",
+   "options": "all\nby_filter\n5_records\nblank_template",
+   "label": "Cakupan Data",
+   "description": "all = semua record, by_filter = sesuai filter, 5_records = 5 pertama, blank_template = hanya header."
+  },
+  {
+   "fieldname": "config_section",
+   "fieldtype": "Section Break",
+   "label": "Konfigurasi"
+  },
+  {
+   "fieldname": "export_fields",
+   "fieldtype": "Long Text",
+   "label": "Kolom",
+   "read_only": 1,
+   "description": "JSON { \"DocType atau fieldname tabel anak\": [fieldname, ...] }. Diisi dari dialog Export, bukan diketik manual."
+  },
+  {
+   "fieldname": "export_filters",
+   "fieldtype": "Long Text",
+   "label": "Filter",
+   "read_only": 1,
+   "description": "JSON [[doctype, fieldname, operator, value], ...]. Kosong berarti template tidak membawa filter dan filter yang sedang dipakai dibiarkan apa adanya."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "IMOGI Export Template",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1
+  },
+  {
+   "role": "All",
+   "read": 1,
+   "report": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "template_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "template_name",
+ "track_changes": 1
+}

@@ -31,32 +31,73 @@ app_include_css = "/assets/imogi_finance/css/imogi_finance.bundle.css"
 # the sidebar's sections closed on opening (public/js/imogi_sidebar.js, served as it is: no build)
 # the budget requests turned off (Budget Control Settings): their menus hidden (imogi_sidebar.js)
 extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.budget_control_settings.boot"
+# nginx serves /assets with `Cache-Control: max-age=31536000` — a year — and these plain
+# files keep the same name forever, so a browser that has seen one never asks again and a
+# deploy is invisible until the user clears their cache. Frappe's own bundles escape this
+# because `bench build` hashes their filenames; a file served as-is has nothing to change.
+#
+# So stamp each URL with the file's mtime. hooks.py is imported once per worker, which is
+# exactly the restart a JS change already needs (gunicorn runs --preload), so the stamp
+# moves on every deploy and on no other occasion.
+def _asset(path):
+	import os
+
+	full = os.path.join(os.path.dirname(__file__), "public", "js", path)
+	url = f"/assets/imogi_finance/js/{path}"
+	try:
+		return f"{url}?v={int(os.path.getmtime(full))}"
+	except OSError:
+		# a missing file is the build's problem, not a reason to fail boot
+		return url
+
+
 app_include_js = [
-	"/assets/imogi_finance/js/imogi_sidebar.js",
-	"/assets/imogi_finance/js/budget_names.js",
-	"/assets/imogi_finance/js/budget_variance.js",
-	"/assets/imogi_finance/js/tax_withholding.js",
+	_asset("imogi_sidebar.js"),
+	_asset("budget_names.js"),
+	_asset("budget_variance.js"),
+	_asset("tax_withholding.js"),
 	# generic desk UX polish (list views, reports, form chrome), served as-is: no build
-	"/assets/imogi_finance/js/list_view_columns.js",
-	"/assets/imogi_finance/js/list_avatar.js",
-	"/assets/imogi_finance/js/list_filter_fit.js",
-	"/assets/imogi_finance/js/list_quick_filters.js",
-	"/assets/imogi_finance/js/list_transient_filters.js",
-	"/assets/imogi_finance/js/report_chart_toggle.js",
-	"/assets/imogi_finance/js/report_fit_width.js",
-	"/assets/imogi_finance/js/report_view_fit.js",
-	"/assets/imogi_finance/js/report_filter_layout.js",
-	"/assets/imogi_finance/js/desktop_type_to_search.js",
-	"/assets/imogi_finance/js/form_sidebar_menu.js",
-	"/assets/imogi_finance/js/form_header.js",
-	"/assets/imogi_finance/js/form_title_room.js",
-	"/assets/imogi_finance/js/form_tabs_overflow.js",
-	"/assets/imogi_finance/js/image_view_cards.js",
-	"/assets/imogi_finance/js/form_utils.js",
-	"/assets/imogi_finance/js/form_smart_buttons.js",
-	"/assets/imogi_finance/js/data_exporter_fluent.js",
-	"/assets/imogi_finance/js/print_format_by_doc.js",
-	"/assets/imogi_finance/js/mobile_sidebar.js",
+	_asset("list_view_columns.js"),
+	_asset("list_avatar.js"),
+	_asset("list_filter_fit.js"),
+	_asset("list_quick_filters.js"),
+	_asset("list_transient_filters.js"),
+	_asset("report_chart_toggle.js"),
+	_asset("report_fit_width.js"),
+	_asset("report_view_fit.js"),
+	_asset("report_filter_layout.js"),
+	_asset("desktop_type_to_search.js"),
+	_asset("form_sidebar_menu.js"),
+	_asset("form_header.js"),
+	_asset("form_title_room.js"),
+	_asset("form_tabs_overflow.js"),
+	_asset("image_view_cards.js"),
+	_asset("form_utils.js"),
+	_asset("form_smart_buttons.js"),
+	_asset("data_exporter_fluent.js"),
+	_asset("print_format_by_doc.js"),
+	_asset("mobile_sidebar.js"),
+	_asset("reset_testing.js"),
+	_asset("list_company_default.js"),
+	_asset("list_search_bar.js"),
+	# generic: drag to resize any child-table grid column (no native support for this)
+	_asset("grid_column_resize.js"),
+	# generic: Item Code grid columns show the item name instead of the code
+	_asset("item_code_show_name.js"),
+	# POS: stock badge on paket/BOM cards, filled from producible_qty() not is_stock_item
+	_asset("pos_card_stock.js"),
+	# POS: one card per variant template, size picked in a dialog
+	_asset("pos_variant.js"),
+	# POS: amber nudge while a bill is still on the placeholder customer
+	_asset("pos_customer_nudge.js"),
+	# POS: dynamic QRIS checkout via Xendit
+	_asset("pos_xendit_qris.js"),
+	# POS: branch badge opens Close POS (proper close-then-reopen to switch branch)
+	_asset("pos_branch_switch.js"),
+	# POS: item card shows the full name instead of truncating at 18 chars
+	_asset("pos_card_text.js"),
+	# POS: Add Discount offers the named discounts (IMOGI POS Discount) instead of a blank box
+	_asset("pos_discount.js"),
 ]
 
 # include js, css files in header of web template
@@ -76,6 +117,9 @@ app_include_js = [
 # include js in doctype views
 # the Tax Invoice tab / section (tax_invoice_tab.js): served as it is, no build
 doctype_js = {
+	# badge picker for the item-code prefixes an outlet sells
+	"POS Profile": "public/js/pos_profile.js",
+	"BOM": "public/js/bom.js",
 	"Expense Request": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
 	"Administrative Payment Voucher": ["public/js/document_view.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
 	"Tax Invoice OCR Upload": "public/js/imf_layout.js",
@@ -141,6 +185,9 @@ jinja = {
 		"imogi_finance.jinja.imf_receipt_print",
 		"imogi_finance.jinja.imf_payment_letter",
 		"imogi_finance.jinja.imf_transfer_print",
+		# the POS receipt's per-prefix branding (logo, brand name, header/footer)
+		"imogi_finance.receipt.imf_struk",
+		"imogi_finance.receipt.imf_jam",
 	],
 }
 # jinja = {
@@ -263,10 +310,24 @@ scheduler_events = {
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "imogi_finance.event.get_events"
 # }
+# a BOM named after the item it makes ("BOM-PAKET KOMPLIT - IKAN LELE GORENG (Nasi Putih)"),
+# not after its code ("BOM-PLT-038-STD-001")
+override_doctype_class = {
+	"BOM": "imogi_finance.bom_name.IMOGIBOM",
+	# The branch picker that needed this is gone, so ERPNext's one-open-session-per-user rule is
+	# back in force. imogi_finance/pos_opening.py is kept: re-add the line below to let an
+	# administrator hold a session open at several branches again.
+	# "POS Opening Entry": "imogi_finance.pos_opening.IMOGIPOSOpeningEntry",
+}
+
 # the Bank Reconciliation Tool's transactions and proposed vouchers with the party's name
 override_whitelisted_methods = {
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_bank_transactions": "imogi_finance.bank_reconciliation.get_bank_transactions",
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_linked_payments": "imogi_finance.bank_reconciliation.get_linked_payments",
+	# POS grid: hide variants, show their template as a single clickable card
+	"erpnext.selling.page.point_of_sale.point_of_sale.get_items": "imogi_finance.pos_variant.get_items",
+	# Export Data: a child table nobody picked a column from stops padding the file with blank rows
+	"frappe.core.doctype.data_import.data_import.download_template": "imogi_finance.data_export.download_template",
 }
 #
 # each overriding function accepts a `data` argument;
@@ -350,6 +411,18 @@ after_install = "imogi_finance.setup.after_migrate"
 after_migrate = "imogi_finance.setup.after_migrate"
 
 doc_events = {
+	# a submitted BOM's components are editable (bom_edit.enable_inline_edit); validate() does not run
+	# on an update after submit, so the costs and Exploded Items are recomputed here, parents included
+	"BOM": {"on_update_after_submit": "imogi_finance.bom_edit.recompute"},
+	# a POS sale takes its ingredients out of stock: ERPNext deducts the item sold, never the
+	# recipe behind it, and the catalogue is almost entirely non-stock (see pos_backflush.py)
+	"POS Invoice": {
+		# PB1 belongs to the outlet that sold, not to the Head Office the shared tax template
+		# names - see pos_cost_center.py
+		"validate": "imogi_finance.pos_cost_center.set_tax_cost_center",
+		"on_submit": "imogi_finance.pos_backflush.on_submit",
+		"on_cancel": "imogi_finance.pos_backflush.on_cancel",
+	},
 	# the company's own accounts only (a supplier's / customer's on its form)
 	"Bank Account": {"validate": "imogi_finance.cash_bank.company_bank_only"},
 	# a bank's own statement file (as KlikBCA Bisnis gives it) checked and read into the table the import reads
@@ -396,13 +469,28 @@ doc_events = {
 		],
 	},
 	"Sales Invoice": {
-		"on_cancel": "imogi_finance.tax_invoice_check.sync_upload",
+		"on_cancel": [
+			"imogi_finance.tax_invoice_check.sync_upload",
+			"imogi_finance.pos_bom_stock.reverse_bom_stock",
+			"imogi_finance.pos_discount.cancel_discount_journal",
+		],
 		"on_update": "imogi_finance.tax_invoice_check.sync_upload",
 		"on_update_after_submit": "imogi_finance.tax_invoice_check.sync_upload",
 		"after_delete": "imogi_finance.tax_invoice_check.sync_upload",
 		"validate": "imogi_finance.tax_invoice_check.validate",
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
 		"before_submit": "imogi_finance.tax_invoice_check.before_submit",
+		# a BOM-based line (products_maintain_stock is off for these - product_import.py)
+		# has nothing of its own for update_stock to move; this moves its raw materials
+		# instead, see pos_bom_stock.py
+		"on_submit": "imogi_finance.pos_bom_stock.deduct_bom_stock",
+	},
+	# consolidation flattens the POS discount into the item rate before any GL entry exists, so
+	# the potongan is booked back out of revenue by its own entry - pos_discount.py. It runs from
+	# the merge log and not from the invoice: update_pos_invoices(), which links the POS Invoices
+	# to the consolidated one, is called after that invoice is already submitted.
+	"POS Invoice Merge Log": {
+		"on_submit": "imogi_finance.pos_discount.post_from_merge_log",
 	},
 	# the purchase request (Auto Trust's used-car RFQ): its tax invoice as the Expense Request's
 	"Request for Quotation": {
@@ -458,3 +546,7 @@ doc_events = {
 	# a statement's withdrawal matched with a Transfer Application's payment (Transfer Application Settings)
 	"Bank Transaction": {"on_submit": "imogi_finance.transfer_application.match_bank_transaction"},
 }
+
+
+# Reset Data Testing: keep these imogi setup/master doctypes when wiping company transactions
+company_data_to_be_ignored = ["Approval Setting", "Tax Profile", "Budget Plan"]

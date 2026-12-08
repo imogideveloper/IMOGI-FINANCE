@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "autoname": "field:title",
+ "creation": "2026-11-01 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "discount_percentage",
+  "discount_account",
+  "column_break_main",
+  "disabled",
+  "scope_section",
+  "pos_profiles"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Jenis Diskon",
+   "reqd": 1,
+   "unique": 1,
+   "bold": 1,
+   "in_list_view": 1,
+   "description": "Nama yang dilihat kasir di POS. Mis. Karyawan, Padel."
+  },
+  {
+   "fieldname": "discount_percentage",
+   "fieldtype": "Percent",
+   "label": "Diskon (%)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Dipakai sebagai Additional Discount pada seluruh nota."
+  },
+  {
+   "fieldname": "discount_account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Akun Diskon",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Akun COA tempat potongan ini dicatat. Diisi lewat Journal Entry otomatis saat Closing Entry, supaya terlihat terpisah dari omzet di Trial Balance."
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Nonaktif",
+   "in_list_view": 1,
+   "description": "Dimatikan sementara tanpa dihapus; yang nonaktif tidak muncul di kasir."
+  },
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Berlaku Di"
+  },
+  {
+   "fieldname": "pos_profiles",
+   "fieldtype": "Table MultiSelect",
+   "options": "IMOGI POS Discount Profile",
+   "label": "POS Profile",
+   "description": "Kosongkan berarti berlaku di semua outlet."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "IMOGI POS Discount",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "All",
+   "read": 1
+  }
+ ],
+ "sort_field": "title",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}
