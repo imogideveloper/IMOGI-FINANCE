@@ -322,6 +322,7 @@ def after_migrate():
 	set_pos_profile_ui()
 	ensure_receipt_print_format()
 	ensure_branding_rows()
+	set_quick_entry_off()
 	set_bank_account_ui()
 	set_stock_reconciliation_ui()
 	set_bank_statement_import_ui()
@@ -635,6 +636,19 @@ def set_stock_reconciliation_ui():
 			"Stock Reconciliation", None, "field_order", json.dumps(order), "Data", for_doctype=True
 		)
 	frappe.clear_cache(doctype="Stock Reconciliation")
+
+
+#  "Add New" on these jumps straight to the full form - reported live: Quick Entry's own
+# small modal (a few fields, "Edit Full Form" to reach the rest) was an unwanted extra step.
+QUICK_ENTRY_OFF_DOCTYPES = ("Customer", "Supplier")
+
+
+def set_quick_entry_off():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for doctype in QUICK_ENTRY_OFF_DOCTYPES:
+		make_property_setter(doctype, None, "quick_entry", 0, "Check", for_doctype=True)
+		frappe.clear_cache(doctype=doctype)
 
 
 def set_bank_account_ui():
