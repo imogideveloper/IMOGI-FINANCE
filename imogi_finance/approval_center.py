@@ -34,7 +34,7 @@ INTERNAL_CHARGE = "Internal Charge"
 PURCHASES = ("Purchase Order", "Request for Quotation")
 
 
-def _spec(doctype, label, icon, amount=None, date=None, party=None, party_label=None, extra=None):
+def _spec(doctype, label, icon, amount=None, date=None, party=None, party_label=None, extra=None, docstatus=1, filters=None):
 	return {
 		"doctype": doctype,
 		"label": label,
@@ -44,6 +44,11 @@ def _spec(doctype, label, icon, amount=None, date=None, party=None, party_label=
 		"party": party,
 		"party_label": party_label,
 		"extra": extra or [],
+		# the docstatus a document of this kind is pending in: a draft for the kinds approved before they are
+		# submitted (a Bank Entry journal), submitted for every other
+		"docstatus": docstatus,
+		# what narrows a shared doctype down to the documents this queue is for (a journal's voucher_type)
+		"filters": filters or {},
 	}
 
 
@@ -65,6 +70,10 @@ QUEUES = [
 	      amount="grand_total", date="transaction_date", party="supplier", party_label="Supplier"),
 	_spec("Request for Quotation", "Request for Quotation", "file",
 	      date="transaction_date"),
+	# approved as a draft, and submitted once approved (bank_entry_approval.py)
+	_spec("Journal Entry", "Bank Entry", "payment",
+	      amount="total_debit", date="posting_date", docstatus=0,
+	      filters={"voucher_type": "Bank Entry"}, extra=["voucher_type"]),
 ]
 
 # Both spellings exist: the documents in approval.OWN_STATUS carry the approval in `status`, the rest
@@ -132,7 +141,7 @@ def _rows_for(spec, user):
 	])
 	rows = frappe.get_all(
 		doctype,
-		filters={"docstatus": 1, status_field: PENDING},
+		filters={"docstatus": spec["docstatus"], status_field: PENDING, **spec["filters"]},
 		fields=list(dict.fromkeys(fields)),
 		order_by="modified desc",
 		limit_page_length=0,
@@ -292,6 +301,13 @@ def act(doctype: str, name: str, action: str, reason: str | None = None) -> dict
 			purchase_approval.approve(doctype, name)
 		else:
 			purchase_approval.reject(doctype, name, reason)
+	elif doctype == "Journal Entry":
+		from imogi_finance import bank_entry_approval
+
+		if action == "approve":
+			bank_entry_approval.approve(name)
+		else:
+			bank_entry_approval.reject(name, reason)
 	else:
 		doc = frappe.get_doc(doctype, name)
 		if action == "approve":

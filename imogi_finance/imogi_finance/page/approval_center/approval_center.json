@@ -11,13 +11,23 @@
  "owner": "Administrator",
  "page_name": "approval-center",
  "roles": [
-  {"role": "System Manager"},
-  {"role": "Accounts Manager"},
-  {"role": "Accounts User"},
-  {"role": "Expense Approver"},
-  {"role": "Purchase Manager"}
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Expense Approver"
+  },
+  {
+   "role": "Purchase Manager"
+  }
  ],
  "standard": "Yes",
  "system_page": 0,
- "title": "Pusat Approval"
+ "title": "Approval Centre"
 }

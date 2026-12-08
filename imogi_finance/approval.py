@@ -29,10 +29,13 @@ PAYMENT = "Payment Voucher"
 BUDGET = "Budget"
 # a Transfer Application (transfer_application.py): one line, every application, by its amount
 TRANSFER = "Transfer Application"
+# a Bank Entry journal (bank_entry_approval.py): one line, every journal, by its total - and the only kind
+# approved on the draft, since it is the submit that posts it
+BANK = "Bank Entry"
 # the kinds of rule by account (each account's line, else the one for all the others); a purchase's and a
 # budget request's are one line each
 ACCOUNT_RULES = (EXPENSE, PAYMENT)
-SINGLE_LINE = (PURCHASE, BUDGET, TRANSFER)
+SINGLE_LINE = (PURCHASE, BUDGET, TRANSFER, BANK)
 
 
 def get_setting(cost_center, applies_to=EXPENSE):
@@ -129,6 +132,10 @@ def levels_for(line, amount):
 # documents whose own status says the approval (the others, ERPNext's status theirs: approval_status)
 OWN_STATUS = ("Expense Request", "Administrative Payment Voucher", "Additional Budget Request", "Budget Reclass Request", "Transfer Application")
 
+# approved while still a draft, their submit being what the approval gates (bank_entry_approval.py); every
+# other kind is approved after it is submitted
+DRAFT_APPROVAL = ("Journal Entry",)
+
 
 def status_field(doc):
 	return "status" if doc.doctype in OWN_STATUS else "approval_status"
@@ -149,7 +156,7 @@ def start(doc, accounts, amount, applies_to=EXPENSE):
 	begin(doc, setting, route_for(setting, accounts, amount, applies_to))
 
 
-def start_single(doc, applies_to, amount, cost_center=None):
+def start_single(doc, applies_to, amount, cost_center=None, ask_now=True):
 	"""On submit, a kind with one line (a budget request): the route of that line of the nearest setting with
 	one, for the amount."""
 	cost_center = cost_center or doc.cost_center
@@ -162,11 +169,15 @@ def start_single(doc, applies_to, amount, cost_center=None):
 			),
 			title=_("No Approval Setting"),
 		)
-	begin(doc, setting, levels_for(line, flt(amount)))
+	begin(doc, setting, levels_for(line, flt(amount)), ask_now=ask_now)
 
 
-def begin(doc, setting, route):
-	"""A route ({level: approver}) on the document, and its first approver asked; none: Approved at once."""
+def begin(doc, setting, route, ask_now=True):
+	"""A route ({level: approver}) on the document, and its first approver asked; none: Approved at once.
+
+	ask_now=False sets the route without asking anyone yet, for a caller that runs before its document has
+	been written (a draft's validate): it asks once the save has gone through, so a save that then fails
+	assigns nobody and mails nobody."""
 	doc.approval_setting = setting
 	for level in LEVELS:
 		doc.set(f"level_{level}_user", route.get(level))
@@ -175,7 +186,7 @@ def begin(doc, setting, route):
 	first = min(route) if route else 0
 	doc.current_level = first
 	doc.set(status_field(doc), "Pending Approval" if first else "Approved")
-	if first:
+	if first and ask_now:
 		ask(doc, first)
 
 
@@ -192,6 +203,10 @@ def approve(doc):
 		doc.db_set({"current_level": 0, status_field(doc): "Approved"})
 		# for the apps' doc_events (e.g. the date it was approved)
 		doc.run_method("on_approved")
+		# and back to whoever asked for it, who has heard nothing since they submitted it
+		from imogi_finance.approval_email import notify_requester
+
+		notify_requester(doc)
 	doc.add_comment("Info", _("Approved (level {0})").format(level))
 	doc.notify_update()
 
@@ -212,11 +227,17 @@ def reject(doc, reason):
 		}
 	)
 	doc.add_comment("Info", _("Rejected (level {0}): {1}").format(level, reason.strip()))
+	# and back to whoever asked for it, with the reason: this is the outcome they have to act on
+	from imogi_finance.approval_email import notify_rejection
+
+	notify_rejection(doc)
 	doc.notify_update()
 
 
 def check_approver(doc):
-	if doc.docstatus != 1 or doc.get(status_field(doc)) != "Pending Approval":
+	# a draft for the kinds approved before they are submitted (DRAFT_APPROVAL), submitted for the rest
+	wanted = 0 if doc.doctype in DRAFT_APPROVAL else 1
+	if doc.docstatus != wanted or doc.get(status_field(doc)) != "Pending Approval":
 		frappe.throw(_("{0} is not waiting for approval.").format(doc.name))
 	level = doc.current_level
 	approver = doc.get(f"level_{level}_user")

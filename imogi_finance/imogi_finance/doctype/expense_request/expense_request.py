@@ -140,9 +140,16 @@ def ppn_rounding(tax_invoice_ppn, ppn, precision=2):
 
 
 @frappe.whitelist()
-def get_tax_rates(ppn_template: str | None = None, tax_withholding_category: str | None = None, date=None) -> dict:
+def get_tax_rates(ppn_template: str | None = None, tax_withholding_category: str | None = None, date=None,
+                  company: str | None = None, expense_request: str | None = None) -> dict:
 	"""PPN rate of a purchase tax template (its rows on the net total that add) and the PPh rate of a tax
-	withholding category on the date."""
+	withholding category on the date.
+
+	With the account the PPh is withheld to and how it is rounded, so a Purchase Invoice can show the
+	withholding before it is saved (purchase_invoice.js): ERPNext computes it on the server during validate
+	and offers no preview, so until Save the form shows "PPh 0" and a Grand Total too high by the whole
+	withholding. With an Expense Request, its own base and amount come back too -- that request is what the
+	server will write onto the invoice (set_pph_base), so the preview says the same thing it will."""
 	ppn_rate = 0
 	if ppn_template:
 		for row in frappe.get_all(
@@ -164,9 +171,31 @@ def get_tax_rates(ppn_template: str | None = None, tax_withholding_category: str
 			if (not row.from_date or getdate(row.from_date) <= date) and (not row.to_date or date <= getdate(row.to_date)):
 				pph_rate = flt(row.tax_withholding_rate)
 				break
+	pph_account = None
+	pph_round_off = 0
+	if tax_withholding_category:
+		pph_round_off = cint(frappe.db.get_value("Tax Withholding Category", tax_withholding_category, "round_off_tax_amount"))
+		pph_account = frappe.db.get_value(
+			"Tax Withholding Account",
+			{
+				"parent": tax_withholding_category,
+				"parenttype": "Tax Withholding Category",
+				"company": company or frappe.defaults.get_user_default("Company"),
+			},
+			"account",
+		)
+
+	request_pph = None
+	if expense_request:
+		base, amount = frappe.db.get_value("Expense Request", expense_request, ["pph_base", "total_pph"]) or (None, None)
+		request_pph = {"base": flt(base), "amount": flt(amount)}
+
 	return {
 		"ppn_rate": ppn_rate,
 		"pph_rate": pph_rate,
+		"pph_account": pph_account,
+		"pph_round_off": pph_round_off,
+		"request_pph": request_pph,
 		"max_ppn_rounding": flt(frappe.get_cached_doc("Tax Invoice OCR Settings").max_ppn_rounding),
 	}
 
@@ -242,11 +271,45 @@ def make_purchase_invoice(source_name: str):
 	return invoice
 
 
+def clear_withholding_rows(invoice, method=None):
+	"""Drop the PPh tax row before ERPNext works it out again.
+
+	The Purchase Invoice form draws the withholding row itself so the amount and the Grand Total are right before the
+	invoice is saved (purchase_invoice.js). That row is a preview and must never be the one that is kept: ERPNext's
+	engine owns it, and it only ever *updates* a row it finds (`update_tax_rows`) -- so where the engine computes
+	nothing, a preview row survives with an amount behind which there is no withholding entry and no ledger entry.
+	The invoice then saves happily and refuses to submit: "Debit and Credit not equal ... Difference is <the PPh>".
+
+	That is not hypothetical: a category whose rate begins on 2 November, on an invoice dated 31 October, yields no
+	rate and so no withholding -- while the Expense Request, which keeps the rate it was made with, still showed one.
+
+	Clearing them here costs nothing, because the engine rebuilds what it is owed a few lines later in the same save.
+	"""
+	if invoice.docstatus != 0:
+		return
+	rows = [row for row in (invoice.get("taxes") or []) if not row.get("is_tax_withholding_account")]
+	if len(rows) != len(invoice.get("taxes") or []):
+		invoice.set("taxes", rows)
+
+
 def apply_pph_category(invoice, method=None):
 	"""Purchase Invoice (draft) not made from an Expense Request: its PPh (pph_category) on every line, or none
 	(an Expense Request's lines have theirs, some without: left as they are)."""
-	if invoice.get("expense_request") or invoice.docstatus != 0:
+	if invoice.docstatus != 0:
 		return
+
+	if invoice.get("expense_request"):
+		# The lines keep what the request decided -- but the switch above them has to be put back. ERPNext's own
+		# form script sets `apply_tds` on a new invoice from the **supplier's** default category
+		# (purchase_invoice.js: `frm.doc.apply_tds = frm.doc.__onload.apply_tds ? 1 : 0`), and a supplier without
+		# one turns it off, undoing what make_purchase_invoice set. Its withholding engine then stops at its first
+		# line -- `if not self.doc.apply_tds: return` -- and nothing is withheld at all, however many lines carry
+		# a category. So the document says what its lines say.
+		invoice.apply_tds = (
+			1 if any(row.get("apply_tds") and row.get("tax_withholding_category") for row in invoice.items) else 0
+		)
+		return
+
 	category = invoice.get("pph_category")
 	invoice.apply_tds = 1 if category else 0
 	for row in invoice.items:

@@ -30,6 +30,7 @@ frappe.listview_settings["Approval Setting"] = {
 				[/purchase/, __("Purchase"), "PO"],
 				[/budget/, __("Budget"), __("Budget")],
 				[/transfer/, __("Transfer"), "TA"],
+				[/bank entr/, __("Bank Entry"), "BE"],
 			].filter(([pattern]) => pattern.test(text));
 			const join = (index) => frappe.utils.escape_html(kinds.map((kind) => kind[index]).join(" · "));
 			return `<span title="${frappe.utils.escape_html(text)}"><span class="imf-rules-long">${join(1)}</span><span class="imf-rules-short">${join(2)}</span></span>`;

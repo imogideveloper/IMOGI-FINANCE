@@ -1,6 +1,6 @@
 // Copyright (c) 2026, Imogi and contributors
 //
-// Pusat Approval: every kind of request waiting on someone, on one page.
+// Approval Centre: every kind of request waiting on someone, on one page.
 //
 // The page shows more than it lets you act on, on purpose. An approver needs their own queue, but a
 // manager asking "where is my request stuck?" needs to see the ones waiting on other people too --
@@ -24,14 +24,30 @@ function imf_ac_restore_sidebar() {
 		sidebar.setup(IMF_AC_SIDEBAR);
 	} catch (e) {
 		// a failed rebuild must not take the page down with it: leave whatever sidebar is up
-		console.warn('Pusat Approval: sidebar tidak dapat dipulihkan', e);
+		console.warn('Approval Centre: sidebar tidak dapat dipulihkan', e);
+	}
+}
+
+// The approval e-mail links here with ?doc=<name>. Frappe's router does not always hand a
+// query parameter over, so both places are read and the first answer wins.
+function imf_ac_doc_param() {
+	const opts = frappe.route_options || {};
+	if (opts.doc) {
+		const value = String(opts.doc);
+		delete frappe.route_options.doc;
+		return value;
+	}
+	try {
+		return new URLSearchParams(window.location.search).get('doc') || '';
+	} catch (e) {
+		return '';
 	}
 }
 
 frappe.pages['approval-center'].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __('Pusat Approval'),
+		title: __('Approval Centre'),
 		single_column: true,
 	});
 	wrapper.__imf_ac = new ApprovalCenter(page);
@@ -195,6 +211,7 @@ class ApprovalCenter {
 	constructor(page) {
 		this.page = page;
 		this.scope = 'mine';
+		this.focus_doc = imf_ac_doc_param();
 		this.queue = '__all__';
 		this.search = '';
 		this.data = { queues: [], items: [] };
@@ -285,6 +302,20 @@ class ApprovalCenter {
 		// a queue that emptied must not leave the list filtered to nothing
 		const live = queues.some((q) => q.doctype === this.queue && q.count > 0);
 		if (!live) this.queue = '__all__';
+
+		// Arrived from an approval e-mail: show that document. If it is not in this scope it is
+		// waiting on someone else, so widen once rather than show an empty page. Widening sets
+		// scope to 'all', which is why this cannot loop.
+		if (this.focus_doc) {
+			const here = (this.data.items || []).some((it) => it.name === this.focus_doc);
+			if (!here && this.scope === 'mine') {
+				this.scope = 'all';
+				return this.load();
+			}
+			this.search = this.focus_doc.toLowerCase();
+			this.$root.find('.imf-ac-search input').val(this.focus_doc);
+			this.focus_doc = '';
+		}
 		this.render_queues();
 		this.render_list();
 		this.render_count();

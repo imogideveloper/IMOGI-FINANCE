@@ -32,8 +32,13 @@ frappe.ui.form.on("Expense Request", {
 			description.formatter = (value) =>
 				value ? `<span title="${frappe.utils.escape_html(value)}">${frappe.utils.escape_html(value)}</span>` : "";
 		imf_whole_rupiah("Expense Request", "Expense Request Item");
+		// Any account of the company, not only the Expense branch. A request pays for things that do not
+		// land in a profit-and-loss account at all -- a deposit, an advance, equipment -- and narrowing the
+		// picker to root_type Expense meant those had to be booked somewhere they did not belong.
+		// The server has always been this permissive: validate_accounts checks the company and that the
+		// account is not a group, nothing more. Only the picker was narrower than the rule it enforced.
 		frm.set_query("expense_account", "items", () => ({
-			filters: { company: frm.doc.company, is_group: 0, root_type: "Expense" },
+			filters: { company: frm.doc.company, is_group: 0 },
 		}));
 		frm.set_query("ppn_template", () => ({ filters: { company: frm.doc.company, disabled: 0 } }));
 		frm.set_query("project", "items", () => ({ filters: { company: frm.doc.company } }));

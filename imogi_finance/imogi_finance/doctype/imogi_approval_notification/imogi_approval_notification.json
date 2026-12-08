@@ -17,7 +17,15 @@
   "template_section",
   "template_help",
   "subject",
-  "message"
+  "message",
+  "approved_section",
+  "approved_help",
+  "approved_subject",
+  "approved_message",
+  "rejected_section",
+  "rejected_help",
+  "rejected_subject",
+  "rejected_message"
  ],
  "fields": [
   {
@@ -91,11 +99,53 @@
    "fieldname": "message",
    "fieldtype": "Text Editor",
    "label": "Isi Pesan"
+  },
+  {
+   "fieldname": "approved_section",
+   "fieldtype": "Section Break",
+   "label": "Format Pesan - Disetujui",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "approved_help",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted small'>Jinja. Yang tersedia: <code>doc</code>, <code>requester</code> (nama pembuat), <code>approvers</code> (daftar approver), <code>url</code> (tautan dokumen), <code>amount</code> (nilai sudah diformat).</p>"
+  },
+  {
+   "fieldname": "approved_subject",
+   "fieldtype": "Data",
+   "label": "Subjek"
+  },
+  {
+   "fieldname": "approved_message",
+   "fieldtype": "Text Editor",
+   "label": "Isi Pesan"
+  },
+  {
+   "fieldname": "rejected_section",
+   "fieldtype": "Section Break",
+   "label": "Format Pesan - Ditolak",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "rejected_help",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted small'>Jinja. Yang tersedia: <code>doc</code>, <code>requester</code> (nama pembuat), <code>rejected_by</code> (yang menolak), <code>reason</code> (alasan penolakan), <code>url</code>, <code>amount</code>.</p>"
+  },
+  {
+   "fieldname": "rejected_subject",
+   "fieldtype": "Data",
+   "label": "Subjek"
+  },
+  {
+   "fieldname": "rejected_message",
+   "fieldtype": "Text Editor",
+   "label": "Isi Pesan"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-03 00:00:00.000000",
+ "modified": "2026-12-07 13:29:38.000000",
  "modified_by": "Administrator",
  "module": "Imogi Finance",
  "name": "IMOGI Approval Notification",

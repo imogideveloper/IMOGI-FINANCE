@@ -14,6 +14,7 @@ PURCHASE = "Purchase (RFQ/PO)"
 PAYMENT = "Payment Voucher"
 BUDGET = "Budget"
 TRANSFER = "Transfer Application"
+BANK = "Bank Entry"
 
 
 class ApprovalSetting(Document):
@@ -39,7 +40,7 @@ class ApprovalSetting(Document):
 		self.set_level_cost_center()
 		seen = set()
 		catch_all = {EXPENSE: 0, PAYMENT: 0}
-		single = {PURCHASE: 0, BUDGET: 0, TRANSFER: 0}
+		single = {PURCHASE: 0, BUDGET: 0, TRANSFER: 0, BANK: 0}
 		for row in self.approval_lines:
 			row.applies_to = row.applies_to or EXPENSE
 			if row.applies_to in single:
@@ -111,6 +112,8 @@ class ApprovalSetting(Document):
 			rules.append(_("budget requests"))
 		if any(row.applies_to == TRANSFER for row in self.approval_lines):
 			rules.append(_("transfer applications"))
+		if any(row.applies_to == BANK for row in self.approval_lines):
+			rules.append(_("bank entries"))
 		self.rules_summary = " · ".join(rules)
 		levels = []
 		for level in LEVELS:
@@ -182,7 +185,7 @@ def get_coverage(name: str) -> list:
 	centers = frappe.get_all(
 		"Cost Center", filters={"lft": [">=", lft], "rgt": ["<=", rgt], "is_group": 0}, fields=["name", "parent_cost_center"], order_by="lft"
 	)
-	by_type = {applies_to: approval.settings_with_rules(applies_to) for applies_to in (approval.EXPENSE, approval.PAYMENT, approval.PURCHASE, approval.BUDGET, approval.TRANSFER)}
+	by_type = {applies_to: approval.settings_with_rules(applies_to) for applies_to in (approval.EXPENSE, approval.PAYMENT, approval.PURCHASE, approval.BUDGET, approval.TRANSFER, approval.BANK)}
 	out = []
 	for center in centers:
 		chain = approval.ancestors(center.name)
@@ -195,6 +198,7 @@ def get_coverage(name: str) -> list:
 				"purchase": approval.resolve(chain, by_type[approval.PURCHASE]),
 				"budget": approval.resolve(chain, by_type[approval.BUDGET]),
 				"transfer": approval.resolve(chain, by_type[approval.TRANSFER]),
+				"bank": approval.resolve(chain, by_type[approval.BANK]),
 			}
 		)
 	return out

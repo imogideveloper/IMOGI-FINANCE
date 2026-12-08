@@ -21,9 +21,11 @@ Two rules this follows:
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import frappe
 from frappe import _
-from frappe.utils import get_url_to_form
+from frappe.utils import get_url, get_url_to_form
 
 SETTINGS = "IMOGI Approval Notification"
 
@@ -49,6 +51,123 @@ DEFAULT_MESSAGE = """<p style="margin:0 0 6px;font-size:15px;color:#111827">Halo
     <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#6b7280">Tanggal</td>
     <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#111827">{{ frappe.format_value(doc.get("transaction_date") or doc.get("posting_date"), {"fieldtype": "Date"}) }}</td>
   </tr>
+</table>
+"""
+
+APPROVED_SUBJECT = "[Disetujui] {{ doc.doctype }} {{ doc.name }} - {{ amount }}"
+
+APPROVED_MESSAGE = """<p style="margin:0 0 6px;font-size:15px;color:#111827">Halo <strong>{{ requester }}</strong>,</p>
+<p style="margin:0 0 22px;font-size:14px;line-height:1.55;color:#4b5563">Dokumen yang Anda ajukan sudah disetujui sepenuhnya dan bisa dilanjutkan.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#6b7280;width:130px">Dokumen</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#111827;font-weight:600">{{ doc.doctype }} {{ doc.name }}</td>
+  </tr>
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#6b7280">Nilai</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#111827;font-size:19px;font-weight:700;letter-spacing:-.2px">{{ amount }}</td>
+  </tr>
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#6b7280">Disetujui oleh</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#111827">{{ approvers }}</td>
+  </tr>
+</table>
+"""
+
+# The same frame as the request above, in green and without the level line: this one reports a result
+# rather than asking for a decision, and its button goes to the document, not to the approval queue.
+APPROVED_SHELL = """<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;margin:0;padding:28px 12px;font-family:-apple-system,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif">
+<tr><td align="center">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="580" style="width:580px;max-width:100%;background:#ffffff;border:1px solid #e4e7eb;border-radius:12px">
+    <tr>
+      <td style="background:#0f6b3f;padding:18px 28px;border-radius:12px 12px 0 0">
+        <div style="color:#ffffff;font-size:16px;font-weight:600">Dokumen Anda Disetujui</div>
+        <div style="color:#b7d9c6;font-size:12px;padding-top:3px">Semua level approval selesai</div>
+      </td>
+    </tr>
+    <tr><td style="padding:26px 28px 8px">{body}</td></tr>
+    <tr>
+      <td style="padding:4px 28px 26px">
+        <table role="presentation" cellpadding="0" cellspacing="0">
+          <tr><td style="background:#0f6b3f;border-radius:7px">
+            <a href="{{ url }}" style="display:inline-block;padding:13px 26px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none">Lihat Dokumen</a>
+          </td></tr>
+        </table>
+        <p style="margin:16px 0 0;font-size:12px;color:#9ca3af;line-height:1.5">Tombol tidak berfungsi? Salin tautan ini:<br>
+          <span style="color:#6b7280;word-break:break-all">{{ url }}</span></p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background:#fafbfc;border-top:1px solid #edeff2;padding:15px 28px;border-radius:0 0 12px 12px">
+        <p style="margin:0;font-size:11px;color:#9ca3af;line-height:1.5">Dikirim otomatis oleh sistem ERP. Mohon tidak membalas email ini.</p>
+      </td>
+    </tr>
+  </table>
+</td></tr>
+</table>
+"""
+
+REJECTED_SUBJECT = "[Ditolak] {{ doc.doctype }} {{ doc.name }} - {{ amount }}"
+
+REJECTED_MESSAGE = """<p style="margin:0 0 6px;font-size:15px;color:#111827">Halo <strong>{{ requester }}</strong>,</p>
+<p style="margin:0 0 22px;font-size:14px;line-height:1.55;color:#4b5563">Dokumen yang Anda ajukan ditolak. Perbaiki sesuai alasan di bawah, lalu ajukan kembali.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#6b7280;width:130px">Dokumen</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#111827;font-weight:600">{{ doc.doctype }} {{ doc.name }}</td>
+  </tr>
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#6b7280">Nilai</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;color:#111827;font-size:19px;font-weight:700;letter-spacing:-.2px">{{ amount }}</td>
+  </tr>
+  <tr>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#6b7280">Ditolak oleh</td>
+    <td style="padding:11px 0;border-top:1px solid #edeff2;border-bottom:1px solid #edeff2;color:#111827">{{ rejected_by }}</td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border-collapse:collapse">
+  <tr>
+    <td style="background:#fdf2f2;border-left:3px solid #b42318;border-radius:0 6px 6px 0;padding:13px 16px">
+      <div style="font-size:12px;color:#9a3a32;padding-bottom:4px">Alasan penolakan</div>
+      <div style="font-size:14px;line-height:1.55;color:#111827">{{ reason }}</div>
+    </td>
+  </tr>
+</table>
+"""
+
+# The same frame again, in red. A rejection is the one outcome the requester has to act on, so the
+# button goes to the document itself -- that is where they amend it and ask again.
+REJECTED_SHELL = """<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;margin:0;padding:28px 12px;font-family:-apple-system,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif">
+<tr><td align="center">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="580" style="width:580px;max-width:100%;background:#ffffff;border:1px solid #e4e7eb;border-radius:12px">
+    <tr>
+      <td style="background:#b42318;padding:18px 28px;border-radius:12px 12px 0 0">
+        <div style="color:#ffffff;font-size:16px;font-weight:600">Dokumen Anda Ditolak</div>
+        <div style="color:#f3c3bf;font-size:12px;padding-top:3px">Perlu diperbaiki dan diajukan ulang</div>
+      </td>
+    </tr>
+    <tr><td style="padding:26px 28px 8px">{body}</td></tr>
+    <tr>
+      <td style="padding:4px 28px 26px">
+        <table role="presentation" cellpadding="0" cellspacing="0">
+          <tr><td style="background:#b42318;border-radius:7px">
+            <a href="{{ url }}" style="display:inline-block;padding:13px 26px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none">Lihat Dokumen</a>
+          </td></tr>
+        </table>
+        <p style="margin:16px 0 0;font-size:12px;color:#9ca3af;line-height:1.5">Tombol tidak berfungsi? Salin tautan ini:<br>
+          <span style="color:#6b7280;word-break:break-all">{{ url }}</span></p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background:#fafbfc;border-top:1px solid #edeff2;padding:15px 28px;border-radius:0 0 12px 12px">
+        <p style="margin:0;font-size:11px;color:#9ca3af;line-height:1.5">Dikirim otomatis oleh sistem ERP. Mohon tidak membalas email ini.</p>
+      </td>
+    </tr>
+  </table>
+</td></tr>
 </table>
 """
 
@@ -93,6 +212,14 @@ def wrap(body: str) -> str:
 	return SHELL.replace("{body}", body)
 
 
+def wrap_approved(body: str) -> str:
+	return APPROVED_SHELL.replace("{body}", body)
+
+
+def wrap_rejected(body: str) -> str:
+	return REJECTED_SHELL.replace("{body}", body)
+
+
 
 def settings():
 	try:
@@ -119,20 +246,76 @@ def wanted(doc, config) -> bool:
 	return not chosen or doc.doctype in chosen
 
 
+def approval_center_url(doc) -> str:
+	"""The Approval Centre, pointed at this document.
+
+	The button lands here rather than on the document itself: an approver asked for one decision
+	usually has others waiting, and the centre shows them together with the same Setujui / Tolak
+	buttons. The name travels as a query parameter so the page can filter straight to it -- it is
+	percent-encoded because a document name may hold slashes (PUR/ORD/11/2026/00006).
+	"""
+	return get_url("/desk/approval-center?doc=" + quote(doc.name, safe=""))
+
+
+def amount_of(doc) -> str:
+	"""What the document is worth, written out. A journal (a Bank Entry's approval) has neither of the
+	first two fields: its amount is what it posts."""
+	field = next(
+		(name for name in ("grand_total", "total", "total_debit") if doc.meta.has_field(name)), None
+	)
+	value = doc.get(field) if field else None
+	if value is None:
+		return ""
+	return frappe.format_value(value, {"fieldtype": "Currency", "options": doc.get("currency")})
+
+
+def approvers_of(doc) -> str:
+	"""Who actually signed it, in order -- the one thing the requester cannot see from the mail alone."""
+	signed = []
+	for level in (1, 2, 3):
+		user = doc.get(f"level_{level}_user")
+		if user and doc.get(f"level_{level}_approved_on"):
+			signed.append(frappe.db.get_value("User", user, "full_name") or user)
+	return ", ".join(signed)
+
+
+def context_for_approved(doc) -> dict:
+	return {
+		"doc": doc,
+		"requester": frappe.db.get_value("User", doc.owner, "full_name") or doc.owner,
+		"approvers": approvers_of(doc),
+		# the document itself, not the approval queue: there is nothing left for them to approve
+		"url": get_url_to_form(doc.doctype, doc.name),
+		"amount": amount_of(doc),
+		"frappe": frappe,
+	}
+
+
+def context_for_rejected(doc) -> dict:
+	rejected_by = doc.get("rejected_by")
+	return {
+		"doc": doc,
+		"requester": frappe.db.get_value("User", doc.owner, "full_name") or doc.owner,
+		"rejected_by": (rejected_by and frappe.db.get_value("User", rejected_by, "full_name")) or rejected_by or "",
+		# the whole point of the mail: without it the requester has to go and find out why
+		"reason": frappe.utils.escape_html(doc.get("rejection_reason") or ""),
+		"url": get_url_to_form(doc.doctype, doc.name),
+		"amount": amount_of(doc),
+		"frappe": frappe,
+	}
+
+
 def context_for(doc, level: int, user: str) -> dict:
-	amount_field = "grand_total" if doc.meta.has_field("grand_total") else "total"
-	amount = doc.get(amount_field)
+	amount = amount_of(doc)
 	return {
 		"doc": doc,
 		"level": level,
 		"approver": frappe.db.get_value("User", user, "full_name") or user,
 		"requester": frappe.db.get_value("User", doc.owner, "full_name") or doc.owner,
-		"url": get_url_to_form(doc.doctype, doc.name),
-		"amount": frappe.format_value(
-			amount, {"fieldtype": "Currency", "options": doc.get("currency")}
-		)
-		if amount is not None
-		else "",
+		"url": approval_center_url(doc),
+		# still available to the template for anyone who wants the document directly
+		"doc_url": get_url_to_form(doc.doctype, doc.name),
+		"amount": amount,
 		"frappe": frappe,
 	}
 
@@ -212,6 +395,142 @@ def deliver(doctype: str, name: str, level: int, user: str) -> None:
 	except Exception:
 		frappe.log_error(
 			title=f"Approval email failed: {doctype} {name} level {level}",
+			message=frappe.get_traceback(),
+		)
+
+
+def notify_requester(doc) -> None:
+	"""The last approver has approved: say so to whoever asked for it. Never raises.
+
+	Until now the trail went quiet after the final approval -- the requester had to go and look. The
+	same conditions as the request mail apply (the settings on, the doctype chosen, an account that
+	can send), and the send is handed to a worker after commit for the same reason.
+	"""
+	try:
+		config = settings()
+		if not config or not config.enabled or not wanted(doc, config):
+			return
+		if not can_send():
+			return
+
+		recipient = frappe.db.get_value("User", doc.owner, "email") or doc.owner
+		if not recipient or "@" not in recipient:
+			return
+		# the requester approving their own document has just watched it happen on screen
+		if doc.owner == frappe.session.user:
+			return
+
+		frappe.enqueue(
+			"imogi_finance.approval_email.deliver_approved",
+			queue="short",
+			enqueue_after_commit=True,
+			doctype=doc.doctype,
+			name=doc.name,
+		)
+	except Exception:
+		frappe.log_error(
+			title=f"Approved email not queued: {doc.doctype} {doc.name}",
+			message=frappe.get_traceback(),
+		)
+
+
+def deliver_approved(doctype: str, name: str) -> None:
+	"""Render and send the "it is approved" note, inside the worker. Also never raises."""
+	try:
+		config = settings()
+		if not config or not config.enabled:
+			return
+
+		doc = frappe.get_doc(doctype, name)
+		recipient = frappe.db.get_value("User", doc.owner, "email") or doc.owner
+		ctx = context_for_approved(doc)
+		cc = [part.strip() for part in (config.cc or "").split(",") if part.strip()]
+
+		frappe.sendmail(
+			recipients=[recipient],
+			cc=[address for address in cc if address != recipient] or None,
+			sender=frappe.db.get_value("Email Account", config.sender, "email_id")
+			if config.sender
+			else None,
+			# the wording is the settings' when it has been set, as the request mail's already is
+			subject=frappe.render_template(config.get("approved_subject") or APPROVED_SUBJECT, ctx),
+			message=frappe.render_template(
+				wrap_approved(config.get("approved_message") or APPROVED_MESSAGE), ctx
+			),
+			reference_doctype=doctype,
+			reference_name=name,
+			now=True,
+		)
+	except Exception:
+		frappe.log_error(
+			title=f"Approved email failed: {doctype} {name}",
+			message=frappe.get_traceback(),
+		)
+
+
+def notify_rejection(doc) -> None:
+	"""An approver turned it down: say so, with the reason. Never raises.
+
+	The counterpart of notify_requester, and the more urgent of the two -- an approved document moves
+	on by itself, a rejected one sits until the person who raised it does something about it.
+	"""
+	try:
+		config = settings()
+		if not config or not config.enabled or not wanted(doc, config):
+			return
+		if not can_send():
+			return
+
+		recipient = frappe.db.get_value("User", doc.owner, "email") or doc.owner
+		if not recipient or "@" not in recipient:
+			return
+		# rejecting your own document: you know
+		if doc.owner == frappe.session.user:
+			return
+
+		frappe.enqueue(
+			"imogi_finance.approval_email.deliver_rejected",
+			queue="short",
+			enqueue_after_commit=True,
+			doctype=doc.doctype,
+			name=doc.name,
+		)
+	except Exception:
+		frappe.log_error(
+			title=f"Rejection email not queued: {doc.doctype} {doc.name}",
+			message=frappe.get_traceback(),
+		)
+
+
+def deliver_rejected(doctype: str, name: str) -> None:
+	"""Render and send the rejection, inside the worker. Also never raises."""
+	try:
+		config = settings()
+		if not config or not config.enabled:
+			return
+
+		doc = frappe.get_doc(doctype, name)
+		recipient = frappe.db.get_value("User", doc.owner, "email") or doc.owner
+		ctx = context_for_rejected(doc)
+		cc = [part.strip() for part in (config.cc or "").split(",") if part.strip()]
+
+		frappe.sendmail(
+			recipients=[recipient],
+			cc=[address for address in cc if address != recipient] or None,
+			sender=frappe.db.get_value("Email Account", config.sender, "email_id")
+			if config.sender
+			else None,
+			subject=frappe.render_template(config.get("rejected_subject") or REJECTED_SUBJECT, ctx),
+			message=frappe.render_template(
+				wrap_rejected(config.get("rejected_message") or REJECTED_MESSAGE), ctx
+			),
+			reference_doctype=doctype,
+			reference_name=name,
+			now=True,
+		)
+	except Exception:
+		frappe.log_error(
+			title=f"Rejection email failed: {doctype} {name}",
 			message=frappe.get_traceback(),
 		)
 
