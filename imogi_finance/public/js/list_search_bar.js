@@ -33,6 +33,15 @@
 			.page-form { align-items: center; }
 			.page-form .filter-section { margin-top: 0; }
 
+			/* The per-field filter row is replaced by this box, and a style rule is what replaces it.
+			   Hiding it from JavaScript was a race nobody could win: FilterArea.make_standard_filters
+			   is **async**, so on a doctype whose meta takes a moment -- most of HR, Payroll Entry among
+			   them -- the row was built after the code that hid it had already run, and came back. A rule
+			   does not care when the row appears. The "Filter" button, the sort control and Saved Filters
+			   live outside this section and are untouched, so advanced filtering is all still there. */
+			.page-form .standard-filter-section { display: none !important; }
+			.mobile-id-filter { display: none !important; }
+
 			.imf-search-wrap {
 				position: relative;
 				display: flex; align-items: center;
@@ -82,6 +91,44 @@
 		return Array.from(new Set(names));
 	}
 
+	// The per-field row, watched for rather than hidden once.
+	//
+	// Three things defeated the simpler attempts. FilterArea.make_standard_filters is **async**, so
+	// hiding the row when the view is set up runs too early. The row is built again for every route, so
+	// hiding it once is not enough. And a stylesheet rule -- the obvious answer -- only reaches a
+	// browser that re-fetches the stylesheet, which nginx's year-long cache on /assets made rare: that
+	// is what produced the "muncul, hilang, muncul" pattern, the rule being right and simply absent.
+	//
+	// So the DOM is watched instead, from a script whose url carries a cache stamp and therefore always
+	// arrives. Whenever a section appears it is hidden on the spot, with `important` so nothing set
+	// inline can outrank it. The observer only works when a mutation actually carries one of these
+	// sections, so an idle desk pays nothing for it.
+	function watch_standard_filters() {
+		if (window._imf_filter_watch) return;
+		window._imf_filter_watch = true;
+		const SEL = ".standard-filter-section, .mobile-id-filter";
+
+		const hide = () => {
+			document.querySelectorAll(SEL).forEach((el) => {
+				if (el.style.getPropertyValue("display") !== "none") {
+					el.style.setProperty("display", "none", "important");
+				}
+			});
+		};
+
+		hide();
+		new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const node of mutation.addedNodes) {
+					if (node.nodeType === 1 && (node.matches?.(SEL) || node.querySelector?.(SEL))) {
+						hide();
+						return;
+					}
+				}
+			}
+		}).observe(document.body, { childList: true, subtree: true });
+	}
+
 	function hide_standard_filters(me) {
 		const pf = me.page && me.page.page_form;
 		if (pf) pf.find(".standard-filter-section").hide();
@@ -89,6 +136,7 @@
 
 	ListView.prototype._imf_setup_search_bar = function () {
 		const me = this;
+		watch_standard_filters();
 		hide_standard_filters(me);
 		if (me._imf_search_ready) return;
 		const pf = me.page && me.page.page_form;

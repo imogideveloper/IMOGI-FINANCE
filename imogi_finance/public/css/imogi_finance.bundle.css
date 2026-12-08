@@ -4394,6 +4394,16 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	background: transparent;
 }
 
+/* at-grid-tint-full-width: the tint across the whole table, not only the part on screen. A form table wider than
+   the form scrolls inside `.form-grid-container`, while `.form-grid` is only as wide as that container -- so the
+   header's colour stopped at the edge of the screen and the columns scrolled into view sat on white. The table is
+   made as wide as what it holds instead, never narrower than the form. Not while a row is open as a form: there
+   the container stops scrolling (Frappe sets overflow-x: clip) and the table must stay inside it. */
+.form-grid-container:not(:has(.grid-row.grid-row-open)) > .form-grid {
+	width: max-content;
+	min-width: 100%;
+}
+
 /* at-grid-row-hover: a form table's row under the mouse as a light blue block (Frappe's --bg-blue, light and dark),
    every form (Budget Distribution, Expense Request Items ...): each of its cells too (an editable cell paints its
    own background), the row number and edit button ones included; not the header, not a row opened as a form,
@@ -5769,9 +5779,52 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 /* the action: a tab list, the selected tab's text bold over a 3px bar */
 .imf-rec-dialog .imf-rec-tabs {
 	display: flex;
-	gap: 4px;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
 	margin-top: 12px;
 	border-bottom: 1px solid var(--border-color);
+}
+
+.imf-rec-dialog .imf-rec-tablist {
+	display: flex;
+	gap: 4px;
+}
+
+/* what the ticked rows come to, on the tab row: the table's own toast is at its foot, out of sight */
+.imf-rec-dialog .imf-rec-selected {
+	padding-bottom: 10px;
+	font-size: var(--text-sm, 13px);
+	color: var(--text-muted);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.imf-rec-dialog .imf-rec-selected[hidden] {
+	display: none;
+}
+
+.imf-rec-dialog .imf-rec-selected b {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+/* counted down to nothing: the ticked vouchers cover the transaction exactly */
+.imf-rec-dialog .imf-rec-tx-value.imf-rec-zero {
+	color: #107c10;
+}
+
+[data-theme="dark"] .imf-rec-dialog .imf-rec-tx-value.imf-rec-zero {
+	color: #54b054;
+}
+
+/* ticked past what the transaction holds */
+.imf-rec-dialog .imf-rec-tx-value.imf-rec-over {
+	color: #bc4b09;
+}
+
+[data-theme="dark"] .imf-rec-dialog .imf-rec-tx-value.imf-rec-over {
+	color: #e08c3e;
 }
 
 .imf-rec-dialog .imf-rec-tab {
