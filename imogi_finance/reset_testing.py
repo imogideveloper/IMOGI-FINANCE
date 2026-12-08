@@ -17,6 +17,14 @@ from frappe import _
 def reset_transactions():
 	if frappe.session.user != "Administrator":
 		frappe.throw(_("Only the Administrator can reset testing data."), frappe.PermissionError)
+	# Refused outright on any site running otobitz_integration - that app only ever
+	# installs on otoexpert.imogi.co.id's own live production data, never a UAT
+	# site, and this feature was built for UAT (rcm) alone. Checked here (not just
+	# by leaving reset_testing.js out of app_include_js, see hooks.py) so this stays
+	# refused even if that line is ever reintroduced by a future merge from a
+	# shared branch with other clients' own work.
+	if "otobitz_integration" in frappe.get_installed_apps():
+		frappe.throw(_("Reset Data Testing is disabled on this site: it holds live production data, not a UAT trial."))
 
 	from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
 		get_doctypes_to_be_ignored,

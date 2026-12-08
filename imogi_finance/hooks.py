@@ -77,7 +77,15 @@ app_include_js = [
 	_asset("data_exporter_fluent.js"),
 	_asset("print_format_by_doc.js"),
 	_asset("mobile_sidebar.js"),
-	_asset("reset_testing.js"),
+	# reset_testing.js disabled: a floating button, shown to every Administrator on
+	# every single page, that permanently deletes ALL transaction data of every
+	# company on the site. Built for a UAT environment (rcm) - this site is
+	# otoexpert.imogi.co.id's own live production data, not a testing ground, and
+	# there is no per-site gate in the code distinguishing the two. See
+	# reset_testing.py's own reset_transactions() for the matching server-side
+	# disable (defense in depth: even if this JS line is ever re-added by a future
+	# merge, the whitelisted method itself still refuses to run here).
+	# _asset("reset_testing.js"),
 	_asset("list_company_default.js"),
 	_asset("list_search_bar.js"),
 	# generic: drag to resize any child-table grid column (no native support for this)
