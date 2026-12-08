@@ -69,7 +69,8 @@
 
 	function make_fluent_exporter(Base) {
 		return class FluentDataExporter extends Base {
-			make_dialog(filetype = "CSV") {
+			// Excel by default, as everywhere else in the desk now (excel_download.js)
+			make_dialog(filetype = "Excel") {
 				this.file_type = filetype;
 				this.scope = this.exporting_for === "Insert New Records" ? "blank_template" : "all";
 				this.counts = { blank_template: 0, "5_records": 5 };
@@ -462,6 +463,13 @@
 				// (list > Export of the selected rows) do not, so count after them too
 				const add = this.filter_group.add_filters_to_filter_group.bind(this.filter_group);
 				this.filter_group.add_filters_to_filter_group = (filters) => {
+					// the ticked rows the list view arrives with, as one [doctype, "name", "in", [ids]] filter.
+					// Remembered so a template picked afterwards cannot quietly widen the export back to
+					// everything; a template applying its own filters comes through here too, hence the flag.
+					if (!this._applying_template) {
+						const picked = (filters || []).find((f) => f[1] === "name" && f[2] === "in");
+						if (picked) this.row_selection = picked;
+					}
 					const result = add(filters);
 					Promise.resolve(result).then(() => setTimeout(() => this.refresh_counts(), 100));
 					return result;
@@ -575,8 +583,8 @@
 					}
 				}
 
-				this.set_file_type(template.file_type || "CSV");
-				this.set_scope(template.export_scope || "all");
+				this.set_file_type(template.file_type || "Excel");
+				if (!this.row_selection) this.set_scope(template.export_scope || "all");
 				this.sync();
 				// open what the template filled in, instead of leaving it folded away in collapsed groups
 				for (const group of this.groups) {
@@ -585,16 +593,30 @@
 				}
 
 				// a template without filters leaves the filter area as the caller set it up: list > Export of
-				// selected rows arrives with an ID filter, and a template of columns must not throw it away
-				if (filters.length && this.filter_group) {
+				// selected rows arrives with an ID filter, and a template of columns must not throw it away.
+				// With rows ticked the same holds for a template that DOES carry filters: the tick wins.
+				if (filters.length && this.filter_group && !this.row_selection) {
+					this._applying_template = true;
 					this.filter_group.clear_filters();
-					Promise.resolve(this.filter_group.add_filters_to_filter_group(filters)).then(() =>
-						setTimeout(() => this.refresh_counts(), 100)
-					);
+					Promise.resolve(this.filter_group.add_filters_to_filter_group(filters))
+						.then(() => setTimeout(() => this.refresh_counts(), 100))
+						.finally(() => {
+							this._applying_template = false;
+						});
 				}
 
 				const parts = [__("{0} fields", [applied])];
-				if (filters.length) parts.push(__("{0} filters", [filters.length]));
+				if (this.row_selection) {
+					// silence here would read as "the template did nothing"; it did, just not to the rows
+					const ticked = (this.row_selection[3] || []).length;
+					parts.push(
+						filters.length
+							? __("{0} selected rows kept, template filters not applied", [ticked])
+							: __("{0} selected rows kept", [ticked])
+					);
+				} else if (filters.length) {
+					parts.push(__("{0} filters", [filters.length]));
+				}
 				parts.push(__("saved by {0}", [template.owner_name || template.owner]));
 				this.set_template_note(
 					missing

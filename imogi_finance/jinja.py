@@ -184,3 +184,46 @@ def imf_transfer_print(doc):
 		prepared_title=conf.prepared_title or "Finance Staff",
 		approvers=approvers,
 	)
+
+
+# a logo is a few KB; past this it is a photograph and does not belong inside every print
+LOGO_MAX_BYTES = 256 * 1024
+
+
+def imf_logo(company: str | None = None) -> str:
+	"""The company logo as a data URI, ready to drop into an <img src>.
+
+	The stored URL cannot be relied on: this site's logo is a private file, which wkhtmltopdf has no
+	session to fetch (the old Purchase Order PDF carried no image at all), and get_url() builds it as
+	http:// because site_config has no host_name -- which a browser on an https page refuses to load.
+	Inlining the bytes answers scheme, host and permission at once.
+
+	Returns the stored URL unchanged if the file cannot be read or is too big, so a print never fails
+	over its decoration.
+	"""
+	import base64
+	import mimetypes
+	import os
+
+	url = frappe.db.get_value("Company", company, "company_logo") if company else None
+	if not url:
+		return ""
+
+	if url.startswith("/private/files/"):
+		path = frappe.get_site_path("private", "files", url.split("/private/files/", 1)[1])
+	elif url.startswith("/files/"):
+		path = frappe.get_site_path("public", "files", url.split("/files/", 1)[1])
+	else:
+		return url
+
+	try:
+		if os.path.getsize(path) > LOGO_MAX_BYTES:
+			return url
+		with open(path, "rb") as fh:
+			blob = fh.read()
+	except OSError:
+		# an unreadable logo must never stop a document from printing
+		return url
+
+	mime = mimetypes.guess_type(path)[0] or "image/png"
+	return "data:%s;base64,%s" % (mime, base64.b64encode(blob).decode("ascii"))
