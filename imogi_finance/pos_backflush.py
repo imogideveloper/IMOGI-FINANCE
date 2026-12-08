@@ -55,6 +55,36 @@ def _issues_of(invoice: str) -> list:
 	)
 
 
+def bundle_parents(doc) -> set:
+	"""The invoice's lines that are Product Bundles -- their packed_items stand in for them."""
+	codes = {line.item_code for line in (doc.get("items") or [])}
+	if not codes:
+		return set()
+	return set(
+		frappe.get_all(
+			"Product Bundle",
+			filters={"new_item_code": ["in", list(codes)], "disabled": 0},
+			pluck="new_item_code",
+		)
+	)
+
+
+def consumed_lines(doc):
+	"""(item_code, quantity sold in stock units) for everything whose recipe this sale consumes.
+
+	A Product Bundle's own line is skipped and its packed_items taken instead: those ARE the bundle,
+	and counting both would issue every ingredient twice. Packed Item carries no stock_qty of its
+	own, so its stock quantity is qty x conversion_factor.
+	"""
+	bundles = bundle_parents(doc)
+	for line in doc.get("items") or []:
+		if line.item_code in bundles:
+			continue
+		yield line.item_code, flt(line.get("stock_qty")) or flt(line.get("qty"))
+	for line in doc.get("packed_items") or []:
+		yield line.item_code, flt(line.get("qty")) * (flt(line.get("conversion_factor")) or 1.0)
+
+
 def ingredients_of(doc) -> dict:
 	"""{(item_code, uom): qty} the sale consumes, recipes resolved to raw materials.
 
@@ -62,13 +92,12 @@ def ingredients_of(doc) -> dict:
 	would otherwise ask for a sub-recipe the warehouse has never held.
 	"""
 	need: dict = {}
-	for line in doc.items:
-		bom = frappe.db.get_value("Item", line.item_code, "default_bom")
+	for item_code, sold in consumed_lines(doc):
+		bom = frappe.db.get_value("Item", item_code, "default_bom")
 		if not bom:
 			# a plain stock item: ERPNext's own update_stock already moves it
 			continue
 		made = flt(frappe.db.get_value("BOM", bom, "quantity")) or 1.0
-		sold = flt(line.stock_qty) or flt(line.qty)
 		if not sold:
 			continue
 		for row in frappe.get_all(

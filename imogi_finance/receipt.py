@@ -37,6 +37,10 @@ def resolve_branding(doc) -> dict:
 	if doc.get("pos_profile"):
 		configured = frappe.db.get_value("POS Profile", doc.pos_profile, "imogi_item_prefixes") or ""
 		configured = [p.strip().upper() for p in configured.replace("\n", ",").split(",") if p.strip()]
+		# An entry naming one whole item (a promo admitted by code, see pos_variant._code_matches) is
+		# not the outlet's identity. Without this, adding a promo to a single-brand outlet would make
+		# its list two entries long and quietly stop its receipts carrying that brand.
+		configured = [p for p in configured if not frappe.db.exists("Item", p)]
 		if len(configured) == 1:
 			candidates = configured
 

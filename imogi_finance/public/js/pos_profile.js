@@ -16,6 +16,19 @@ frappe.ui.form.on("POS Profile", {
 		// keep the badges honest if someone types into the field directly
 		render_prefix_picker(frm);
 	},
+
+	onload(frm) {
+		// Without a query of its own the picker offers every Item there is, raw materials included,
+		// and none of those can be sold at a till. Offer what an outlet could actually put on a card.
+		// Only paket/promo items -- an item with a Product Bundle behind it. A plain filter here
+		// would still offer all 401 sellable items, which is every drink and dish the outlet's
+		// prefix already admits.
+		// the PARENT fieldname: a Table MultiSelect is a link control, not a grid, so the
+		// three-argument set_query(child_field, parent_field, fn) does not apply to it
+		frm.set_query("imogi_extra_items", () => ({
+			query: "imogi_finance.pos_variant.promo_items",
+		}));
+	},
 });
 
 function parse_prefixes(value) {

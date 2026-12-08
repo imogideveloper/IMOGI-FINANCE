@@ -23,7 +23,7 @@ frappe.provide("imogi_finance.pos_variant");
 	const to_int = (value) => parseInt(value || 0, 10) || 0;
 
 	const STYLE = `
-		.imf-vp-modal .modal-dialog { max-width: 520px; }
+		.imf-vp-modal .modal-dialog { max-width: 680px; }
 		.imf-vp-modal .modal-body { padding: 0 0 var(--padding-md); }
 		.imf-vp-modal .modal-header { border-bottom: 1px solid var(--border-color); }
 
@@ -56,18 +56,18 @@ frappe.provide("imogi_finance.pos_variant");
 		.imf-vp-options { display: flex; flex-wrap: wrap; gap: 8px; }
 
 		.imf-vp-option {
-			appearance: none; cursor: pointer; text-align: left;
-			min-width: 104px; min-height: 54px;
-			padding: 8px 14px;
+			appearance: none; cursor: pointer; text-align: center;
+			flex: 1 1 0; min-width: 96px; min-height: 54px;
+			padding: 8px 10px;
 			border: 1px solid var(--border-color);
 			border-radius: var(--border-radius-md, 8px);
 			background: var(--fg-color); color: var(--text-color);
-			display: flex; flex-direction: column; justify-content: center; gap: 2px;
+			display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
 			transition: border-color .12s ease, background-color .12s ease;
 		}
 		.imf-vp-option:hover:not(:disabled):not(.is-selected) { border-color: var(--text-muted); }
 		.imf-vp-option-value { font-size: 14px; font-weight: 600; line-height: 1.2; }
-		.imf-vp-option-price { font-size: 12px; color: var(--text-muted); line-height: 1.2; }
+		.imf-vp-option-price { font-size: 12px; color: var(--text-muted); line-height: 1.2; white-space: nowrap; }
 
 		.imf-vp-option.is-selected {
 			border-color: var(--primary, #2490ef);
@@ -91,6 +91,11 @@ frappe.provide("imogi_finance.pos_variant");
 			overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 		}
 		.imf-vp-summary-stock { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+		/* why the number above is what it is; a footnote, never competing with the price */
+		.imf-vp-summary-why {
+			font-size: 11px; color: var(--text-muted); margin-top: 2px; opacity: .85;
+			overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px;
+		}
 		.imf-vp-summary-price {
 			font-size: 20px; font-weight: 700; color: var(--text-color);
 			white-space: nowrap;
@@ -245,7 +250,10 @@ frappe.provide("imogi_finance.pos_variant");
 				freeze: true,
 			})
 			.then((response) => {
-				if (response && response.message) show_dialog(response.message, add_to_cart);
+				if (!response || !response.message) return;
+				// the shortage lookup needs the outlet, and only the caller knows it
+				response.message.pos_profile = selector.pos_profile;
+				show_dialog(response.message, add_to_cart);
 			});
 	};
 
@@ -305,6 +313,7 @@ frappe.provide("imogi_finance.pos_variant");
 				<div>
 					<div class="imf-vp-summary-code"></div>
 					<div class="imf-vp-summary-stock"></div>
+					<div class="imf-vp-summary-why"></div>
 				</div>
 				<div class="imf-vp-summary-price"></div>
 			</div>
@@ -379,6 +388,7 @@ frappe.provide("imogi_finance.pos_variant");
 			$body
 				.find(".imf-vp-summary-stock")
 				.text(picked ? __("Stok: {0}", [format_number(picked.actual_qty, null, 0)]) : "");
+			render_why(picked);
 			$body
 				.find(".imf-vp-summary-price")
 				.text(picked ? format_currency(picked.rate, config.currency) : "—");
@@ -399,6 +409,46 @@ frappe.provide("imogi_finance.pos_variant");
 						? `${__("Tambah")} · ${format_currency(picked.rate, config.currency)}`
 						: __("Tambah ke Keranjang")
 				);
+		}
+
+		// Which ingredient caps this variant. Asked per variant and remembered for the life of the
+		// dialog: a cashier flicks between sizes, and asking again each time would put the till at
+		// the mercy of the network for something that is only a footnote.
+		const why_cache = {};
+
+		function paint_why(blocker) {
+			$body.find(".imf-vp-summary-why").text(
+				blocker
+					? __("Dibatasi {0} · sisa {1} {2}", [
+							blocker.item_name || blocker.item_code,
+							format_number(blocker.stock, null, 1),
+							blocker.uom || "",
+					  ])
+					: ""
+			);
+		}
+
+		function render_why(picked) {
+			if (!picked) return paint_why(null);
+			const code = picked.item_code;
+			if (code in why_cache) return paint_why(why_cache[code]);
+
+			paint_why(null);
+			frappe
+				.xcall("imogi_finance.pos_shortage.limiting_ingredient", {
+					item_code: code,
+					pos_profile: config.pos_profile,
+				})
+				.then((info) => {
+					why_cache[code] = (info && info.blocker) || null;
+					// the cashier may have switched size while this was in flight
+					const current = variant_for(config, selection);
+					if (current && current.item_code === code) paint_why(why_cache[code]);
+				})
+				.catch(() => {
+					// a missing footnote must never break the sale
+					why_cache[code] = null;
+				});
 		}
 
 		dialog.show();

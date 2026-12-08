@@ -40,9 +40,67 @@ def profile_prefixes(pos_profile) -> list[str]:
 	return [part.strip().upper() for part in raw.replace("\n", ",").split(",") if part.strip()]
 
 
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def promo_items(doctype, txt, searchfield, start, page_len, filters):
+	"""The paket/promo items an outlet can be given by name (POS Profile > Produk Khusus Outlet Ini).
+
+	An item with a Product Bundle behind it: that is the only mark the system carries for "this is a
+	package", and it keeps the picker to a handful instead of every sellable item. A disabled bundle
+	is left out, as is a disabled or non-sellable item.
+	"""
+	like = f"%{txt or ''}%"
+	return frappe.db.sql(
+		"""
+		select i.name, i.item_name
+		from `tabItem` i
+		join `tabProduct Bundle` pb on pb.new_item_code = i.name and pb.disabled = 0
+		where i.disabled = 0 and i.is_sales_item = 1 and i.has_variants = 0
+		  and (i.name like %(like)s or i.item_name like %(like)s)
+		order by i.item_name
+		limit %(start)s, %(page_len)s
+		""",
+		{"like": like, "start": cint(start), "page_len": cint(page_len)},
+	)
+
+
+def profile_extra_items(pos_profile) -> set:
+	"""Items this outlet sells by name, on top of whatever its prefixes cover.
+
+	A prefix admits a whole family of codes at once, which is right for a menu and wrong for a promo:
+	the promo belongs to one branch. Naming it here keeps that decision on the outlet's own form,
+	beside its warehouse and its payment modes, instead of on the item.
+	"""
+	return set(
+		frappe.get_all(
+			"IMOGI POS Extra Item",
+			filters={"parenttype": "POS Profile", "parent": pos_profile},
+			pluck="item",
+		)
+	)
+
+
+def _visible(item_code: str, prefixes: list[str], extra: set) -> bool:
+	"""Does this outlet sell this item? Named outright, or covered by a prefix.
+
+	An outlet with no prefix list sells everything, as it always has; the named items are only ever
+	added to what the prefixes already allow, never a narrowing of it.
+	"""
+	if item_code in extra:
+		return True
+	return _code_matches(item_code, prefixes) if prefixes else True
+
+
 def _code_matches(item_code: str, prefixes: list[str]) -> bool:
-	# "DS-004" matches DS but not DSC — the separator is part of the comparison
-	return any((item_code or "").upper().startswith(f"{prefix}-") for prefix in prefixes)
+	"""Is this item one the outlet's list admits?
+
+	An entry is read two ways. As a prefix: "DS" admits DS-004, and the separator is part of the
+	comparison so DS never swallows DSC. As a whole item code: "BUY1G1" admits exactly that item and
+	nothing else -- which is how a promo keeps a name a person can read instead of being bent into
+	the drinks numbering, and how one branch can be given a promo the others do not get.
+	"""
+	code = (item_code or "").upper()
+	return any(code == prefix or code.startswith(f"{prefix}-") for prefix in prefixes)
 
 
 @frappe.whitelist()
@@ -59,11 +117,16 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 	if search_term:
 		result = search_by_term(search_term, warehouse, price_list) or []
 		filter_result_items(result, pos_profile)
-		if result and prefixes and isinstance(result, dict):
-			# the barcode/serial path bypasses the query below, so narrow it here too
-			result["items"] = [
-				row for row in result.get("items", []) if _code_matches(row.get("item_code"), prefixes)
-			]
+		if result and isinstance(result, dict):
+			# the barcode/serial path bypasses the query below, so narrow it here too -- including for an
+			# outlet with no prefix list at all, which still must not see another branch's pinned promo
+			extra = profile_extra_items(pos_profile)
+			if prefixes:
+				result["items"] = [
+					row
+					for row in result.get("items", [])
+					if _visible(row.get("item_code"), prefixes, extra)
+				]
 		if result:
 			return result
 
@@ -109,8 +172,22 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 	if item_group_condition is not None:
 		query = query.where(item_group_condition)
 
-	if prefixes:
-		query = query.where(Criterion.any([item.name.like(f"{prefix}-%") for prefix in prefixes]))
+	# the same two readings as _code_matches: a prefix with its separator, or a whole item code
+	by_prefix = (
+		Criterion.any(
+			[item.name.like(f"{prefix}-%") for prefix in prefixes]
+			+ [item.name == prefix for prefix in prefixes]
+		)
+		if prefixes
+		else None
+	)
+	# plus whatever this outlet names item by item (a promo, which no prefix should drag in).
+	# Only ever widens the prefix rule: an outlet with no prefixes already sells everything.
+	extra = profile_extra_items(pos_profile)
+	if by_prefix is not None:
+		if extra:
+			by_prefix = by_prefix | item.name.isin(list(extra))
+		query = query.where(by_prefix)
 
 	if hide_unavailable_items:
 		bin_dt = frappe.qb.DocType("Bin")
@@ -144,7 +221,12 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 		# run out; a service line (a delivery fee, say) reads zero forever and must never be taken
 		# for sold out, or the till would refuse to charge for it.
 		item.imf_tracked = (
-			1 if item.is_stock_item or frappe.db.get_value("Item", item.item_code, "default_bom") else 0
+			1
+			if item.is_stock_item
+			or frappe.db.get_value("Item", item.item_code, "default_bom")
+			# a promo runs out too, through the components of its bundle
+			or frappe.db.exists("Product Bundle", {"new_item_code": item.item_code, "disabled": 0})
+			else 0
 		)
 
 		ItemPrice = DocType("Item Price")
@@ -319,6 +401,24 @@ def producible_qty(item_code: str, warehouse: str, _cache: dict | None = None, _
 
 	bom_name = frappe.db.get_value("Item", item_code, "default_bom")
 	if not bom_name:
+		# A Product Bundle holds no recipe of its own: it can be made as often as its scarcest
+		# component allows, and each component is asked the same question, so one that is itself a
+		# recipe is measured by its raw materials rather than by a Bin row it never has.
+		bundle = frappe.db.get_value(
+			"Product Bundle", {"new_item_code": item_code, "disabled": 0}, "name"
+		)
+		if bundle:
+			limits = []
+			for row in frappe.get_all(
+				"Product Bundle Item", filters={"parent": bundle}, fields=["item_code", "qty"]
+			):
+				per_unit = flt(row.qty)
+				if per_unit <= 0:
+					continue
+				limits.append(producible_qty(row.item_code, warehouse, _cache, _seen) / per_unit)
+			result = min(limits) if limits else 0
+			_cache[item_code] = result
+			return result
 		qty = flt(frappe.db.get_value("Bin", {"item_code": item_code, "warehouse": warehouse}, "actual_qty") or 0)
 		_cache[item_code] = qty
 		return qty

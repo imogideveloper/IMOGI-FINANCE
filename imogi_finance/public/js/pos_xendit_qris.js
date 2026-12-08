@@ -92,6 +92,42 @@ frappe.provide("imogi_finance.pos_xendit_qris");
 			});
 		};
 
+		// Picking a payment method should mean "pay with this one". ERPNext's own click handler only
+		// highlights the row -- the amount stays wherever it was first put, and on a profile with
+		// "Set Grand Total to Default Mode of Payment" that is always the default mode. So the cashier
+		// picks QRIS DIRNO, the money sits on QRIS CAO, nothing is left outstanding, and QRIS NEW has
+		// no amount to ask Xendit for -- which is what "the QR never appears" actually was.
+		//
+		// The amount follows the click only out of the untouched state: exactly one mode holding the
+		// whole total. The moment the cashier has split a payment by hand, those are their numbers and
+		// nothing here moves them.
+		proto._imf_follow_click = function (mode_slug) {
+			const frm = this.events.get_frm();
+			const doc = frm.doc;
+			const total = flt(
+				cint(frappe.sys_defaults.disable_rounded_total) ? doc.grand_total : doc.rounded_total
+			);
+			const rows = doc.payments || [];
+			const target = rows.find((p) => mode_key(p.mode_of_payment) === mode_slug);
+			const filled = rows.filter((p) => flt(p.amount) > 0);
+			if (!target || filled.length !== 1) return Promise.resolve();
+			if (filled[0].name === target.name) return Promise.resolve();
+			if (flt(filled[0].amount) !== total) return Promise.resolve();
+
+			const me = this;
+			return frappe.model
+				.set_value(filled[0].doctype, filled[0].name, "amount", 0)
+				.then(() => frappe.model.set_value(target.doctype, target.name, "amount", total))
+				.then(() => {
+					// same reason as _imf_set_qris_payment_row: the row alone does not re-sum paid_amount
+					if (frm.cscript && typeof frm.cscript.calculate_paid_amount === "function") {
+						frm.cscript.calculate_paid_amount();
+					}
+					me.update_totals_section();
+					me.render_payment_mode_dom();
+				});
+		};
+
 		proto._imf_show_qris_dialog = function (message, amount) {
 			const me = this;
 			const reference_id = message.reference_id;
@@ -213,24 +249,32 @@ frappe.provide("imogi_finance.pos_xendit_qris");
 
 	$(document).on("click.imf_qris", ".mode-of-payment", function () {
 		if (frappe.get_route_str() !== "point-of-sale") return;
-		if ($(this).attr("data-mode") !== mode_key(QRIS_MODE)) return;
+		const clicked = $(this).attr("data-mode");
+		const is_qris = clicked === mode_key(QRIS_MODE);
 
 		// idempotent, and the surest moment to know the lazily-loaded class exists
 		patch();
 		const payment = window.cur_pos && window.cur_pos.payment;
-		if (!payment || typeof payment._imf_start_qris !== "function") {
-			frappe.msgprint({
-				title: __("QRIS Belum Siap"),
-				message: __("Halaman POS ini memuat versi lama. Muat ulang dengan Ctrl+Shift+R, lalu pilih QRIS NEW lagi."),
-				indicator: "orange",
-			});
+		if (!payment || typeof payment._imf_follow_click !== "function") {
+			// only worth interrupting the cashier over when they were reaching for the QR
+			if (is_qris) {
+				frappe.msgprint({
+					title: __("QRIS Belum Siap"),
+					message: __("Halaman POS ini memuat versi lama. Muat ulang dengan Ctrl+Shift+R, lalu pilih QRIS NEW lagi."),
+					indicator: "orange",
+				});
+			}
 			return;
 		}
 		// a second QR for the same sale would be a second charge: one at a time
-		if (payment.__imf_qris_open) return;
-		// ERPNext's own handler is on the same click and fills the amount in; let it go first so the
-		// QR is asked for the amount the cashier can see
-		setTimeout(() => payment._imf_start_qris(), 0);
+		if (is_qris && payment.__imf_qris_open) return;
+		// ERPNext's own handler is on the same click and fills the amount in; let it go first, then
+		// move that amount onto the mode actually chosen before anything reads it
+		setTimeout(() => {
+			payment._imf_follow_click(clicked).then(() => {
+				if (is_qris) payment._imf_start_qris();
+			});
+		}, 0);
 	});
 
 	frappe.provide("imogi_finance");
