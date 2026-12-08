@@ -6,10 +6,19 @@
 // them (set there: a category opens on a click)
 frappe.ui.form.on("Tax Profile", {
 	setup(frm) {
-		const query = (root_type) => () => ({ filters: { company: frm.doc.company, is_group: 0, root_type } });
-		frm.set_query("ppn_input_account", query("Asset"));
-		frm.set_query("ppn_output_account", query("Liability"));
-		frm.set_query("ppn_payable_account", query("Liability"));
+		// account_type "Tax", not root_type - reported live: PPN Input filtered by
+		// root_type "Asset" showed every generic asset account (Bank, A/R, ...) and
+		// none of the actual PPN accounts, because this company's own chart keeps
+		// PPN Masukan under Liability alongside PPN Keluaran (confirmed live: every
+		// Tax-type account here, all 8 of them, is root_type Liability) rather than
+		// splitting it out to the Asset side the way the field's own description
+		// assumed. account_type is what the chart itself tags these accounts with,
+		// regardless of which side of the balance sheet a company chooses to park
+		// them on.
+		const query = () => ({ filters: { company: frm.doc.company, is_group: 0, account_type: "Tax" } });
+		frm.set_query("ppn_input_account", query);
+		frm.set_query("ppn_output_account", query);
+		frm.set_query("ppn_payable_account", query);
 	},
 	onload(frm) {
 		if (frm.is_new() && !frm.doc.company) frm.set_value("company", frappe.defaults.get_user_default("Company"));
