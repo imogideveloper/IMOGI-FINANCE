@@ -186,6 +186,16 @@ def tracker_rows(company, as_of, prepaid_account=None):
 	return sorted(rows, key=lambda row: (getdate(row["service_start_date"]), row["invoice"]))
 
 
+def deferred_posting_date(month_start):
+	"""The date a deferred month's Journal Entry is posted on: Deferred Expense Settings' own Posting Day
+	(a Date - only its day of the month is used, whatever month/year was picked doesn't matter; clamped to
+	the month's real last day, for a short month like February), or the month's last day itself when Posting
+	Day is blank (the original, only behaviour before it existed)."""
+	posting_day = frappe.db.get_single_value("Deferred Expense Settings", "posting_day")
+	last_day = get_last_day(month_start)
+	return last_day if not posting_day else last_day.replace(day=min(getdate(posting_day).day, last_day.day))
+
+
 def book_voucher_months(upto=None, name=None):
 	"""Each month of a posted Payment Voucher's deferred lines that has ended by a date (today: the months before
 	this one) and is not booked yet: its share (the last month the rest) moved from the prepaid account to the
@@ -200,7 +210,7 @@ def book_voucher_months(upto=None, name=None):
 		count, done = booked.get(line.detail, (0, 0))
 		share = flt(flt(line.total) / months, 2) if months else 0
 		while count < months:
-			month_end = get_last_day(add_months(getdate(line.service_start_date), count))
+			month_end = deferred_posting_date(add_months(getdate(line.service_start_date), count))
 			if month_end > upto:
 				break
 			amount = flt(flt(line.total) - done, 2) if count == months - 1 else share
