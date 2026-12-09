@@ -88,6 +88,9 @@ app_include_js = [
 	# _asset("reset_testing.js"),
 	_asset("list_company_default.js"),
 	_asset("list_search_bar.js"),
+	# generic: a grid's Check column toggles on the first click, same as every other fieldtype
+	# there already does - not just Deferred/is_deferred, every Check column in every grid
+	_asset("grid_check_toggle.js"),
 	# generic: drag to resize any child-table grid column (no native support for this)
 	_asset("grid_column_resize.js"),
 	# generic: Item Code grid columns show the item name instead of the code
