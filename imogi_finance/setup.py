@@ -658,15 +658,34 @@ def set_stock_reconciliation_ui():
 	frappe.clear_cache(doctype="Stock Reconciliation")
 
 
-#  "Add New" on these jumps straight to the full form - reported live: Quick Entry's own
-# small modal (a few fields, "Edit Full Form" to reach the rest) was an unwanted extra step.
-QUICK_ENTRY_OFF_DOCTYPES = ("Customer", "Supplier")
+# Our own apps' own doctypes are never touched by set_quick_entry_off() below - only standard
+# (frappe/erpnext/hrms/...) master data, the "global master data" this was actually asked for.
+OUR_OWN_APPS = ("imogi_finance", "otobitz_integration", "imogi_payroll", "auto_trust", "oto_helpdesk")
 
 
 def set_quick_entry_off():
+	"""Every standard master doctype's own "Add New" jumps straight to the full form, not just
+	Customer/Supplier's (reported live first, fixed, then asked for broadly: every piece of global
+	master data that still had Quick Entry's own small modal - a few fields, "Edit Full Form" to
+	reach the rest - an unwanted extra step everywhere it showed up).
+
+	Queried fresh every migrate (not a fixed list to maintain by hand) against whichever doctypes
+	currently have quick_entry=1, aren't a child table or a Single, and aren't one of this site's
+	own apps' own doctypes (those are this app's/otobitz_integration's/etc.'s own call, never
+	overridden here) - so a newer erpnext/hrms/frappe version's own new quick-entry doctype is
+	covered the same way without this needing an update of its own. Harmless on whichever of these
+	are never actually created through a quick-entry-triggering "Add New" button to begin with
+	(most doctypes that happen to carry quick_entry=1 by default, e.g. core/internal ones) - the
+	property setter has nothing to change there either way."""
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-	for doctype in QUICK_ENTRY_OFF_DOCTYPES:
+	our_own_modules = frappe.get_all("Module Def", filters={"app_name": ["in", OUR_OWN_APPS]}, pluck="name")
+	doctypes = frappe.get_all(
+		"DocType",
+		filters={"quick_entry": 1, "istable": 0, "issingle": 0, "module": ["not in", our_own_modules or [""]]},
+		pluck="name",
+	)
+	for doctype in doctypes:
 		make_property_setter(doctype, None, "quick_entry", 0, "Check", for_doctype=True)
 		frappe.clear_cache(doctype=doctype)
 
