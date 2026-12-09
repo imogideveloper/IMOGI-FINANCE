@@ -55,6 +55,21 @@ CUSTOM_FIELDS = {
 			"depends_on": "imf_discount_type",
 		},
 	],
+	# who signs it off ("DISETUJUI OLEH" on its own print format, supplier_quotation_imogi.json) -
+	# a plain Link to User, same as every other signature this app's print formats already
+	# resolve through person(user) (Administrative Payment Voucher's approvers, Purchase
+	# Invoice's own doc.owner): one consistent way to name a signer, not a second one just for
+	# this field.
+	"Supplier Quotation": [
+		{
+			"fieldname": "custom_approved_by",
+			"label": "Approved By",
+			"fieldtype": "Link",
+			"options": "User",
+			"insert_after": "supplier",
+			"print_hide": 1,
+		},
+	],
 	# the Journal Entry that reclassed this consolidated invoice's discounts out of revenue
 	"Sales Invoice": [
 		{
