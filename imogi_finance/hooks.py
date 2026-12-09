@@ -336,6 +336,12 @@ override_doctype_class = {
 override_whitelisted_methods = {
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_bank_transactions": "imogi_finance.bank_reconciliation.get_bank_transactions",
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_linked_payments": "imogi_finance.bank_reconciliation.get_linked_payments",
+	# "Create Voucher" -> Journal Entry. Intercepted by NAME, so whichever shape of dialog_manager.js this site's
+	# ERPNext ships, the server still runs ours: the entry is written for what is left to match rather than for the
+	# whole transaction, and it carries the cost center. The JS patch beside it hangs off voucher_types, which
+	# exists only from a later ERPNext than some sites run -- where it is missing the patch silently does nothing
+	# and ERPNext's own function posts the full amount. No recursion: ours reaches ERPNext by a Python import.
+	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_journal_entry_bts": "imogi_finance.bank_reconciliation.create_journal_entry_bts",
 	# POS grid: hide variants, show their template as a single clickable card
 	"erpnext.selling.page.point_of_sale.point_of_sale.get_items": "imogi_finance.pos_variant.get_items",
 	# Export Data: a child table nobody picked a column from stops padding the file with blank rows
