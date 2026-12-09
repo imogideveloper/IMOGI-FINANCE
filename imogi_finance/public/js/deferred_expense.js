@@ -13,6 +13,29 @@
 	const METHOD = "imogi_finance.imogi_finance.doctype.deferred_expense_settings.deferred_expense_settings.get_deferrable";
 	const short = (account) => String(account || "").replace(/ - [^-]+$/, "").replace(/^[\d.]+ - /, "");
 
+	// Fetched once per page load (refetch needs a reload - same staleness window every other
+	// cached lookup in this file already accepts). 0: unset, every month's own last day, as before.
+	let posting_day_cache = null;
+	async function get_posting_day() {
+		if (posting_day_cache === null) {
+			posting_day_cache = await frappe.xcall(
+				"imogi_finance.imogi_finance.doctype.deferred_expense_settings.deferred_expense_settings.get_posting_day"
+			);
+		}
+		return posting_day_cache;
+	}
+
+	// A month's booking date: Deferred Expense Settings' own Posting Day (clamped to that month's
+	// real last day, for a short month like February) - matching the real booking now, Payment
+	// Voucher's own (deferred_expense.book_voucher_months) and Purchase Invoice's (ERPNext's
+	// Process Deferred Accounting, patched by deferred_expense_posting_day.py) alike - or that
+	// month's last day itself when Posting Day is unset, as this always showed before either did.
+	function month_posting_date(first, posting_day) {
+		const month_start = moment(first).startOf("month");
+		if (!posting_day) return month_start.clone().endOf("month").format("YYYY-MM-DD");
+		return month_start.date(Math.min(posting_day, month_start.daysInMonth())).format("YYYY-MM-DD");
+	}
+
 	for (const [doctype, conf] of Object.entries(SETUP)) {
 		if (frappe._imf_deferred?.[doctype]) continue;
 		(frappe._imf_deferred ||= {})[doctype] = true;
@@ -62,7 +85,7 @@
 
 	// the months of each deferred line: planned from the document (its start, months, the line's amount: the last
 	// month the rest), each with what the ledger has booked for it (a submitted document's: get_booked)
-	function schedule(frm, conf, booked) {
+	function schedule(frm, conf, booked, posting_day) {
 		const months = cint(frm.doc.deferred_periods);
 		const start = frm.doc.deferred_start_date;
 		const today = frappe.datetime.get_today();
@@ -76,8 +99,7 @@
 				let planned = 0;
 				const list = [...Array(months).keys()].map((index) => {
 					const first = frappe.datetime.add_months(start, index);
-					// (its month's last day: frappe.datetime.month_end takes no date)
-					const date = moment(first).endOf("month").format("YYYY-MM-DD");
+					const date = month_posting_date(first, posting_day);
 					const amount = index === months - 1 ? flt(total - planned, 2) : share;
 					planned += amount;
 					const key = date.slice(0, 7);
@@ -112,7 +134,8 @@
 			tab?.$wrapper.html("");
 			return;
 		}
-		const lines = schedule(frm, conf, frm._imf_booked);
+		const posting_day = await get_posting_day();
+		const lines = schedule(frm, conf, frm._imf_booked, posting_day);
 		const money = (value) => format_currency(Math.round(value), frappe.boot.sysdefaults.currency, 0);
 		const end = frappe.datetime.add_days(frappe.datetime.add_months(frm.doc.deferred_start_date, months), -1);
 		const period = `${moment(frm.doc.deferred_start_date).format("MMM YYYY")} – ${moment(end).format("MMM YYYY")}`;
@@ -140,10 +163,10 @@
 		// the Deferred tab: each line's months (the current one marked), their journal date (planned in gray),
 		// amount, status and journal (a month booked on the invoice itself: its General Ledger), its progress and
 		// what is left; the months' totals of all its lines first when more than one; a draft's note
-		tab?.$wrapper.html(schedule_html(frm, conf, lines, months, money));
+		tab?.$wrapper.html(schedule_html(frm, conf, lines, months, money, posting_day));
 	}
 
-	function schedule_html(frm, conf, lines, months, money) {
+	function schedule_html(frm, conf, lines, months, money, posting_day) {
 		const esc = frappe.utils.escape_html;
 		const today = frappe.datetime.get_today();
 		const this_month = today.slice(0, 7);
@@ -170,7 +193,11 @@
 		const booked_amount = (month) => month.done.reduce((sum, entry) => sum + flt(entry.amount), 0);
 		const note =
 			frm.doc.docstatus === 0
-				? `<div class="imf-defs-note">${frappe.utils.icon("info", "sm")} ${__("A plan: once submitted, each month is booked by itself at the month's end (a journal dated its last day).")}</div>`
+				? `<div class="imf-defs-note">${frappe.utils.icon("info", "sm")} ${
+						posting_day
+							? __("A plan: once submitted, each month is booked by itself on Posting Day {0} (a journal dated that day).", [posting_day])
+							: __("A plan: once submitted, each month is booked by itself at the month's end (a journal dated its last day).")
+				  }</div>`
 				: "";
 		// all its lines' months together (more than one line)
 		const totals =

@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import getdate
 
 
 class DeferredExpenseSettings(Document):
@@ -44,3 +45,14 @@ def deferrable(expense_account):
 def get_deferrable(expense_account: str) -> dict | None:
 	frappe.has_permission("Expense Request", "read", throw=True)
 	return deferrable(expense_account)
+
+
+@frappe.whitelist()
+def get_posting_day() -> int:
+	"""Its day of the month (0: unset, the month's last day everywhere that reads this) - for the
+	Deferred tab's own planned schedule (imogi_finance/public/js/deferred_expense.js) to show the
+	same day the real booking (deferred_expense.book_voucher_months, deferred_expense_posting_day's
+	own patch of ERPNext's Process Deferred Accounting) already uses."""
+	frappe.has_permission("Expense Request", "read", throw=True)
+	posting_day = frappe.db.get_single_value("Deferred Expense Settings", "posting_day")
+	return getdate(posting_day).day if posting_day else 0
