@@ -174,6 +174,12 @@ CUSTOM_FIELDS = {
 			"hidden": 1, "read_only": 1, "no_copy": 1, "in_list_view": 1},
 		{"fieldname": "statement_debit", "label": "Debit", "fieldtype": "Currency", "insert_after": "statement_credit",
 			"hidden": 1, "read_only": 1, "no_copy": 1, "in_list_view": 1},
+		# the balances the bank printed. The closing one is what the Bank Reconciliation Tool is meant to be compared
+		# against; kept here so the tool can read it from the database instead of opening the statement file again
+		{"fieldname": "statement_opening", "label": "Opening Balance", "fieldtype": "Currency", "insert_after": "statement_debit",
+			"hidden": 1, "read_only": 1, "no_copy": 1},
+		{"fieldname": "statement_closing", "label": "Closing Balance", "fieldtype": "Currency", "insert_after": "statement_opening",
+			"hidden": 1, "read_only": 1, "no_copy": 1},
 	],
 	# a supplier's account (where we pay it), on the supplier itself: Bank Account holds only the company's own
 	"Supplier": [*party_bank_fields()],
