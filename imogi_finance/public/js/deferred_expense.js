@@ -35,8 +35,13 @@
 
 	async function ticked(frm, cdt, cdn, conf) {
 		const row = locals[cdt][cdn];
-		if (row[conf.tick]) {
-			const deferral = row[conf.account] ? await frappe.xcall(METHOD, { expense_account: row[conf.account] }) : null;
+		// No account chosen yet (ticking it before picking a row's Expense Account, or the
+		// account field's own change handler firing on a row that was just added): nothing to
+		// check against Deferred Expense Settings yet, so let it stay ticked - this same check
+		// runs again (see conf.account's own handler above) the moment an account is chosen,
+		// which is the only point an un-deferrable account can actually be known.
+		if (row[conf.tick] && row[conf.account]) {
+			const deferral = await frappe.xcall(METHOD, { expense_account: row[conf.account] });
 			if (!deferral) {
 				frappe.show_alert({
 					message: __("{0} cannot be deferred: add it to Deferred Expense Settings.", [short(row[conf.account]) || __("This line's account")]),
