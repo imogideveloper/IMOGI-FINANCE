@@ -7,6 +7,7 @@
  "field_order": [
   "general_section",
   "enable_deferred_expense",
+  "posting_day",
   "accounts_section",
   "accounts"
  ],
@@ -21,6 +22,12 @@
    "label": "Enable Deferred Expense",
    "default": "1",
    "description": "An Expense Request's line can be expensed over months (paid in advance: rent, insurance, permits); off: none can"
+  },
+  {
+   "fieldname": "posting_day",
+   "fieldtype": "Date",
+   "label": "Posting Day",
+   "description": "Only its day of the month is used (the month/year picked don't matter) - a Payment Voucher's monthly Journal Entry is posted on that day (a month shorter than that uses its own last day instead). Blank: the month's last day, as before."
   },
   {
    "fieldname": "accounts_section",
