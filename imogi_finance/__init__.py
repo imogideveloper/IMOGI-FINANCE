@@ -11,3 +11,12 @@ def _apply_deferred_expense_posting_day():
 
 
 _apply_deferred_expense_posting_day()
+
+
+def _apply_accounts_receivable_customer_id():
+	from imogi_finance.accounts_receivable_customer_id import apply
+
+	apply()
+
+
+_apply_accounts_receivable_customer_id()
