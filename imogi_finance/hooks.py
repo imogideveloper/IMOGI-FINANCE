@@ -156,7 +156,7 @@ doctype_js = {
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # ERPNext's Budget list as Budget Control shows it; the Bank Transaction / Bank Statement Import lists as Cash & Bank's
-doctype_list_js = {"Budget": "public/js/budget_list.js", "Bank Account": "public/js/bank_account_list.js", "Bank Transaction": "public/js/bank_transaction_list.js", "Bank Statement Import": "public/js/bank_statement_import_list.js"}
+doctype_list_js = {"Budget": "public/js/budget_list.js", "Bank Account": "public/js/bank_account_list.js", "Bank Transaction": "public/js/bank_transaction_list.js", "Bank Statement Import": "public/js/bank_statement_import_list.js", "Payment Entry": "public/js/payment_entry_list.js", "Journal Entry": "public/js/journal_entry_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
