@@ -66,10 +66,11 @@ def next_posting_day(start_date):
 	"""The next Posting Day (Deferred Expense Settings - a Date, only its day of the month is
 	used) on or after a period's own start, clamped to a short month's own last day; the start
 	date's own natural month-end when Posting Day is blank."""
-	posting_day = frappe.db.get_single_value("Deferred Expense Settings", "posting_day")
-	if not posting_day:
+	from imogi_finance.imogi_finance.doctype.deferred_expense_settings.deferred_expense_settings import posting_day_of_month
+
+	day = posting_day_of_month()
+	if not day:
 		return get_last_day(start_date)
-	day = getdate(posting_day).day
 	start_date = getdate(start_date)
 
 	this_month_end = get_last_day(start_date)

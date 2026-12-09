@@ -191,9 +191,11 @@ def deferred_posting_date(month_start):
 	(a Date - only its day of the month is used, whatever month/year was picked doesn't matter; clamped to
 	the month's real last day, for a short month like February), or the month's last day itself when Posting
 	Day is blank (the original, only behaviour before it existed)."""
-	posting_day = frappe.db.get_single_value("Deferred Expense Settings", "posting_day")
+	from imogi_finance.imogi_finance.doctype.deferred_expense_settings.deferred_expense_settings import posting_day_of_month
+
+	day = posting_day_of_month()
 	last_day = get_last_day(month_start)
-	return last_day if not posting_day else last_day.replace(day=min(getdate(posting_day).day, last_day.day))
+	return last_day if not day else last_day.replace(day=min(day, last_day.day))
 
 
 def book_voucher_months(upto=None, name=None):

@@ -54,5 +54,14 @@ def get_posting_day() -> int:
 	same day the real booking (deferred_expense.book_voucher_months, deferred_expense_posting_day's
 	own patch of ERPNext's Process Deferred Accounting) already uses."""
 	frappe.has_permission("Expense Request", "read", throw=True)
-	posting_day = frappe.db.get_single_value("Deferred Expense Settings", "posting_day")
-	return getdate(posting_day).day if posting_day else 0
+	return posting_day_of_month()
+
+
+def posting_day_of_month() -> int:
+	"""Posting Day's day of the month, 0 when blank. Read raw from Singles: get_single_value casts a blank
+	Date to date(1, 1, 1), which is truthy and would post every month on the 1st instead of its last day."""
+	value = frappe.db.sql(
+		"select value from tabSingles where doctype = 'Deferred Expense Settings' and field = 'posting_day'"
+	)
+	value = value[0][0] if value else None
+	return getdate(value).day if value else 0
