@@ -22,9 +22,15 @@ DOCTYPES = ("Request for Quotation", "Purchase Order", "Supplier Quotation")
 
 
 def cost_center_of(doc):
-	"""The cost center a purchase is approved by: the Purchase Order's own, else its lines' (a Request for
-	Quotation's lines have their branch's, see Auto Trust's set_item_cost_centers), else the branch's."""
-	cost_center = doc.get("cost_center") or next((row.cost_center for row in doc.get("items") or [] if row.get("cost_center")), None)
+	"""The cost center a purchase is approved by: the document's own, else otobitz_integration's own per-branch
+	one (custom_cost_center_cabang - Purchase Order already carries this field, never actually read here before;
+	Supplier Quotation gets it too, see setup.py), else its lines' (a Request for Quotation's lines have their
+	branch's, see Auto Trust's set_item_cost_centers), else the branch's."""
+	cost_center = (
+		doc.get("cost_center")
+		or doc.get("custom_cost_center_cabang")
+		or next((row.cost_center for row in doc.get("items") or [] if row.get("cost_center")), None)
+	)
 	if not cost_center and doc.get("operating_unit") and frappe.get_meta("Branch").has_field("cost_center"):
 		cost_center = frappe.db.get_value("Branch", doc.operating_unit, "cost_center")
 	return cost_center

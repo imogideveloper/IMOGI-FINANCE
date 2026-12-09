@@ -347,7 +347,21 @@ def after_migrate():
 				},
 				*approval_fields("Purchase Order", "connections_tab"),
 			],
-			"Supplier Quotation": approval_fields("Supplier Quotation", "connections_tab")},
+			# otobitz_integration's own per-branch cost center (Purchase Order already has both -
+			# purchase_approval.cost_center_of() now reads custom_cost_center_cabang too, for both):
+			# without one, approval had nothing to resolve a Cost Center from at all, reported live
+			# as "No Approval Setting ... Cost Center (none)" on a document with no items yet.
+			"Supplier Quotation": [
+				{
+					"fieldname": "custom_otobitz_branch", "label": "Branch", "fieldtype": "Link",
+					"options": "Branch", "insert_after": "supplier",
+				},
+				{
+					"fieldname": "custom_cost_center_cabang", "label": "Cost Center Cabang", "fieldtype": "Link",
+					"options": "Cost Center", "insert_after": "custom_otobitz_branch",
+				},
+				*approval_fields("Supplier Quotation", "connections_tab"),
+			]},
 		update=True,
 	)
 	# the Material Issue a Sales Invoice's BOM-based lines were deducted by, if any -
