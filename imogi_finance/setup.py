@@ -364,6 +364,11 @@ def after_migrate():
 			]},
 		update=True,
 	)
+	# superseded by the approval fields just above (its own real signer, once Approved) - still on
+	# some sites from before those existed, otherwise create_custom_fields never removes a field
+	# that drops out of its own list
+	if frappe.db.exists("Custom Field", "Supplier Quotation-custom_approved_by"):
+		frappe.delete_doc("Custom Field", "Supplier Quotation-custom_approved_by", ignore_permissions=True)
 	# the Material Issue a Sales Invoice's BOM-based lines were deducted by, if any -
 	# pos_bom_stock.py creates it on submit and cancels it on the invoice's own cancel
 	create_custom_fields(
