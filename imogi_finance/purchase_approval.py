@@ -1,12 +1,15 @@
-"""Approval of purchases: a Request for Quotation (Auto Trust's purchase request), or its Purchase Order.
+"""Approval of purchases: a Request for Quotation (Auto Trust's purchase request), a Supplier Quotation (a
+vendor's own offer), or a Purchase Order.
 
 The purchase line of the Approval Setting nearest to its cost center (approval.get_setting) holds its approvers, up to three, each for the amounts in
 his range. A
 purchase is approved once: on its Request for Quotation, when submitted; a Purchase Order made from an
 approved one is approved with it, one made without (or from one approved before there was a setting) goes
-through the approvers itself. Until approved, no Purchase Order is made from the Request for Quotation, and
-nothing is received, invoiced or paid against the Purchase Order. The route itself is approval.py's (the
-Expense Request's), kept in the document's approval_status.
+through the approvers itself - a Supplier Quotation always goes through them itself, the same way, since
+nothing is ever made *from* one the way a Purchase Order can be made from an already-approved Request for
+Quotation. Until approved, no Purchase Order is made from the Request for Quotation, and nothing is
+received, invoiced or paid against the Purchase Order. The route itself is approval.py's (the Expense
+Request's), kept in the document's approval_status.
 """
 
 import frappe
@@ -15,7 +18,7 @@ from frappe.utils import flt
 
 from imogi_finance import approval
 
-DOCTYPES = ("Request for Quotation", "Purchase Order")
+DOCTYPES = ("Request for Quotation", "Purchase Order", "Supplier Quotation")
 
 
 def cost_center_of(doc):

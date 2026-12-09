@@ -1,11 +1,12 @@
-// The approval of a purchase (Request for Quotation / Purchase Order, see imogi_finance.purchase_approval), as
-// the Expense Request's: the current approver's Approve / Reject, the status beside the title, and nothing to
-// make from it (Purchase Order, receipt, invoice, payment) until approved. Loaded for each by doctype_js.
+// The approval of a purchase (Request for Quotation / Purchase Order / Supplier Quotation, see
+// imogi_finance.purchase_approval), as the Expense Request's: the current approver's Approve / Reject, the
+// status beside the title, and nothing to make from it (Purchase Order, receipt, invoice, payment) until
+// approved. Loaded for each by doctype_js.
 (() => {
 	const METHOD = "imogi_finance.purchase_approval";
 	const COLORS = { "Pending Approval": "orange", Rejected: "red" };
 
-	for (const doctype of ["Request for Quotation", "Purchase Order"]) {
+	for (const doctype of ["Request for Quotation", "Purchase Order", "Supplier Quotation"]) {
 		if (frappe._imf_purchase_approval?.[doctype]) continue;
 		(frappe._imf_purchase_approval ||= {})[doctype] = true;
 		frappe.ui.form.on(doctype, {

@@ -152,6 +152,7 @@ doctype_js = {
 	"Sales Order": ["public/js/customer_receipt_button.js", "public/js/sales_order_column_picker.js"],
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
 	"Purchase Order": ["public/js/approval_steps.js", "public/js/purchase_approval.js"],
+	"Supplier Quotation": ["public/js/approval_steps.js", "public/js/purchase_approval.js"],
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # ERPNext's Budget list as Budget Control shows it; the Bank Transaction / Bank Statement Import lists as Cash & Bank's
@@ -519,6 +520,12 @@ doc_events = {
 	},
 	# approved on its Request for Quotation, else itself (purchase_approval.py); received / invoiced once approved
 	"Purchase Order": {
+		"before_submit": "imogi_finance.purchase_approval.start",
+		"on_cancel": "imogi_finance.purchase_approval.cancel",
+	},
+	# a vendor's own offer - always goes through its approvers itself (purchase_approval.py), the same
+	# Purchase (RFQ/PO) rules as Request for Quotation / Purchase Order
+	"Supplier Quotation": {
 		"before_submit": "imogi_finance.purchase_approval.start",
 		"on_cancel": "imogi_finance.purchase_approval.cancel",
 	},
