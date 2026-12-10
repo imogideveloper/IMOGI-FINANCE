@@ -177,7 +177,8 @@ def begin(doc, setting, route):
 
 # (user, 2026-10-29) the kinds asked for approval with their supporting document attached (an invoice, a quotation:
 # PDF / JPG / PNG...), so the approver checks against it
-ATTACHMENT_REQUIRED = ("Expense Request", "Purchase Order")
+# an Expense Request's attachment is optional (user 2026-12-10, Auto Trust): only a Purchase Order needs one
+ATTACHMENT_REQUIRED = ("Purchase Order",)
 
 
 def check_attachment(doc):
