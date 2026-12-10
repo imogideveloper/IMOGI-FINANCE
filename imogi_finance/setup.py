@@ -387,6 +387,19 @@ def after_migrate():
 		]},
 		update=True,
 	)
+	# Not Paid / In Payment / Paid - the 3-state progression Odoo itself ships (payment_state) that plain
+	# ERPNext has no equivalent for; kept current by payment_state.py's own hooks + its Bank Reconciliation
+	# Tool monkeypatch, not computed here - see that module's own docstring for the full reasoning
+	create_custom_fields(
+		{doctype: [
+			{
+				"fieldname": "custom_payment_state", "label": "Payment State", "fieldtype": "Select",
+				"options": "\nNot Paid\nIn Payment\nPaid", "insert_after": "status",
+				"hidden": 1, "read_only": 1, "no_copy": 1, "print_hide": 1, "in_standard_filter": 1,
+			},
+		] for doctype in ("Sales Invoice", "Purchase Invoice")},
+		update=True,
+	)
 
 
 # the usual reasons of a payment voucher (only made when missing: they are the users' to change)

@@ -20,3 +20,12 @@ def _apply_accounts_receivable_customer_id():
 
 
 _apply_accounts_receivable_customer_id()
+
+
+def _apply_payment_state_bank_reconciliation():
+	from imogi_finance.payment_state_bank_reconciliation import apply
+
+	apply()
+
+
+_apply_payment_state_bank_reconciliation()

@@ -480,20 +480,28 @@ doc_events = {
 		],
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
 		"before_submit": "imogi_finance.tax_invoice_check.before_submit",
-		"on_submit": "imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
+		"on_submit": [
+			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
+			"imogi_finance.payment_state.recompute_for_invoice",
+		],
 		"on_cancel": [
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
 			"imogi_finance.tax_invoice_check.sync_upload",
+			"imogi_finance.payment_state.recompute_for_invoice",
 		],
+		# a write-off / discount can move outstanding_amount without a Payment Entry ever changing
+		"on_update_after_submit": ["imogi_finance.tax_invoice_check.sync_upload", "imogi_finance.payment_state.recompute_for_invoice"],
 	},
 	"Sales Invoice": {
 		"on_cancel": [
 			"imogi_finance.tax_invoice_check.sync_upload",
 			"imogi_finance.pos_bom_stock.reverse_bom_stock",
 			"imogi_finance.pos_discount.cancel_discount_journal",
+			"imogi_finance.payment_state.recompute_for_invoice",
 		],
 		"on_update": "imogi_finance.tax_invoice_check.sync_upload",
-		"on_update_after_submit": "imogi_finance.tax_invoice_check.sync_upload",
+		# a write-off / discount can move outstanding_amount without a Payment Entry ever changing
+		"on_update_after_submit": ["imogi_finance.tax_invoice_check.sync_upload", "imogi_finance.payment_state.recompute_for_invoice"],
 		"after_delete": "imogi_finance.tax_invoice_check.sync_upload",
 		"validate": "imogi_finance.tax_invoice_check.validate",
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
@@ -501,7 +509,7 @@ doc_events = {
 		# a BOM-based line (products_maintain_stock is off for these - product_import.py)
 		# has nothing of its own for update_stock to move; this moves its raw materials
 		# instead, see pos_bom_stock.py
-		"on_submit": "imogi_finance.pos_bom_stock.deduct_bom_stock",
+		"on_submit": ["imogi_finance.pos_bom_stock.deduct_bom_stock", "imogi_finance.payment_state.recompute_for_invoice"],
 	},
 	# consolidation flattens the POS discount into the item rate before any GL entry exists, so
 	# the potongan is booked back out of revenue by its own entry - pos_discount.py. It runs from
@@ -560,12 +568,17 @@ doc_events = {
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_payment",
 			"imogi_finance.customer_receipt.on_payment_change",
 			"imogi_finance.transfer_application.on_payment_change",
+			"imogi_finance.payment_state.recompute_for_payment_entry",
 		],
 		"on_cancel": [
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_payment",
 			"imogi_finance.customer_receipt.on_payment_change",
 			"imogi_finance.transfer_application.on_payment_change",
+			"imogi_finance.payment_state.recompute_for_payment_entry",
 		],
+		# the Payment Reconciliation tool's own reconcile() saves an already-submitted Payment Entry
+		# in place (new/changed references, no re-submit) - this is what that actually triggers, not on_submit
+		"on_update_after_submit": "imogi_finance.payment_state.recompute_for_payment_entry",
 	},
 	# a statement's withdrawal matched with a Transfer Application's payment (Transfer Application Settings)
 	"Bank Transaction": {"on_submit": "imogi_finance.transfer_application.match_bank_transaction"},
