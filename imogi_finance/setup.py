@@ -97,11 +97,6 @@ CUSTOM_FIELDS = {
 		{"fieldname": "deferred_row", "label": "Deferred Line", "fieldtype": "Data", "read_only": 1, "hidden": 1, "no_copy": 1,
 			"search_index": 1, "insert_after": "user_remark"},
 	],
-	# the Expense Request of the purchase invoice paid (set on save): its payments on its Connections tab
-	"Payment Entry": [
-		{"fieldname": "expense_request", "label": "Expense Request", "fieldtype": "Link", "options": "Expense Request",
-			"read_only": 1, "hidden": 1, "no_copy": 1, "search_index": 1, "insert_after": "party_name"},
-	],
 	# Budget (ERPNext's) as Budget Control shows it (public/js/budget.js): its control actions as one table
 	"Budget": [
 		{"fieldname": "control_matrix", "label": "Control Action", "fieldtype": "HTML", "insert_after": "section_break_16"},
@@ -131,6 +126,10 @@ CUSTOM_FIELDS = {
 		# the Transfer Application it pays a beneficiary of (transfer_application.py)
 		{"fieldname": "transfer_application", "label": "Transfer Application", "fieldtype": "Link", "options": "Transfer Application",
 			"insert_after": "branch", "read_only": 1, "no_copy": 1, "depends_on": "transfer_application", "in_standard_filter": 1},
+		# the Expense Request of the purchase invoice paid (set on save): its payments on its Connections tab
+		# (was a second "Payment Entry" key above, silently overridden by this one, so never created)
+		{"fieldname": "expense_request", "label": "Expense Request", "fieldtype": "Link", "options": "Expense Request",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "search_index": 1, "insert_after": "party_name"},
 	],
 	# the Customer Receipt each line of a customer's payment goes to (customer_receipt.py): one payment can pay invoices
 	# of several receipts, and of none
