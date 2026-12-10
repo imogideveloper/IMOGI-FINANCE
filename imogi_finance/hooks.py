@@ -25,9 +25,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# the desk-wide theme (ported from Auto Trust's design, trimmed to what this app owns: no Sales/Purchase
-# Order, Item, RFQ etc. styling, no Reset Data button) - served as it is, no build
-app_include_css = "/assets/imogi_finance/css/imogi_finance.bundle.css"
+# (the desk-wide theme is below, with the scripts: it needs _asset, which is defined further down)
 # the sidebar's sections closed on opening (public/js/imogi_sidebar.js, served as it is: no build)
 # the budget requests turned off (Budget Control Settings): their menus hidden (imogi_sidebar.js)
 extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.budget_control_settings.boot"
@@ -39,16 +37,27 @@ extend_bootinfo = "imogi_finance.imogi_finance.doctype.budget_control_settings.b
 # So stamp each URL with the file's mtime. hooks.py is imported once per worker, which is
 # exactly the restart a JS change already needs (gunicorn runs --preload), so the stamp
 # moves on every deploy and on no other occasion.
-def _asset(path):
+def _asset(path, kind="js"):
 	import os
 
-	full = os.path.join(os.path.dirname(__file__), "public", "js", path)
-	url = f"/assets/imogi_finance/js/{path}"
+	full = os.path.join(os.path.dirname(__file__), "public", kind, path)
+	url = f"/assets/imogi_finance/{kind}/{path}"
 	try:
 		return f"{url}?v={int(os.path.getmtime(full))}"
 	except OSError:
 		# a missing file is the build's problem, not a reason to fail boot
 		return url
+
+
+# the desk-wide theme (ported from Auto Trust's design, trimmed to what this app owns: no Sales /
+# Purchase Order, Item, RFQ etc. styling, no Reset Data button) - served as it is, no build.
+#
+# This line used to be a bare URL, and that is worth a sentence: everything written above about the
+# year-long cache applies to the stylesheet exactly as it does to the scripts, and it was the one
+# file not carrying the stamp. An edit to it reached nobody who had already opened the desk once --
+# the page kept its old CSS through every ordinary navigation, so a change looked like it had simply
+# not been deployed.
+app_include_css = _asset("imogi_finance.bundle.css", "css")
 
 
 app_include_js = [

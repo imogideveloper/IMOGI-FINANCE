@@ -619,7 +619,12 @@ function imf_page_restore(manager) {
 function imf_page_sync(manager) {
 	if (manager.imf_quiet) return;
 	const picked = (manager.imf_picked ||= new Map());
-	const checked = new Set(manager.datatable?.rowmanager?.getCheckedRows?.() || []);
+	// getCheckedRows() walks checkMap with for...in, so these are STRING keys ("0", "4").
+	// ERPNext only ever uses them to subscript an array, where that makes no difference;
+	// asked of a Set against the numeric index below, it would never match once.
+	const checked = new Set(
+		(manager.datatable?.rowmanager?.getCheckedRows?.() || []).map(Number)
+	);
 	(manager.imf_shown || []).forEach((row, index) => {
 		const key = imf_page_key(row);
 		if (checked.has(index)) picked.set(key, row);
