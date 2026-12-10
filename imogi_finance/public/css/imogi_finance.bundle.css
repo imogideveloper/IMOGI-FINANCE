@@ -5769,9 +5769,106 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 /* the action: a tab list, the selected tab's text bold over a 3px bar */
 .imf-rec-dialog .imf-rec-tabs {
 	display: flex;
-	gap: 4px;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
 	margin-top: 12px;
 	border-bottom: 1px solid var(--border-color);
+}
+
+.imf-rec-dialog .imf-rec-tablist {
+	display: flex;
+	gap: 4px;
+}
+
+/* what the ticked rows come to, on the tab row: the table's own toast is at its foot, out of sight */
+.imf-rec-dialog .imf-rec-selected {
+	padding-bottom: 10px;
+	font-size: var(--text-sm, 13px);
+	color: var(--text-muted);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.imf-rec-dialog .imf-rec-selected[hidden] {
+	display: none;
+}
+
+.imf-rec-dialog .imf-rec-selected b {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+/* ticked past what the transaction has left: said in red, beside the figure that says it */
+.imf-rec-dialog .imf-rec-selected.imf-rec-selected-over,
+.imf-rec-dialog .imf-rec-selected.imf-rec-selected-over b {
+	color: #b3261e;
+}
+
+[data-theme="dark"] .imf-rec-dialog .imf-rec-selected.imf-rec-selected-over,
+[data-theme="dark"] .imf-rec-dialog .imf-rec-selected.imf-rec-selected-over b {
+	color: #f2846b;
+}
+
+/* twenty vouchers to a page. The table's own inline filter row is out of the way: it filters the
+   rows the table holds, which is now one page, so it would answer "nothing" for a voucher sitting
+   on the next one. The search box in the pager searches the whole answer instead. */
+.imf-rec-dialog .dt-row-filter {
+	display: none !important;
+}
+
+.imf-rec-dialog .imf-rec-pager {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 0 2px;
+	font-size: var(--text-sm, 13px);
+	color: var(--text-muted);
+}
+
+.imf-rec-dialog .imf-rec-search {
+	flex: 0 1 240px;
+	height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius, 6px);
+	background: var(--control-bg, var(--bg-color));
+	color: var(--text-color);
+	font-size: var(--text-sm, 13px);
+}
+
+.imf-rec-dialog .imf-rec-pager-count {
+	flex: 1 1 auto;
+	font-variant-numeric: tabular-nums;
+}
+
+.imf-rec-dialog .imf-rec-pager-buttons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.imf-rec-dialog .imf-rec-pager-page {
+	font-variant-numeric: tabular-nums;
+}
+
+/* counted down to nothing: the ticked vouchers cover the transaction exactly */
+.imf-rec-dialog .imf-rec-tx-value.imf-rec-zero {
+	color: #107c10;
+}
+
+[data-theme="dark"] .imf-rec-dialog .imf-rec-tx-value.imf-rec-zero {
+	color: #54b054;
+}
+
+/* ticked past what the transaction holds */
+.imf-rec-dialog .imf-rec-tx-value.imf-rec-over {
+	color: #bc4b09;
+}
+
+[data-theme="dark"] .imf-rec-dialog .imf-rec-tx-value.imf-rec-over {
+	color: #e08c3e;
 }
 
 .imf-rec-dialog .imf-rec-tab {

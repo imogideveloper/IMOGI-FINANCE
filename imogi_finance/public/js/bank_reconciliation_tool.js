@@ -216,9 +216,45 @@ function imf_brt_patch() {
 	dialog.get_datatable = function (proposals_wrapper) {
 		if (!this.dialog.$wrapper.get(0).isConnected) this.dialog.$wrapper.appendTo(document.body);
 		proposals_wrapper.addClass("imf-brt-fitting");
-		make_proposals.call(this, proposals_wrapper);
-		imf_brt_watch(this.datatable, "party", proposals_wrapper);
-		imf_rec_watch_selection(this);
+		// a fresh answer from the server (a switch toggled, a date changed): keep it whole and start
+		// over -- ERPNext empties checkMap on that refresh, so a choice made against the old list
+		// could not have been honoured anyway
+		if (this.data !== this.imf_shown) {
+			this.imf_all = this.data;
+			this.imf_picked = new Map();
+			this.imf_pager = { index: 0, query: "" };
+		}
+		const draw = function (wrapper) {
+			make_proposals.call(this, wrapper);
+			imf_brt_watch(this.datatable, "party", wrapper);
+			imf_rec_watch_selection(this);
+		};
+		imf_page_controls(this, proposals_wrapper, draw);
+	};
+
+	// ERPNext's match() reads the ticked rows out of the table -- `rowmanager.checkMap` against
+	// `datamanager.rows` -- and the table now holds one page of twenty. Ticking vouchers on page 1
+	// and pressing Reconcile from page 2 would have sent page 2's and dropped the rest, with no error
+	// and a transaction left part matched. The choice is taken from where it is kept whole.
+	const match = dialog.match;
+	dialog.match = function (...args) {
+		const picked = this.imf_picked;
+		if (!picked?.size) return match.apply(this, args);
+		const vouchers = [...picked.values()].map((row) => ({
+			payment_doctype: row[0],
+			payment_name: row[1],
+			// the same cell ERPNext would have read, so what reaches the server is unchanged
+			amount: row[3],
+		}));
+		return frappe.call({
+			method: "erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.reconcile_vouchers",
+			args: { bank_transaction_name: this.bank_transaction.name, vouchers: vouchers },
+			callback: (response) => {
+				frappe.show_alert(__("Bank Transaction {0} Matched", [this.bank_transaction.name]));
+				this.update_dt_cards(response.message);
+				this.dialog.hide();
+			},
+		});
 	};
 }
 
@@ -522,9 +558,112 @@ function imf_rec_watch_selection(manager) {
 	const status = rows.showCheckStatus.bind(rows);
 	rows.showCheckStatus = function () {
 		status();
+		imf_page_sync(manager);
 		imf_rec_selection(manager);
 	};
 	datatable.bodyRenderer?.clearToastMessage?.();
+}
+
+// ---- a page of vouchers at a time ----
+//
+// Every candidate the server found used to go into the table at once (2,322 on one otoexpert
+// transaction), and the header's select-all ticked all of them in a single click. The table is now
+// handed one page; everything below exists to keep that from costing correctness.
+const IMF_REC_PAGE = 20;
+
+function imf_page(manager) {
+	return (manager.imf_pager ||= { index: 0, query: "" });
+}
+
+// a voucher is itself, on whichever page it was ticked: a row index is not an identity
+function imf_page_key(row) {
+	return `${row[0]}|${row[1]}`;
+}
+
+// the whole answer from the server, narrowed by the search box -- never by the table, which holds
+// one page and so could only ever search one page
+function imf_page_rows(manager) {
+	const all = manager.imf_all || [];
+	const query = imf_page(manager).query.trim().toLowerCase();
+	if (!query) return all;
+	return all.filter((row) => row.some((cell) => String(cell ?? "").toLowerCase().includes(query)));
+}
+
+// hand the table the current page, then put back the ticks that belong to it
+function imf_page_show(manager, wrapper, draw) {
+	const rows = imf_page_rows(manager);
+	const state = imf_page(manager);
+	const pages = Math.max(1, Math.ceil(rows.length / IMF_REC_PAGE));
+	state.index = Math.min(Math.max(state.index, 0), pages - 1);
+	manager.imf_shown = rows.slice(state.index * IMF_REC_PAGE, (state.index + 1) * IMF_REC_PAGE);
+	manager.data = manager.imf_shown;
+	draw.call(manager, wrapper);
+	imf_page_restore(manager);
+	return { total: rows.length, pages };
+}
+
+// (quietly: ticking a row fires showCheckStatus, and reading the table back while it is being
+// restored would take "not ticked yet" for "unticked by the person" and empty the Map)
+function imf_page_restore(manager) {
+	const rows = manager.datatable?.rowmanager;
+	const picked = manager.imf_picked;
+	if (!rows || !picked?.size) return;
+	manager.imf_quiet = true;
+	(manager.imf_shown || []).forEach((row, index) => {
+		if (picked.has(imf_page_key(row))) rows.checkRow(index);
+	});
+	manager.imf_quiet = false;
+}
+
+// what is ticked on this page, written into the choice that spans all of them
+function imf_page_sync(manager) {
+	if (manager.imf_quiet) return;
+	const picked = (manager.imf_picked ||= new Map());
+	const checked = new Set(manager.datatable?.rowmanager?.getCheckedRows?.() || []);
+	(manager.imf_shown || []).forEach((row, index) => {
+		const key = imf_page_key(row);
+		if (checked.has(index)) picked.set(key, row);
+		else picked.delete(key);
+	});
+}
+
+function imf_page_controls(manager, wrapper, draw) {
+	const esc = frappe.utils.escape_html;
+	const state = imf_page(manager);
+	const { total, pages } = imf_page_show(manager, wrapper, draw);
+	wrapper.siblings(".imf-rec-pager").remove();
+
+	const first = total ? state.index * IMF_REC_PAGE + 1 : 0;
+	const last = Math.min((state.index + 1) * IMF_REC_PAGE, total);
+	const $pager = $(`
+		<div class="imf-rec-pager">
+			<input type="search" class="imf-rec-search" placeholder="${esc(__("Search vouchers"))}" value="${esc(state.query)}">
+			<div class="imf-rec-pager-count">${esc(
+				total ? __("{0}-{1} of {2}", [first, last, total]) : __("No voucher matches that search")
+			)}</div>
+			<div class="imf-rec-pager-buttons">
+				<button type="button" class="btn btn-xs" data-page="prev" ${state.index === 0 ? "disabled" : ""}>${esc(__("Previous"))}</button>
+				<span class="imf-rec-pager-page">${esc(__("Page {0} of {1}", [state.index + 1, pages]))}</span>
+				<button type="button" class="btn btn-xs" data-page="next" ${state.index >= pages - 1 ? "disabled" : ""}>${esc(__("Next"))}</button>
+			</div>
+		</div>`);
+	wrapper.after($pager);
+
+	$pager.find("[data-page]").on("click", function () {
+		state.index += this.dataset.page === "next" ? 1 : -1;
+		imf_page_controls(manager, wrapper, draw);
+	});
+	// (the pager is drawn again on every keystroke, so the box is put back focused and at the caret)
+	$pager.find(".imf-rec-search").on("input", function () {
+		state.query = this.value;
+		state.index = 0;
+		const at = this.selectionStart;
+		imf_page_controls(manager, wrapper, draw);
+		const $next = wrapper.siblings(".imf-rec-pager").find(".imf-rec-search");
+		$next.trigger("focus");
+		$next.get(0)?.setSelectionRange?.(at, at);
+	});
+	imf_rec_selection(manager);
 }
 
 function imf_rec_selection(manager) {
@@ -541,17 +680,17 @@ function imf_rec_selection(manager) {
 	const deposit = flt(tx.deposit);
 	// the same figure the header was drawn with: what is left to match, not the whole transaction
 	const amount = flt(tx.unallocated_amount) || deposit || flt(tx.withdrawal);
-	const picked = manager.datatable?.rowmanager?.getCheckedRows?.() || [];
+	// the choice as WE hold it, which spans every page; the table knows only the one it shows
+	const picked = manager.imf_picked || new Map();
 	const amounts = manager.imf_amounts || {};
 	let total = 0;
-	picked.forEach((index) => {
-		// the row as the table holds it: [checkbox, number, Document Type, Document Name, ...]
-		const row = manager.datatable.datamanager.rows[index];
-		if (row) total += flt(amounts[`${row[2].content}|${row[3].content}`]);
+	picked.forEach((row) => {
+		total += flt(amounts[imf_page_key(row)]);
 	});
 
 	$value.removeClass("imf-rec-zero imf-rec-over");
-	if (!picked.length) {
+	$selected.removeClass("imf-rec-selected-over");
+	if (!picked.size) {
 		$value.text(`${deposit ? "+" : "\u2212"}${imf_brt_amount(amount)}`);
 		$note.html($note.data("imf-rest"));
 		$selected.prop("hidden", true).empty();
@@ -573,8 +712,12 @@ function imf_rec_selection(manager) {
 			? `${__("Over by")} <b>${esc(imf_brt_amount(gap))}</b>`
 			: `<b>${esc(__("Matched exactly"))}</b>`
 	);
-	const label = picked.length === 1 ? __("1 row selected") : __("{0} rows selected", [picked.length]);
-	$selected.prop("hidden", false).html(`${esc(label)} \u00b7 <b>${esc(imf_brt_amount(total))}</b>`);
+	const label = picked.size === 1 ? __("1 row selected") : __("{0} rows selected", [picked.size]);
+	// ticked past what the transaction has left: said where the figure is, rather than left to be
+	// worked out from a headline that has quietly changed sign
+	const warning = left < 0 ? ` \u00b7 <b>${esc(__("more than this transaction"))}</b>` : "";
+	if (left < 0) $selected.addClass("imf-rec-selected-over");
+	$selected.prop("hidden", false).html(`${esc(label)} \u00b7 <b>${esc(imf_brt_amount(total))}</b>${warning}`);
 }
 
 
