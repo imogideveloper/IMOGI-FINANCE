@@ -86,6 +86,8 @@ app_include_js = [
 	_asset("data_exporter_fluent.js"),
 	_asset("print_format_by_doc.js"),
 	_asset("mobile_sidebar.js"),
+	_asset("purchase_order_bulk_bill.js"),
+	_asset("purchase_invoice_bulk_payment.js"),
 	# reset_testing.js disabled: a floating button, shown to every Administrator on
 	# every single page, that permanently deletes ALL transaction data of every
 	# company on the site. Built for a UAT environment (rcm) - this site is
