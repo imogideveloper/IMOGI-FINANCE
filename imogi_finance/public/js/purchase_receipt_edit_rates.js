@@ -5,7 +5,15 @@
 frappe.ui.form.on("Purchase Receipt", {
 	refresh(frm) {
 		if (frm.doc.docstatus !== 1) return;
-		frm.add_custom_button(__("Edit Harga"), () => imf_show_pr_edit_rates_dialog(frm));
+		frappe.call({
+			method: "imogi_finance.purchase_receipt_edit.has_linked_purchase_invoice",
+			args: { purchase_receipt: frm.doc.name },
+			callback: (r) => {
+				// stale response (the user already navigated elsewhere by the time this returns)
+				if (cur_frm !== frm || r.message) return;
+				frm.add_custom_button(__("Edit Harga"), () => imf_show_pr_edit_rates_dialog(frm));
+			},
+		});
 	},
 });
 

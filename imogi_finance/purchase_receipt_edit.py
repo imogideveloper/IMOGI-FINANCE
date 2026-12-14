@@ -3,6 +3,27 @@ from frappe import _
 from frappe.utils import flt
 
 
+def _blocking_purchase_invoices(purchase_receipt):
+	"""Submitted (non-cancelled) Purchase Invoices already made from this receipt, if any."""
+	pi_rows = frappe.get_all(
+		"Purchase Invoice Item", filters={"purchase_receipt": purchase_receipt}, fields=["parent"]
+	)
+	if not pi_rows:
+		return []
+	return frappe.get_all(
+		"Purchase Invoice",
+		filters={"name": ["in", [r.parent for r in pi_rows]], "docstatus": ["!=", 2]},
+		pluck="name",
+	)
+
+
+@frappe.whitelist()
+def has_linked_purchase_invoice(purchase_receipt):
+	"""Whether editing is blocked - lets the form hide the "Edit Harga" button up front instead
+	of only rejecting it after the user already opened the dialog and picked new rates."""
+	return bool(_blocking_purchase_invoices(purchase_receipt))
+
+
 @frappe.whitelist()
 def edit_rates(purchase_receipt, items):
 	"""Correct the rate of one or more items on an already-submitted Purchase Receipt.
@@ -26,22 +47,14 @@ def edit_rates(purchase_receipt, items):
 	if pr.docstatus != 1:
 		frappe.throw(_("Purchase Receipt {0} is not submitted.").format(purchase_receipt))
 
-	pi_rows = frappe.get_all(
-		"Purchase Invoice Item", filters={"purchase_receipt": pr.name}, fields=["parent"]
-	)
-	if pi_rows:
-		blocking = frappe.get_all(
-			"Purchase Invoice",
-			filters={"name": ["in", [r.parent for r in pi_rows]], "docstatus": ["!=", 2]},
-			pluck="name",
+	blocking = _blocking_purchase_invoices(pr.name)
+	if blocking:
+		frappe.throw(
+			_(
+				"Harga tidak bisa diubah: sudah ada Purchase Invoice ({0}) yang dibuat dari"
+				" Purchase Receipt ini."
+			).format(", ".join(blocking))
 		)
-		if blocking:
-			frappe.throw(
-				_(
-					"Harga tidak bisa diubah: sudah ada Purchase Invoice ({0}) yang dibuat dari"
-					" Purchase Receipt ini."
-				).format(", ".join(blocking))
-			)
 
 	pr.cancel()
 	frappe.db.commit()
