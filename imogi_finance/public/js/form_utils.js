@@ -150,8 +150,12 @@ imogi_finance.align_label_column = function (frm, { per_tab = false } = {}) {
 	if (!frm._at_label_column) {
 		frm._at_label_column = true;
 		$(frm.wrapper).on("dirty", schedule);
-		// a tab shown for the first time (hidden labels measure 0)
-		frm.layout?.wrapper?.on("shown.bs.tab click", ".form-tabs .nav-link", schedule);
+		// a tab shown for the first time (hidden labels measure 0). "click" fires before Bootstrap's tab-pane
+		// fade transition finishes, so the incoming tab can still be mid-transition (and the outgoing one not
+		// yet hidden) when schedule()'s single rAF measures - under-measuring the incoming tab's real label
+		// width (same race tax_invoice_tab.js's own tab listener already works around, with the same delay).
+		// Giving the transition time to settle first keeps every re-measure past it accurate too.
+		frm.layout?.wrapper?.on("shown.bs.tab click", ".form-tabs .nav-link", () => setTimeout(schedule, 50));
 	}
 };
 
