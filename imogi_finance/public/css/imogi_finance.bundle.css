@@ -4394,6 +4394,18 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	background: transparent;
 }
 
+/* imf-no-standard-filters: the per-field filter row never appears; one search box replaces it
+   (list_search_bar.js). The rule lives here, in the stylesheet every desk page loads, and not only in
+   the <style> that script injects: that tag is written when the first list view of the tab is built,
+   so until then -- land on a form, follow a link into a list, open a list from a URL that carries
+   filters -- the row had a moment on screen and only a reload settled it. A stylesheet has no such
+   moment. No ancestor is named either, so it holds wherever Frappe parks the row.
+   The Filter button, the sort control and Saved Filters are outside this section and stay. */
+.standard-filter-section,
+.mobile-id-filter {
+	display: none !important;
+}
+
 /* at-grid-tint-full-width: the tint across the whole table, not only the part on screen. A form table wider than
    the form scrolls inside `.form-grid-container`, while `.form-grid` is only as wide as that container -- so the
    header's colour stopped at the edge of the screen and the columns scrolled into view sat on white. The table is
