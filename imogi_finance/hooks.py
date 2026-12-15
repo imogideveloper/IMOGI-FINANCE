@@ -431,10 +431,17 @@ doc_events = {
 	"BOM": {"on_update_after_submit": "imogi_finance.bom_edit.recompute"},
 	# a POS sale takes its ingredients out of stock: ERPNext deducts the item sold, never the
 	# recipe behind it, and the catalogue is almost entirely non-stock (see pos_backflush.py)
+	# a promo's own dates: the two it carries have to make a period (product_bundle.py)
+	"Product Bundle": {"validate": "imogi_finance.product_bundle.validate"},
 	"POS Invoice": {
 		# PB1 belongs to the outlet that sold, not to the Head Office the shared tax template
 		# names - see pos_cost_center.py
-		"validate": "imogi_finance.pos_cost_center.set_tax_cost_center",
+		"validate": [
+			"imogi_finance.pos_cost_center.set_tax_cost_center",
+			# the grid is a cache -- a till left open since yesterday still holds the card -- so a
+			# promo outside its dates is stopped here rather than only by not being on the menu
+			"imogi_finance.product_bundle.check_sale",
+		],
 		"on_submit": "imogi_finance.pos_backflush.on_submit",
 		"on_cancel": "imogi_finance.pos_backflush.on_cancel",
 	},

@@ -39,6 +39,26 @@ def party_bank_fields():
 
 
 CUSTOM_FIELDS = {
+	# A promo runs for a season, not for ever. Both dates are optional and an empty one is an open
+	# end, so every bundle that exists today -- none of which has either -- keeps selling exactly as
+	# it does now. Read by product_bundle.py: off the POS grid outside the dates, and refused on the
+	# invoice. The stock backflush does not read them, and must not.
+	"Product Bundle": [
+		{
+			"fieldname": "imogi_valid_from",
+			"label": "Berlaku Dari",
+			"fieldtype": "Date",
+			"insert_after": "disabled",
+			"description": "Hari pertama promo bisa dijual. Kosongkan kalau tidak ada tanggal mulai.",
+		},
+		{
+			"fieldname": "imogi_valid_upto",
+			"label": "Berlaku Sampai",
+			"fieldtype": "Date",
+			"insert_after": "imogi_valid_from",
+			"description": "Hari terakhir promo masih bisa dijual. Kosongkan kalau tidak ada batas akhir.",
+		},
+	],
 	# POS: which named discount the cashier picked (pos_discount.py). A POS Invoice posts no ledger
 	# entry and consolidation flattens the discount into the item rate, so after that this field is
 	# the only record of which account the potongan belongs to.

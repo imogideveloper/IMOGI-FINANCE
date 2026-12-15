@@ -21,6 +21,8 @@ from frappe.query_builder import Criterion, DocType, Order
 from frappe.utils import cint, flt
 from frappe.utils.nestedset import get_root_of
 
+from imogi_finance import product_bundle
+
 from erpnext.selling.page.point_of_sale.point_of_sale import (
 	check_pos_profile_access,
 	filter_result_items,
@@ -209,6 +211,14 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 
 	if not items_data:
 		return result
+
+	# a promo that has not started, or is over, is not on today's menu. Only an item with a Product
+	# Bundle behind it can be dormant; everything else passes straight through.
+	asleep = product_bundle.dormant([row.item_code for row in items_data])
+	if asleep:
+		items_data = [row for row in items_data if row.item_code not in asleep]
+		if not items_data:
+			return result
 
 	current_date = frappe.utils.today()
 	qty_cache: dict[str, float] = {}
