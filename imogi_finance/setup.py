@@ -348,6 +348,35 @@ def tax_invoice_fields(doctype):
 BUDGET_OVERRIDE_ROLE = "Budget Override"
 
 
+
+# ERPNext keeps the asset's book value on its Finance Books row, correct and up to date, but inside
+# the row: the grid shows five other columns and this one only appears once the row is opened. It is
+# the number people actually come to the Depreciation tab for -- "what is this asset worth now" --
+# so it gets a column of its own, under the name it is asked about rather than ERPNext's
+# "Value After Depreciation".
+#
+# Nothing is recomputed and nothing is copied: a second store of this figure would eventually
+# disagree with the first, and this one is already right.
+ASSET_FINANCE_BOOK_PROPERTIES = [
+	("value_after_depreciation", "label", "Nilai Buku", "Data"),
+	("value_after_depreciation", "in_list_view", "1", "Check"),
+	("value_after_depreciation", "columns", "2", "Int"),
+	# room for it: the posting date is on the row below anyway, in the schedule itself
+	("depreciation_start_date", "in_list_view", "0", "Check"),
+]
+
+
+def set_asset_ui():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for fieldname, prop, value, prop_type in ASSET_FINANCE_BOOK_PROPERTIES:
+		make_property_setter(
+			"Asset Finance Book", fieldname, prop, value, prop_type, validate_fields_for_doctype=False
+		)
+	frappe.clear_cache(doctype="Asset Finance Book")
+	frappe.clear_cache(doctype="Asset")
+
+
 def after_migrate():
 	ensure_role(APPROVER_ROLE, "Approves the expense requests assigned to them (Approval Setting)")
 	ensure_role(BUDGET_OVERRIDE_ROLE, "Submits past a budget's Stop, warned only (Company: Exception Budget Approver Role)")
@@ -370,6 +399,7 @@ def after_migrate():
 	set_stock_reconciliation_ui()
 	set_bank_statement_import_ui()
 	set_bank_reconciliation_ui()
+	set_asset_ui()
 	# a submitted BOM's recipe editable in place, instead of cancel-and-amend
 	bom_edit.enable_inline_edit()
 	create_custom_fields({doctype: tax_invoice_fields(doctype) for doctype in ("Purchase Invoice", "Sales Invoice", "Request for Quotation")}, update=True)

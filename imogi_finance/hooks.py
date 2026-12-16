@@ -142,6 +142,9 @@ doctype_js = {
 	"Bank Account": "public/js/bank_account.js",
 	"Bank Statement Import": "public/js/bank_statement_import.js",
 	"Bank Reconciliation Tool": "public/js/bank_reconciliation_tool.js",
+	# the depreciation schedule's table is built while its tab is still hidden, so it measures
+	# itself as having no room and draws only a few of its months (public/js/asset.js)
+	"Asset": "public/js/asset.js",
 	"Budget": ["public/js/budget_control_matrix.js", "public/js/budget.js"],
 	"Budget Plan": "public/js/budget_control_matrix.js",
 	"Budget Control Settings": "public/js/budget_control_matrix.js",
@@ -343,6 +346,12 @@ override_whitelisted_methods = {
 	"erpnext.selling.page.point_of_sale.point_of_sale.get_items": "imogi_finance.pos_variant.get_items",
 	# Export Data: a child table nobody picked a column from stops padding the file with blank rows
 	"frappe.core.doctype.data_import.data_import.download_template": "imogi_finance.data_export.download_template",
+	# the last three downloads that built a CSV on the server and offered no choice, so no default
+	# could be changed: they answer with a workbook now (excel_download.py). Serial and Batch
+	# Bundle's CSV template is deliberately not here -- its own uploader reads CSV.
+	"frappe.core.doctype.data_import.data_import.download_errored_template": "imogi_finance.excel_download.download_errored_template",
+	"frappe.core.doctype.data_import.data_import.download_import_log": "imogi_finance.excel_download.download_import_log",
+	"erpnext.manufacturing.doctype.production_plan.production_plan.download_raw_materials": "imogi_finance.excel_download.download_raw_materials",
 }
 #
 # each overriding function accepts a `data` argument;
