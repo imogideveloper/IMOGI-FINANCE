@@ -1161,7 +1161,22 @@ body .form-footer {
 		display: none !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-head {
+	/* imf-head-count-vs-selection: these five lists move the header count in beside the checkbox (left: 64px, absolute),
+   and Frappe's own "N items selected" bar starts at that same 64px once rows are ticked -- the
+   count painted over it. While the selection is up the count steps aside; it is back as soon as
+   the last tick is cleared. The signal is the column headers' inline display:none, which
+   on_row_checked() sets only while that bar is showing. */
+:is(
+	[data-page-route="List/Sales Order/List"],
+	[data-page-route="List/Sales Invoice/List"],
+	[data-page-route="List/Purchase Order/List"],
+	[data-page-route="List/Bank Transaction/List"],
+	[data-page-route="List/Bank Statement Import/List"]
+) .list-row-head:has(> .list-header-subject[style*="none"]) > .level-right {
+	display: none !important;
+}
+
+[data-page-route="List/Sales Order/List"] .list-row-head {
 		position: relative;
 	}
 
