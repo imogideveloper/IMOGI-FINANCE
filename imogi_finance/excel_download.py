@@ -15,6 +15,7 @@ be a worse answer than CSV.
 
 import base64
 import json
+from contextlib import contextmanager
 
 import frappe
 from frappe import _
@@ -60,3 +61,77 @@ def _sheet(rows) -> list[list]:
 	"""Rows a sheet can hold: an empty cell is "", never None -- the bulk-edit template leaves a cell
 	empty wherever a field has no value, and both the writer and the reader hand those back as None."""
 	return [["" if cell is None else cell for cell in (row or [])] for row in rows]
+@contextmanager
+def workbook_instead_of_csv(*modules):
+	"""Make `build_csv_response` write a workbook, for the length of one call and no longer.
+
+	Scoped on purpose. The CSV writer is still there and still right for anyone who picks CSV in an
+	export dialog; what is replaced is only the answer given by a button that offers no choice.
+
+	Two places have to be swapped because Python binds the name at import: the module everyone
+	imports from, and -- where a caller did `from ... import build_csv_response` at the top of its
+	own file -- that caller's own namespace, which already holds the original function object.
+	"""
+	from frappe.utils import csvutils
+
+	original = csvutils.build_csv_response
+	targets = [(csvutils, "build_csv_response")]
+	targets += [
+		(module, "build_csv_response")
+		for module in modules
+		if getattr(module, "build_csv_response", None) is original
+	]
+	for module, name in targets:
+		setattr(module, name, _xlsx_response)
+	try:
+		yield
+	finally:
+		for module, name in targets:
+			setattr(module, name, original)
+
+
+def _xlsx_response(data, filename):
+	"""`build_csv_response`'s shape, answering with a workbook instead."""
+	from frappe.utils.xlsxutils import build_xlsx_response
+
+	build_xlsx_response(_sheet(data or []), filename)
+
+
+@frappe.whitelist()
+def download_errored_template(data_import_name: str):
+	"""Data Import > Export Errored Rows, as a workbook.
+
+	The file exists to be corrected and imported again, and Data Import already accepts .xlsx, so
+	nothing downstream has to learn anything new.
+	"""
+	from frappe.core.doctype.data_import import importer
+	from frappe.core.doctype.data_import.data_import import download_errored_template as original
+
+	with workbook_instead_of_csv(importer):
+		return original(data_import_name)
+
+
+@frappe.whitelist()
+def download_import_log(data_import_name: str):
+	"""Data Import > Export Import Log, as a workbook."""
+	from frappe.core.doctype.data_import import importer
+	from frappe.core.doctype.data_import.data_import import download_import_log as original
+
+	with workbook_instead_of_csv(importer):
+		return original(data_import_name)
+
+
+@frappe.whitelist()
+def download_raw_materials(doc, warehouses=None):
+	"""Production Plan > Download Materials Request Plan, as a workbook.
+
+	This one imports build_csv_response at the top of its own module, so that namespace is swapped
+	too -- patching only frappe.utils.csvutils would leave it holding the original.
+	"""
+	from erpnext.manufacturing.doctype.production_plan import production_plan
+	from erpnext.manufacturing.doctype.production_plan.production_plan import (
+		download_raw_materials as original,
+	)
+
+	with workbook_instead_of_csv(production_plan):
+		return original(doc, warehouses)
