@@ -89,9 +89,10 @@
 				this.page.add_action_icon("printer", () => this.frm.print_doc(), "", __("Print"))
 			);
 		}
-		// A bare glyph did not read as "the attachments are in here" -- nobody guesses a panel's
-		// contents from an icon. So the button carries a paperclip, a label, and the number of
-		// files on the record, which also answers "is there anything in there" without opening it.
+		// Reverted the text label (2026-12-17, requested live): too much toolbar clutter across
+		// forms already carrying several other buttons - the tooltip (title attribute, the 4th
+		// add_action_icon() arg below) still answers "what's in here" on hover, and the file-count
+		// badge still answers "is there anything in there" without opening it.
 		added.push(
 			this.page
 				.add_action_icon(
@@ -100,10 +101,7 @@
 					"at-form-info-btn",
 					__("Lampiran, Assign, Tags, Share & Info")
 				)
-				.append(
-					`<span class="at-form-info-label">${__("Lampiran")}</span>` +
-						`<span class="at-form-info-count"></span>`
-				)
+				.append(`<span class="at-form-info-count"></span>`)
 		);
 		// in front of the previous / next record arrows
 		$icons.prepend(added);
