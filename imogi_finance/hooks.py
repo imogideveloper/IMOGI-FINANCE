@@ -145,16 +145,21 @@ doctype_js = {
 	# the depreciation schedule's table is built while its tab is still hidden, so it measures
 	# itself as having no room and draws only a few of its months (public/js/asset.js)
 	"Asset": "public/js/asset.js",
+	# the unit field offers only what the item has a conversion for (public/js/uom_filter.js);
+	# uom_guard.py still refuses the ones that get past it by another route
+	"Purchase Receipt": "public/js/uom_filter.js",
+	"Material Request": "public/js/uom_filter.js",
+	"Stock Entry": "public/js/uom_filter.js",
 	"Budget": ["public/js/budget_control_matrix.js", "public/js/budget.js"],
 	"Budget Plan": "public/js/budget_control_matrix.js",
 	"Budget Control Settings": "public/js/budget_control_matrix.js",
 	"Additional Budget Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
 	"Budget Reclass Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
-	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
+	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/imf_layout.js", "public/js/uom_filter.js"],
 	"Sales Invoice": ["public/js/tax_invoice_tab.js", "public/js/customer_receipt_button.js"],
 	"Sales Order": "public/js/customer_receipt_button.js",
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
-	"Purchase Order": ["public/js/approval_steps.js", "public/js/purchase_approval.js"],
+	"Purchase Order": ["public/js/approval_steps.js", "public/js/purchase_approval.js", "public/js/uom_filter.js"],
 	# the Bank Entry journal's approval (bank_entry_approval.py)
 	"Journal Entry": ["public/js/approval_steps.js", "public/js/bank_entry_approval.js"],
 }
@@ -492,6 +497,7 @@ doc_events = {
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.set_ppn_summary",
 			"imogi_finance.tax_invoice_check.validate",
 			"imogi_finance.purchase_approval.check_purchase_order",
+			"imogi_finance.uom_guard.validate",
 		],
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
 		"before_submit": "imogi_finance.tax_invoice_check.before_submit",
@@ -541,12 +547,21 @@ doc_events = {
 	},
 	# approved on its Request for Quotation, else itself (purchase_approval.py); received / invoiced once approved
 	"Purchase Order": {
+		# a unit with no conversion is read as the stock unit and silently wrecks the quantity
+		# (uom_guard.py)
+		"validate": "imogi_finance.uom_guard.validate",
 		"before_submit": "imogi_finance.purchase_approval.start",
 		"on_cancel": "imogi_finance.purchase_approval.cancel",
 	},
 	"Purchase Receipt": {
-		"validate": "imogi_finance.purchase_approval.check_purchase_order",
+		"validate": [
+			"imogi_finance.uom_guard.validate",
+			"imogi_finance.purchase_approval.check_purchase_order",
+		],
 	},
+	# same guard where stock moves on its own, and where a purchase is first asked for
+	"Material Request": {"validate": "imogi_finance.uom_guard.validate"},
+	"Stock Entry": {"validate": "imogi_finance.uom_guard.validate"},
 	# a payment voucher's Journal Entry cancelled on its own: the voucher back to Approved
 	"Journal Entry": {
 		# a Bank Entry journal waits for its approvers as a draft and is submitted once they have approved it
