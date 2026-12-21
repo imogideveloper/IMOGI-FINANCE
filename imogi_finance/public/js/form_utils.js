@@ -105,6 +105,14 @@ imogi_finance.align_label_column = function (frm, { per_tab = false } = {}) {
 					// the text's own width: the label box itself is stretched to the current column width
 					range.selectNodeContents(label);
 					width = range.getBoundingClientRect().width;
+				}
+				// a label already wrapped over two lines (a site's CSS letting long labels wrap) measures only its
+				// longest line: measured as one line below, as on a tab not shown, so the column does not stay narrow
+				const wrapped =
+					label.offsetParent &&
+					new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
+				if (label.offsetParent && !wrapped) {
+					// measured above
 				} else {
 					// on a tab not shown or in a collapsed section (nothing to measure in the page): the text in the
 					// label's font, so those share the column too. Not what is hidden otherwise (by CSS), nor
@@ -127,6 +135,12 @@ imogi_finance.align_label_column = function (frm, { per_tab = false } = {}) {
 					width = context.measureText(text).width + (parseFloat(style.letterSpacing) || 0) * text.length;
 					// the description's info icon next to it
 					if (label.querySelector(":scope > .info-trigger")) width += 18;
+				}
+				// a label allowed to wrap needs its padding in the column too, or it wraps again (also once measured
+				// on one line, so the column stays the same at every re-measure)
+				const label_style = getComputedStyle(label);
+				if (label_style.whiteSpace !== "nowrap") {
+					width += (parseFloat(label_style.paddingLeft) || 0) + (parseFloat(label_style.paddingRight) || 0) + 1;
 				}
 				// + the " *" a mandatory field's label gets from ::after, which the range leaves out
 				const asterisk = label.classList.contains("reqd") ? 12 : 0;
