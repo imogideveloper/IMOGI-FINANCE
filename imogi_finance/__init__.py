@@ -10,16 +10,10 @@ def _apply_deferred_expense_posting_day():
 	apply()
 
 
-_apply_deferred_expense_posting_day()
-
-
 def _apply_accounts_receivable_customer_id():
 	from imogi_finance.accounts_receivable_customer_id import apply
 
 	apply()
-
-
-_apply_accounts_receivable_customer_id()
 
 
 def _apply_payment_state_bank_reconciliation():
@@ -28,4 +22,21 @@ def _apply_payment_state_bank_reconciliation():
 	apply()
 
 
-_apply_payment_state_bank_reconciliation()
+# erpnext might not be installed/importable yet at the moment this package is
+# first imported - e.g. a fresh bench installing apps one at a time, where
+# `bench build --app imogi_finance` (triggered right after `bench get-app`)
+# runs frappe.init("")'s module-map setup before erpnext's own install step
+# has happened. Reported live: this crashed that exact build with
+# "ModuleNotFoundError: No module named 'erpnext'". A patch that doesn't
+# apply this one time is harmless - every real process (web, scheduler,
+# worker) re-imports this package on its own start, once erpnext is actually
+# present, and picks the patch up then.
+for _apply in (
+	_apply_deferred_expense_posting_day,
+	_apply_accounts_receivable_customer_id,
+	_apply_payment_state_bank_reconciliation,
+):
+	try:
+		_apply()
+	except ImportError:
+		pass

@@ -19,6 +19,14 @@ build-backend = "flit_core.buildapi"
 [tool.bench.dev-dependencies]
 # package_name = "~=1.1.0"
 
+# Required by bench to resolve a compatible Frappe/ERPNext version when
+# installing this app on a fresh bench. erpnext is a hard dependency here:
+# deferred_expense_posting_day.py, accounts_receivable_customer_id.py and
+# payment_state_bank_reconciliation.py all monkeypatch erpnext's own modules.
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0"
+erpnext = ">=16.0.0"
+
 # These apt dependencies will be installed from Ubuntu repositories when you host your app on Frappe Cloud
 [deploy.dependencies.apt]
 packages = []
