@@ -137,6 +137,13 @@ class TestOpenAdvances(FrappeTestCase):
 		_, rows, _, _, _ = execute(frappe._dict(filters))
 		return rows
 
+	def run_summary(self, **filters):
+		filters.setdefault("company", self.company)
+		filters.setdefault("from_date", self.from_date)
+		filters.setdefault("to_date", self.to_date)
+		_, _, _, _, summary = execute(frappe._dict(filters))
+		return {row["label"]: row["value"] for row in summary}
+
 	def row_for(self, rows, voucher_no):
 		matches = [row for row in rows if row["voucher_no"] == voucher_no]
 		self.assertEqual(len(matches), 1, f"expected exactly one row for {voucher_no}, got {len(matches)}")
@@ -263,3 +270,31 @@ class TestOpenAdvances(FrappeTestCase):
 
 		rows = self.run_report(party_type="Supplier", party=self.supplier)
 		self.assertNotIn(pe.name, [row["voucher_no"] for row in rows])
+
+	# -- the summary tiles: grouped by the advance's own nature (party_type), never by a row's own
+	#    cash direction, and an unmatched refund must not inflate the open-advance counts --
+
+	def test_summary_nets_supplier_refund_into_paid_tile(self):
+		"""The bug this fix corrects: a Supplier refund (direction "Received") was landing in
+		"Received in Advance, Net" alongside genuine Customer advances, instead of reducing what
+		was Paid to that same Supplier. Mirrors the real otoxpert.j.frappe.cloud case: a 51.000
+		advance and its unmatched 51.000 refund must net the Paid tile to 0, leave Received
+		untouched, and count only the still-open advance (not its refund) as an open advance."""
+		pe = self.make_pe("Pay", "Supplier", self.supplier, 51000, self.cash, self.creditors)
+		refund = self.make_pe("Receive", "Supplier", self.supplier, 51000, self.creditors, self.cash)
+
+		summary = self.run_summary(party_type="Supplier", party=self.supplier)
+		self.assertEqual(summary["Paid in Advance, Net"], 0)
+		self.assertEqual(summary["Received in Advance, Net"], 0)
+		self.assertEqual(summary["Open Advances"], 1)
+		self.assertEqual(summary["Open Over 30 Days"], 0)
+
+	def test_summary_nets_customer_refund_into_received_tile(self):
+		pe = self.make_pe("Receive", "Customer", self.customer, 500, self.cash, self.debtors)
+		refund = self.make_pe("Pay", "Customer", self.customer, 500, self.debtors, self.cash)
+
+		summary = self.run_summary(party_type="Customer", party=self.customer)
+		self.assertEqual(summary["Paid in Advance, Net"], 0)
+		self.assertEqual(summary["Received in Advance, Net"], 0)
+		self.assertEqual(summary["Open Advances"], 1)
+		self.assertEqual(summary["Open Over 30 Days"], 0)

@@ -225,19 +225,26 @@ def columns():
 		{"label": _("Advance"), "fieldname": "advance", "fieldtype": "Currency", "width": 116},
 		{"label": _("Used"), "fieldname": "used", "fieldtype": "Currency", "width": 104},
 		{"label": _("Outstanding"), "fieldname": "outstanding", "fieldtype": "Currency", "width": 116},
-		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 110},
+		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 170},
 		{"label": _("Age"), "fieldname": "days", "fieldtype": "Int", "width": 70},
 	]
 
 
 def summary(rows, company):
+	"""Grouped by the ADVANCE's own nature (who it is to/from) - never by a row's own cash direction,
+	which was the bug: a Supplier refund (a "Receive", direction "Received") was landing in "Received
+	in Advance" alongside genuine Customer advances, instead of reducing what was Paid to that same
+	Supplier. A Supplier or Employee advance - and whatever refunds it - only ever belongs under "Paid
+	in Advance"; a Customer advance and its refunds only ever under "Received in Advance"."""
 	currency = frappe.get_cached_value("Company", company, "default_currency")
-	open_rows = [row for row in rows if row["status"] != "Settled"]
-	# Signed: a reconciled refund correctly reduces this toward the account's real GL balance; an
-	# unmatched one (negative outstanding) correctly shows up as a deduction here too, rather than being
-	# left out and making this tile overstate what is genuinely still open.
-	paid = sum(row["outstanding"] for row in open_rows if row["direction"] == _("Paid"))
-	received = sum(row["outstanding"] for row in open_rows if row["direction"] == _("Received"))
+	# Signed sum over every row of that party_type (Settled and Refund-Unmatched included): a reconciled
+	# refund reduces this toward the account's real GL balance, and so does an unmatched one (its negative
+	# outstanding) - leaving either out would make the tile overstate what is genuinely still open.
+	paid = sum(row["outstanding"] for row in rows if row["party_type"] in ("Supplier", "Employee"))
+	received = sum(row["outstanding"] for row in rows if row["party_type"] == "Customer")
+	# An unmatched refund is not itself an open advance waiting to be used - it is already reflected,
+	# negatively, in Paid/Received above - so it must not inflate these two counts as well.
+	open_rows = [row for row in rows if row["status"] not in ("Settled", UNMATCHED_LABEL)]
 	late = sum(1 for row in open_rows if row["days"] > 30)
 	return [
 		{"value": paid, "label": _("Paid in Advance, Net"), "datatype": "Currency", "currency": currency, "indicator": "Blue"},
