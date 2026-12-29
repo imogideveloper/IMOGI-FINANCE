@@ -66,7 +66,7 @@ frappe.query_reports["Open Advances"] = {
 			return `<a href="/desk/${frappe.router.slug(data.voucher_type)}/${encodeURIComponent(value)}" title="${frappe.utils.escape_html(`${__(data.voucher_type)} ${value}`)}">${frappe.utils.escape_html(value.replace(/^(ACC|HR)-/, ""))}</a>`;
 		}
 		if (field === "status") {
-			const color = { Open: "orange", Partly: "blue", Settled: "green" }[value] || "gray";
+			const color = { Open: "orange", Partly: "blue", Settled: "green", "Refund - Unmatched": "red" }[value] || "gray";
 			return `<span class="indicator-pill ${color}">${__(value)}</span>`;
 		}
 		if (field === "days") {
