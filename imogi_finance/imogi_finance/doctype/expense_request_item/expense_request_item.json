@@ -22,7 +22,22 @@
   "deferred_periods",
   "deferred_column",
   "prepaid_account",
-  "deferred_end_date"
+  "deferred_end_date",
+  "accrual_section",
+  "is_accrual",
+  "accrual_type",
+  "service_reference",
+  "service_period",
+  "realization",
+  "accrual_matching",
+  "accrual_note",
+  "accrual_column",
+  "accrual_register",
+  "accrual_outstanding",
+  "accrual_amount",
+  "accrual_variance",
+  "accrual_matched_by",
+  "accrual_skipped"
  ],
  "fields": [
   {
@@ -151,12 +166,118 @@
    "label": "End Date",
    "read_only": 1,
    "depends_on": "is_deferred"
+  },
+  {
+   "fieldname": "accrual_section",
+   "fieldtype": "Section Break",
+   "label": "Accrual"
+  },
+  {
+   "fieldname": "is_accrual",
+   "fieldtype": "Check",
+   "label": "Accrual",
+   "description": "This expense was accrued already: its bill settles the accrual"
+  },
+  {
+   "fieldname": "accrual_type",
+   "fieldtype": "Link",
+   "label": "Accrual Type",
+   "options": "Accrual Type",
+   "depends_on": "is_accrual",
+   "mandatory_depends_on": "is_accrual"
+  },
+  {
+   "fieldname": "service_reference",
+   "fieldtype": "Data",
+   "label": "Service Reference",
+   "depends_on": "is_accrual"
+  },
+  {
+   "fieldname": "service_period",
+   "fieldtype": "Date",
+   "label": "Service Period",
+   "depends_on": "is_accrual",
+   "description": "The month the service was used"
+  },
+  {
+   "fieldname": "realization",
+   "fieldtype": "Select",
+   "label": "Realization",
+   "options": "\nFinal\nPartial",
+   "depends_on": "is_accrual"
+  },
+  {
+   "fieldname": "accrual_matching",
+   "fieldtype": "Select",
+   "label": "Matching Status",
+   "options": "\nMatched\nReview Required\nReleased",
+   "depends_on": "is_accrual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accrual_note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "length": 240,
+   "depends_on": "eval:doc.is_accrual && doc.accrual_note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accrual_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accrual_register",
+   "fieldtype": "Link",
+   "label": "Accrual Reference",
+   "options": "Accrual Register",
+   "depends_on": "is_accrual"
+  },
+  {
+   "fieldname": "accrual_outstanding",
+   "fieldtype": "Currency",
+   "label": "Outstanding Accrual",
+   "options": "Company:company:default_currency",
+   "depends_on": "is_accrual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accrual_amount",
+   "fieldtype": "Currency",
+   "label": "Accrual Allocation",
+   "options": "Company:company:default_currency",
+   "depends_on": "is_accrual",
+   "read_only_depends_on": "eval:doc.realization != 'Partial'"
+  },
+  {
+   "fieldname": "accrual_variance",
+   "fieldtype": "Currency",
+   "label": "Variance",
+   "options": "Company:company:default_currency",
+   "depends_on": "is_accrual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accrual_matched_by",
+   "fieldtype": "Select",
+   "label": "Matched",
+   "options": "\nAutomatic\nManual",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "accrual_skipped",
+   "fieldtype": "Check",
+   "label": "Not an Accrual",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-10-20 18:00:00.000000",
+ "modified": "2026-12-30 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Imogi Finance",
  "name": "Expense Request Item",

@@ -1,0 +1,194 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "accrual_register",
+  "company",
+  "allocation_type",
+  "status",
+  "posting_date",
+  "column_break_1",
+  "reference_doctype",
+  "reference_name",
+  "reference_row",
+  "journal_entry",
+  "amounts_section",
+  "allocated_amount",
+  "actual_amount",
+  "column_break_2",
+  "variance",
+  "realization",
+  "matching_method",
+  "reservation",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "accrual_register",
+   "fieldtype": "Link",
+   "label": "Accrual Register",
+   "options": "Accrual Register",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allocation_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Clearing\nDirect Clearing\nRelease\nAdjustment",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Reserved\nUsed\nActive\nCancelled",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Document Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Document",
+   "options": "reference_doctype",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "reference_row",
+   "fieldtype": "Data",
+   "label": "Document Line",
+   "search_index": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "search_index": 1,
+   "description": "The reversal or release journal; the voucher's own when it debited the liability itself (an invoice: none)"
+  },
+  {
+   "fieldname": "amounts_section",
+   "fieldtype": "Section Break",
+   "label": "Amounts"
+  },
+  {
+   "fieldname": "allocated_amount",
+   "fieldtype": "Currency",
+   "label": "Accrual Amount",
+   "in_list_view": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "actual_amount",
+   "fieldtype": "Currency",
+   "label": "Actual Amount",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "variance",
+   "fieldtype": "Currency",
+   "label": "Variance",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "realization",
+   "fieldtype": "Select",
+   "label": "Realization",
+   "options": "\nPartial\nFinal"
+  },
+  {
+   "fieldname": "matching_method",
+   "fieldtype": "Select",
+   "label": "Matched",
+   "options": "\nAutomatic\nManual"
+  },
+  {
+   "fieldname": "reservation",
+   "fieldtype": "Link",
+   "label": "Reservation",
+   "options": "Accrual Allocation",
+   "search_index": 1,
+   "description": "The reservation of its Expense Request it used"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "depends_on": "eval:doc.allocation_type == 'Adjustment'"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 23:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Accrual Allocation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "in_create": 1,
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "sort_field": "creation"
+}

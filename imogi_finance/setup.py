@@ -82,6 +82,9 @@ CUSTOM_FIELDS = {
 			"in_standard_filter": 1,
 			"search_index": 1,
 		},
+		# the journal reversing the accruals its lines settle, posted with it (accrual.clear)
+		{"fieldname": "accrual_journal", "label": "Accrual Reversal", "fieldtype": "Link", "options": "Journal Entry",
+			"insert_after": "expense_request", "read_only": 1, "no_copy": 1, "depends_on": "accrual_journal"},
 		# the Taxes section as the Expense Request's: PPh (applied to every line, see apply_pph_category) and the
 		# tax invoice's check beside it; the totals' PPN at the rate and its rounding (the tax invoice's less it),
 		# set on save (set_ppn_summary)
@@ -125,6 +128,28 @@ CUSTOM_FIELDS = {
 		# a month of a payment voucher's deferred line expensed (deferred_expense.book_voucher_months)
 		{"fieldname": "deferred_voucher", "label": "Deferred From", "fieldtype": "Link", "options": "Administrative Payment Voucher",
 			"read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "administrative_payment_voucher", "depends_on": "deferred_voucher"},
+		# the accrual it recognised (accrual.make_journal)
+		{"fieldname": "accrual_register", "label": "Accrual Register", "fieldtype": "Link", "options": "Accrual Register",
+			"read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "deferred_voucher", "depends_on": "accrual_register"},
+	],
+	# a line billing what was accrued: the accrual it settles (accrual.py), as an Expense Request's line
+	"Purchase Invoice Item": [
+		{"fieldname": "accrual_section", "fieldtype": "Section Break", "label": "Accrual", "insert_after": "service_end_date"},
+		{"fieldname": "is_accrual", "fieldtype": "Check", "label": "Accrual", "description": "This expense was accrued already: its bill settles the accrual", "no_copy": 1, "insert_after": "accrual_section"},
+		{"fieldname": "accrual_type", "fieldtype": "Link", "label": "Accrual Type", "options": "Accrual Type", "depends_on": "is_accrual", "mandatory_depends_on": "is_accrual", "no_copy": 1, "insert_after": "is_accrual"},
+		{"fieldname": "service_reference", "fieldtype": "Data", "label": "Service Reference", "depends_on": "is_accrual", "no_copy": 1, "insert_after": "accrual_type"},
+		{"fieldname": "service_period", "fieldtype": "Date", "label": "Service Period", "depends_on": "is_accrual", "mandatory_depends_on": "", "description": "The month the service was used", "no_copy": 1, "insert_after": "service_reference"},
+		{"fieldname": "realization", "fieldtype": "Select", "label": "Realization", "options": "\nFinal\nPartial", "depends_on": "is_accrual", "no_copy": 1, "insert_after": "service_period"},
+		{"fieldname": "accrual_matching", "fieldtype": "Select", "label": "Matching Status", "options": "\nMatched\nReview Required\nReleased", "depends_on": "is_accrual", "read_only": 1, "no_copy": 1, "insert_after": "realization"},
+		{"fieldname": "accrual_note", "fieldtype": "Data", "label": "Note", "length": 240, "depends_on": "eval:doc.is_accrual && doc.accrual_note", "read_only": 1, "no_copy": 1, "insert_after": "accrual_matching"},
+		{"fieldname": "accrual_column", "fieldtype": "Column Break", "insert_after": "accrual_note"},
+		{"fieldname": "accrual_register", "fieldtype": "Link", "label": "Accrual Reference", "options": "Accrual Register", "depends_on": "is_accrual", "no_copy": 1, "insert_after": "accrual_column"},
+		{"fieldname": "accrual_outstanding", "fieldtype": "Currency", "label": "Outstanding Accrual", "options": "Company:company:default_currency", "depends_on": "is_accrual", "read_only": 1, "no_copy": 1, "insert_after": "accrual_register"},
+		{"fieldname": "accrual_amount", "fieldtype": "Currency", "label": "Accrual Allocation", "options": "Company:company:default_currency", "depends_on": "is_accrual", "read_only_depends_on": "eval:doc.realization != 'Partial'", "no_copy": 1, "insert_after": "accrual_outstanding"},
+		{"fieldname": "accrual_variance", "fieldtype": "Currency", "label": "Variance", "options": "Company:company:default_currency", "depends_on": "is_accrual", "read_only": 1, "no_copy": 1, "insert_after": "accrual_amount"},
+		{"fieldname": "accrual_matched_by", "fieldtype": "Select", "label": "Matched", "options": "\nAutomatic\nManual", "hidden": 1, "read_only": 1, "no_copy": 1, "insert_after": "accrual_variance"},
+		{"fieldname": "accrual_skipped", "fieldtype": "Check", "label": "Not an Accrual", "hidden": 1, "read_only": 1, "no_copy": 1, "insert_after": "accrual_matched_by"},
+		{"fieldname": "expense_request_item", "fieldtype": "Data", "label": "Expense Request Line", "hidden": 1, "read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "accrual_matched_by"},
 	],
 	"Journal Entry Account": [
 		{"fieldname": "deferred_row", "label": "Deferred Line", "fieldtype": "Data", "read_only": 1, "hidden": 1, "no_copy": 1,

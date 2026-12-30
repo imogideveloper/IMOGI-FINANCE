@@ -1,0 +1,490 @@
+{
+ "actions": [],
+ "autoname": "ARL-.YYYY.-.#####",
+ "creation": "2026-12-29 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "main_section",
+  "accrual_register",
+  "company",
+  "service_name",
+  "accrual_type",
+  "branch",
+  "cost_center",
+  "service_reference",
+  "header_column",
+  "service_from",
+  "service_to",
+  "service_period",
+  "status",
+  "posting_date",
+  "requested_by",
+  "journal_entry",
+  "amount_section",
+  "release_amount",
+  "amount_column",
+  "available_amount",
+  "reason_section",
+  "reason",
+  "explanation",
+  "reason_column",
+  "evidence",
+  "approval_tab",
+  "approval_section",
+  "approval_setting",
+  "approval_column",
+  "current_level",
+  "approval_steps_section",
+  "approval_steps",
+  "level_1_section",
+  "level_1_user",
+  "level_1_column",
+  "level_1_approved_on",
+  "level_2_section",
+  "level_2_user",
+  "level_2_column",
+  "level_2_approved_on",
+  "level_3_section",
+  "level_3_user",
+  "level_3_column",
+  "level_3_approved_on",
+  "rejection_section",
+  "rejected_by",
+  "rejected_on",
+  "rejection_column",
+  "rejection_reason",
+  "connections_tab",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break",
+   "label": "Accrual Release Request Information"
+  },
+  {
+   "fieldname": "accrual_register",
+   "fieldtype": "Link",
+   "label": "Accrual Register",
+   "options": "Accrual Register",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "Accrual yang mau dibatalkan karena tagihannya tidak akan datang."
+  },
+  {
+   "fieldname": "service_name",
+   "fieldtype": "Data",
+   "label": "Service Name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "accrual_type",
+   "fieldtype": "Link",
+   "label": "Accrual Type",
+   "options": "Accrual Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "options": "Branch",
+   "label": "Branch",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_reference",
+   "fieldtype": "Data",
+   "label": "Service Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service_from",
+   "fieldtype": "Date",
+   "label": "Service From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_to",
+   "fieldtype": "Date",
+   "label": "Service To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_period",
+   "fieldtype": "Date",
+   "label": "Service Period",
+   "read_only": 1,
+   "depends_on": "eval:false"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nRejected\nCancelled",
+   "default": "Draft",
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Tanggal pembatalan masuk pembukuan."
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "default": "__user",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Release Journal",
+   "options": "Journal Entry",
+   "depends_on": "journal_entry",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_section",
+   "fieldtype": "Section Break",
+   "label": "Amount"
+  },
+  {
+   "fieldname": "release_amount",
+   "fieldtype": "Currency",
+   "label": "Amount to Release",
+   "options": "Company:company:default_currency",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1,
+   "description": "Nilai yang dibatalkan. Boleh sebagian."
+  },
+  {
+   "fieldname": "amount_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "available_amount",
+   "fieldtype": "Currency",
+   "label": "Can Be Released",
+   "options": "Company:company:default_currency",
+   "description": "Sisa accrual, dikurangi yang sudah dipesan dokumen lain.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason_section",
+   "fieldtype": "Section Break",
+   "label": "Why It Is Not Needed"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Select",
+   "label": "Reason",
+   "options": "\nNo longer owed\nConfirmed lower than accrued\nAccrued by mistake\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "explanation",
+   "fieldtype": "Small Text",
+   "label": "Explanation",
+   "reqd": 1,
+   "description": "Kenapa tagihannya tidak akan datang. Tagihan terlambat bukan alasan.",
+   "max_height": "72px"
+  },
+  {
+   "fieldname": "reason_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Attach",
+   "label": "Evidence",
+   "description": "Bukti pendukung, misalnya surat penutupan layanan. Wajib sebelum Submit."
+  },
+  {
+   "fieldname": "approval_tab",
+   "fieldtype": "Tab Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "approval_setting",
+   "fieldtype": "Link",
+   "label": "Approval Setting",
+   "options": "Approval Setting",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "approval_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "current_level",
+   "fieldtype": "Int",
+   "label": "Waiting For Level",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "current_level",
+   "allow_on_submit": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "approval_steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "approval_steps",
+   "fieldtype": "HTML",
+   "label": "Approval Steps"
+  },
+  {
+   "fieldname": "level_1_section",
+   "fieldtype": "Section Break",
+   "label": "Level 1",
+   "depends_on": "level_1_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_1_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_1_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_1_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_2_section",
+   "fieldtype": "Section Break",
+   "label": "Level 2",
+   "depends_on": "level_2_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_2_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_2_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_2_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_3_section",
+   "fieldtype": "Section Break",
+   "label": "Level 3",
+   "depends_on": "level_3_user",
+   "hidden": 1
+  },
+  {
+   "fieldname": "level_3_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "level_3_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_3_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejection_section",
+   "fieldtype": "Section Break",
+   "label": "Rejection",
+   "depends_on": "rejected_by",
+   "hidden": 1
+  },
+  {
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "rejection_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Accrual Release Request",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-30 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Accrual Release Request",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Expense Approver",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "search_fields": "accrual_register,reason",
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

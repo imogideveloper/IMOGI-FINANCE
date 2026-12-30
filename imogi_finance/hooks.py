@@ -143,8 +143,8 @@ doctype_js = {
 	# badge picker for the item-code prefixes an outlet sells
 	"POS Profile": "public/js/pos_profile.js",
 	"BOM": "public/js/bom.js",
-	"Expense Request": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
-	"Administrative Payment Voucher": ["public/js/document_view.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
+	"Expense Request": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/accrual_match.js", "public/js/imf_layout.js"],
+	"Administrative Payment Voucher": ["public/js/document_view.js", "public/js/budget_panel.js", "public/js/approval_steps.js", "public/js/deferred_expense.js", "public/js/accrual_match.js", "public/js/imf_layout.js"],
 	"Tax Invoice OCR Upload": "public/js/imf_layout.js",
 	"Tax Payment Batch": "public/js/document_view.js",
 	"Internal Charge": ["public/js/document_view.js", "public/js/approval_steps.js"],
@@ -158,8 +158,9 @@ doctype_js = {
 	"Budget Plan": "public/js/budget_control_matrix.js",
 	"Budget Control Settings": "public/js/budget_control_matrix.js",
 	"Additional Budget Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
+	"Accrual Release Request": ["public/js/approval_steps.js"],
 	"Budget Reclass Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
-	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/imf_layout.js"],
+	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/accrual_match.js", "public/js/imf_layout.js"],
 	"Sales Invoice": ["public/js/tax_invoice_tab.js", "public/js/customer_receipt_button.js"],
 	"Sales Order": ["public/js/customer_receipt_button.js", "public/js/sales_order_column_picker.js"],
 	"Request for Quotation": ["public/js/tax_invoice_tab.js", "public/js/approval_steps.js", "public/js/purchase_approval.js"],
@@ -489,10 +490,17 @@ doc_events = {
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.set_ppn_summary",
 			"imogi_finance.tax_invoice_check.validate",
 			"imogi_finance.purchase_approval.check_purchase_order",
+			# its lines billing what was accrued: their accruals
+			"imogi_finance.accrual.prepare",
 		],
 		"before_update_after_submit": "imogi_finance.tax_invoice_check.validate",
-		"before_submit": "imogi_finance.tax_invoice_check.before_submit",
+		"before_submit": [
+			"imogi_finance.tax_invoice_check.before_submit",
+			# (last, and before ERPNext books the invoice in on_submit: the budget is checked with the accrual out of it)
+			"imogi_finance.accrual.clear",
+		],
 		"on_submit": [
+			"imogi_finance.accrual.finalize",
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
 			"imogi_finance.payment_state.recompute_for_invoice",
 		],
@@ -500,6 +508,8 @@ doc_events = {
 			"imogi_finance.imogi_finance.doctype.expense_request.expense_request.update_from_invoice",
 			"imogi_finance.tax_invoice_check.sync_upload",
 			"imogi_finance.payment_state.recompute_for_invoice",
+			# (after its own entries and its request's status: the accrual's reversal)
+			"imogi_finance.accrual.restore",
 		],
 		# a write-off / discount can move outstanding_amount without a Payment Entry ever changing
 		"on_update_after_submit": ["imogi_finance.tax_invoice_check.sync_upload", "imogi_finance.payment_state.recompute_for_invoice"],
@@ -566,6 +576,8 @@ doc_events = {
 		"on_cancel": [
 			"imogi_finance.imogi_finance.doctype.administrative_payment_voucher.administrative_payment_voucher.journal_entry_cancelled",
 			"imogi_finance.imogi_finance.doctype.internal_charge.internal_charge.journal_entry_cancelled",
+			# (an accrual's adjustment: its estimate as before)
+			"imogi_finance.accrual.adjustment_cancelled",
 		],
 	},
 	"Payment Entry": {

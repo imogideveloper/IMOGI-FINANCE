@@ -142,8 +142,10 @@ imogi_finance.align_label_column = function (frm, { per_tab = false } = {}) {
 				if (label_style.whiteSpace !== "nowrap") {
 					width += (parseFloat(label_style.paddingLeft) || 0) + (parseFloat(label_style.paddingRight) || 0) + 1;
 				}
-				// + the " *" a mandatory field's label gets from ::after, which the range leaves out
-				const asterisk = label.classList.contains("reqd") ? 12 : 0;
+				// + the " *" a mandatory field's label gets from ::after, which the range leaves out. Room for it on every
+				// label: one that becomes mandatory later (a Payment Entry's Cheque/Reference Date, once the party is
+				// chosen) moved every input of the tab
+				const asterisk = 12;
 				widest = Math.max(widest, width + asterisk);
 				const tab = per_tab_widths && label.closest(".tab-pane");
 				if (tab) per_tab_widths.set(tab, Math.max(per_tab_widths.get(tab) || 0, width + asterisk));

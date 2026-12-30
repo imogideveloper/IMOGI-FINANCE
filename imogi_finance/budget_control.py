@@ -3,7 +3,8 @@ checked where ERPNext does not: on the Expense Request and the Payment Voucher (
 
 A budget's use is counted as ERPNext counts it, and what is promised but not booked yet on top:
 - Actual: the GL entries on its account of its cost center and those under it (ERPNext's get_actual_expense);
-- Reserved (`committed` here; v15's Net Reserved): Expense Requests submitted and not invoiced yet (Pending Approval / Approved), Payment Vouchers to
+- Reserved (`committed` here; v15's Net Reserved): Expense Requests submitted and not invoiced yet (Pending Approval / Approved; a line
+  settling an accrual only by what is above it: REQUEST_AMOUNT), Payment Vouchers to
   pay not posted yet, and the unbilled part of submitted Purchase Orders (ERPNext's ordered amount).
 Available = Budget - Actual - Reserved. Nothing is stored apart: it is read from the documents themselves, so
 it cannot drift from them.
@@ -18,11 +19,18 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import flt, fmt_money, get_last_day, getdate, nowdate
+from frappe.utils import cint, flt, fmt_money, get_last_day, getdate, nowdate
 
 # the documents whose lines are counted as committed: (doctype, item doctype, account field, date field, filters)
 REQUESTS = "Expense Request"
+# what a request's line adds to its budget: its net amount less the accrual it settles, whose expense is booked already
+# (Actual) and is reversed when it is invoiced (accrual.py)
+REQUEST_AMOUNT = "greatest(i.net_amount - if(i.is_accrual = 1 and i.accrual_matching = 'Matched', ifnull(i.accrual_amount, 0), 0), 0)"
 VOUCHERS = "Administrative Payment Voucher"
+
+
+# (as a request's: a voucher's line settling an accrual)
+VOUCHER_AMOUNT = "greatest(i.amount - if(i.is_accrual = 1 and i.accrual_matching = 'Matched', ifnull(i.accrual_amount, 0), 0), 0)"
 
 
 def budgets_for(company, cost_center, account, date):
@@ -93,14 +101,14 @@ def usage(budget, exclude=None, until=None):
 		values,
 	)[0][0]
 	requests = frappe.db.sql(
-		f"""select sum(i.net_amount) from `tabExpense Request Item` i join `tabExpense Request` r on r.name = i.parent
+		f"""select sum({REQUEST_AMOUNT}) from `tabExpense Request Item` i join `tabExpense Request` r on r.name = i.parent
 		where r.docstatus = 1 and r.status in ('Pending Approval', 'Approved') and i.expense_account = %(account)s
 			and i.cost_center in ({under}) and r.request_date between %(start)s and %(end)s
 			and not (%(ex_doctype)s = 'Expense Request' and r.name = %(ex_name)s)""",
 		values,
 	)[0][0]
 	vouchers = frappe.db.sql(
-		f"""select sum(i.amount) from `tabAdministrative Payment Voucher Item` i
+		f"""select sum({VOUCHER_AMOUNT}) from `tabAdministrative Payment Voucher Item` i
 			join `tabAdministrative Payment Voucher` v on v.name = i.parent
 		where v.docstatus = 1 and v.direction = 'Pay' and v.status in ('Pending Approval', 'Approved')
 			and i.account = %(account)s and i.cost_center in ({under}) and v.posting_date between %(start)s and %(end)s
@@ -176,17 +184,17 @@ def movements(budget, from_date, to_date):
 		return flt(frappe.db.sql(query, values)[0][0])
 
 	reservation = (
-		total(f"select sum(i.net_amount) {request_lines} and r.request_date {in_period}")
-		+ total(f"select sum(i.amount) {voucher_lines} and v.posting_date {in_period}")
+		total(f"select sum({REQUEST_AMOUNT}) {request_lines} and r.request_date {in_period}")
+		+ total(f"select sum({VOUCHER_AMOUNT}) {voucher_lines} and v.posting_date {in_period}")
 		+ total(f"select sum(i.amount) {order_lines} and o.transaction_date {in_period}")
 	)
 	consumption = (
 		# each invoice of a request booked its lines once (a cancelled one too, then reversed)
 		total(
-			f"""select sum(i.net_amount * (select count(*) from `tabPurchase Invoice` pi where pi.expense_request = r.name
+			f"""select sum({REQUEST_AMOUNT} * (select count(*) from `tabPurchase Invoice` pi where pi.expense_request = r.name
 				and pi.docstatus in (1, 2) and pi.posting_date {in_period})) {request_lines}"""
 		)
-		+ total(f"select sum(i.amount) {voucher_lines} and v.journal_entry is not null and date(v.posted_on) {in_period}")
+		+ total(f"select sum({VOUCHER_AMOUNT}) {voucher_lines} and v.journal_entry is not null and date(v.posted_on) {in_period}")
 		+ total(
 			f"""select sum(pii.amount) {order_invoices}
 			and pi.docstatus in (1, 2) and pi.posting_date {in_period}"""
@@ -194,7 +202,7 @@ def movements(budget, from_date, to_date):
 	)
 	reversal = (
 		total(
-			f"""select sum(i.net_amount * (select count(*) from `tabPurchase Invoice` pi where pi.expense_request = r.name
+			f"""select sum({REQUEST_AMOUNT} * (select count(*) from `tabPurchase Invoice` pi where pi.expense_request = r.name
 				and pi.docstatus = 2 and date(pi.modified) {in_period})) {request_lines}"""
 		)
 		+ total(
@@ -204,12 +212,12 @@ def movements(budget, from_date, to_date):
 	)
 	release = (
 		total(
-			f"""select sum(i.net_amount) {request_lines} and (
+			f"""select sum({REQUEST_AMOUNT}) {request_lines} and (
 				(r.rejected_on is not null and date(r.rejected_on) {in_period})
 				or (r.rejected_on is null and r.docstatus = 2 and date(r.modified) {in_period}))"""
 		)
 		+ total(
-			f"""select sum(i.amount) {voucher_lines} and (
+			f"""select sum({VOUCHER_AMOUNT}) {voucher_lines} and (
 				(v.rejected_on is not null and date(v.rejected_on) {in_period})
 				or (v.rejected_on is null and v.docstatus = 2 and v.journal_entry is null and date(v.modified) {in_period}))"""
 		)
@@ -233,7 +241,8 @@ def lines_of(doc):
 	if doc.doctype == REQUESTS:
 		for row in doc.get("items") or []:
 			key = (row.expense_account, row.cost_center)
-			lines[key] = lines.get(key, 0) + flt(row.net_amount or (flt(row.amount) - flt(row.discount_amount)))
+			net = flt(row.net_amount or (flt(row.amount) - flt(row.discount_amount)))
+			lines[key] = lines.get(key, 0) + max(net - accrued_of(row), 0)
 	elif doc.doctype == "Internal Charge":
 		# (the cost centers charged: their budgets take it)
 		for row in doc.get("lines") or []:
@@ -242,8 +251,13 @@ def lines_of(doc):
 	elif doc.doctype == VOUCHERS and doc.get("direction") == "Pay":
 		for row in doc.get("items") or []:
 			key = (row.account, row.cost_center)
-			lines[key] = lines.get(key, 0) + flt(row.amount)
+			lines[key] = lines.get(key, 0) + max(flt(row.amount) - accrued_of(row), 0)
 	return {key: amount for key, amount in lines.items() if all(key) and amount}
+
+
+def accrued_of(row):
+	"""The accrual a line settles, in the budget already (as REQUEST_AMOUNT)."""
+	return flt(row.get("accrual_amount")) if cint(row.get("is_accrual")) and row.get("accrual_matching") == "Matched" else 0
 
 
 def date_of(doc):

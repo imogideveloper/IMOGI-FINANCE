@@ -3370,6 +3370,18 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	text-align: center;
 }
 
+/* (the Accrual tick beside it: accrual_match.js) its 72px out of the description's, the others as they are */
+:is([data-page-route="Expense Request"], [data-page-route="Administrative Payment Voucher"]) [data-fieldname="items"] .grid-row > .data-row > .col[data-fieldname="is_accrual"] {
+	flex: 0 0 72px;
+	max-width: 72px;
+	text-align: center;
+}
+
+:is([data-page-route="Expense Request"], [data-page-route="Administrative Payment Voucher"]) [data-fieldname="items"] .grid-row > .data-row:has(> .col[data-fieldname="is_accrual"]) > .col[data-fieldname="description"] {
+	flex: 0 0 calc((100% - 185px) * 0.28 - 72px);
+	max-width: calc((100% - 185px) * 0.28 - 72px);
+}
+
 :is([data-page-route="Expense Request"], [data-page-route="Approval Setting"], [data-page-route="Purchase Invoice"] [data-fieldname="items"]) .form-grid .grid-heading-row,
 :is([data-page-route="Expense Request"], [data-page-route="Approval Setting"], [data-page-route="Purchase Invoice"] [data-fieldname="items"]) .form-grid .grid-heading-row :is(.grid-row, .data-row) {
 	background: var(--at-sidebar-active-bg);

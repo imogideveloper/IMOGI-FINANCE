@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company_section",
+  "company",
+  "settings_section",
+  "settings_column",
+  "enabled",
+  "match_bills",
+  "allow_release",
+  "variance_column",
+  "variance_percent",
+  "variance_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_section",
+   "fieldtype": "Section Break",
+   "depends_on": "eval:doc.__islocal"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "settings_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "settings_column",
+   "fieldtype": "Column Break",
+   "label": "Accrual Settings Information"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Accrual Management",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Mati: accrual baru tidak bisa dicatat, dicocokkan, atau di-release. Yang sudah tercatat tetap ada."
+  },
+  {
+   "fieldname": "match_bills",
+   "fieldtype": "Check",
+   "label": "Match and Clear Bills",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Tagihan melunasi accrual-nya. Mati: tagihan baru dicatat sebagai biaya biasa; yang sudah di-reserve tetap diselesaikan."
+  },
+  {
+   "fieldname": "allow_release",
+   "fieldtype": "Check",
+   "label": "Allow Release",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Accrual yang tidak jadi ditagih bisa dihapus lewat persetujuan. Mati: release baru tidak bisa dibuat atau disetujui."
+  },
+  {
+   "fieldname": "variance_column",
+   "fieldtype": "Column Break",
+   "label": "Variance Limits",
+   "description": "Selisih tagihan dengan estimasi di atas batas ini menunggu persetujuan Accounts Manager."
+  },
+  {
+   "fieldname": "variance_percent",
+   "fieldtype": "Percent",
+   "label": "Percent of the Accrual",
+   "non_negative": 1,
+   "description": "0: tanpa batas. Persen di Accrual Type, jika diisi, dipakai lebih dulu.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "variance_amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "non_negative": 1,
+   "description": "0: tanpa batas. Jika dua-duanya diisi, lewat salah satu saja sudah menunggu."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Accrual Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:company",
+ "naming_rule": "By fieldname",
+ "sort_field": "creation"
+}

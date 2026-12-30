@@ -23,6 +23,7 @@ KINDS = {
 	"Request for Quotation": {"amount": "grand_total", "title": "purchase_vendor", "by": "owner", "cost_center": None},
 	"Purchase Order": {"amount": "grand_total", "title": "supplier_name", "by": "owner", "cost_center": "cost_center"},
 	"Transfer Application": {"amount": "total", "title": "purpose", "by": "requested_by", "cost_center": "cost_center"},
+	"Accrual Release Request": {"amount": "release_amount", "title": "reason", "details": "explanation", "by": "requested_by", "cost_center": "cost_center"},
 }
 MANAGERS = ("Accounts Manager", "System Manager")
 ALL = "All Approvers"

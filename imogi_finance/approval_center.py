@@ -61,6 +61,8 @@ QUEUES = [
 	      amount="total", date="posting_date", extra=["expense_account"]),
 	_spec("Transfer Application", "Transfer Application", "right",
 	      amount="total", date="posting_date", extra=["purpose"]),
+	_spec("Accrual Release Request", "Accrual Release Request", "undo",
+	      amount="release_amount", date="posting_date", extra=["accrual_register", "reason"]),
 	_spec("Purchase Order", "Purchase Order", "shopping-cart",
 	      amount="grand_total", date="transaction_date", party="supplier", party_label="Supplier"),
 	_spec("Request for Quotation", "Request for Quotation", "file",
@@ -75,6 +77,7 @@ OWN_STATUS = {
 	"Additional Budget Request",
 	"Budget Reclass Request",
 	"Transfer Application",
+	"Accrual Release Request",
 	INTERNAL_CHARGE,
 }
 

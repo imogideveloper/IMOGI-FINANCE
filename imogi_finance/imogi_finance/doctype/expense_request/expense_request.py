@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, add_months, cint, flt, get_first_day, getdate
 
-from imogi_finance import approval, budget_control, tax_invoice_check
+from imogi_finance import accrual, approval, budget_control, tax_invoice_check
 
 
 class ExpenseRequest(Document):
@@ -46,6 +46,8 @@ class ExpenseRequest(Document):
 			tax_invoice_check.take_from_upload(self)
 		self.set_totals()
 		tax_invoice_check.validate(self)
+		# the lines billing what was accrued: their accruals
+		accrual.prepare(self)
 		if self.docstatus == 0:
 			self.status = "Draft"
 
@@ -103,6 +105,8 @@ class ExpenseRequest(Document):
 
 	def before_submit(self):
 		tax_invoice_check.before_submit(self)
+		# (before the budget: a line settling an accrual counts by what is above it)
+		accrual.reserve(self)
 		# within the lines' budgets (ERPNext's Budget: Stop refuses, Warn tells), before anyone is asked
 		budget_control.check(self)
 		approval.start(self, [row.expense_account for row in self.items], flt(self.grand_total))
@@ -118,6 +122,7 @@ class ExpenseRequest(Document):
 
 	def on_cancel(self):
 		approval.close_all(self)
+		accrual.drop_reservation(self)
 		self.db_set("status", "Cancelled")
 
 	@frappe.whitelist()
@@ -127,6 +132,7 @@ class ExpenseRequest(Document):
 	@frappe.whitelist()
 	def reject(self, reason: str):
 		approval.reject(self, reason)
+		accrual.drop_reservation(self)
 
 
 def ppn_rounding(tax_invoice_ppn, ppn, precision=2):
@@ -226,6 +232,11 @@ def make_purchase_invoice(source_name: str):
 				"deferred_expense_account": row.prepaid_account if row.is_deferred else None,
 				"service_start_date": row.deferred_start_date if row.is_deferred else None,
 				"service_end_date": row.deferred_end_date if row.is_deferred else None,
+				# the accrual it settles, as matched on the request (matched again on the invoice's save and submit)
+				"expense_request_item": row.name,
+				"is_accrual": row.is_accrual,
+				"accrual_skipped": row.get("accrual_skipped"),
+				**{field: row.get(field) for field in (*accrual.FIELDS, *accrual.AMOUNTS)},
 			},
 		)
 	invoice.set_missing_values()

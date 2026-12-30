@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_first_day, now_datetime
 
-from imogi_finance import approval, budget_control
+from imogi_finance import accrual, approval, budget_control
 
 # who posts an approved voucher (makes its Journal Entry)
 from imogi_finance.imogi_finance.doctype.payment_voucher_settings.payment_voucher_settings import posting_roles
@@ -29,6 +29,8 @@ class AdministrativePaymentVoucher(Document):
 		self.set_mode_of_payment()
 		self.validate_accounts()
 		self.set_deferral()
+		# the lines paying what was accrued: their accruals
+		accrual.prepare(self)
 		self.total = flt(sum(flt(row.amount) for row in self.items), self.precision("total"))
 		# the approvers' cost center: the one all the lines are under (as an Expense Request's)
 		self.cost_center = approval.common_cost_center(row.cost_center for row in self.items)
@@ -107,6 +109,8 @@ class AdministrativePaymentVoucher(Document):
 			self.status = "Approved"
 			self.current_level = 0
 			return
+		# (before the budget: a line settling an accrual counts by what is above it)
+		accrual.reserve(self)
 		# money out: within the lines' budgets (ERPNext's Budget: Stop refuses, Warn tells)
 		budget_control.check(self)
 		approval.start(self, [row.account for row in self.items], flt(self.total), approval.PAYMENT)
@@ -133,9 +137,12 @@ class AdministrativePaymentVoucher(Document):
 			# it links back to this voucher (still submitted): not a reason to refuse
 			journal.flags.ignore_links = True
 			journal.cancel()
+			# (after the voucher's own journal, else the budget would refuse it)
+			accrual.restore(self)
 
 	def on_cancel(self):
 		approval.close_all(self)
+		accrual.drop_reservation(self)
 		self.db_set("status", "Cancelled")
 
 	@frappe.whitelist()
@@ -145,6 +152,7 @@ class AdministrativePaymentVoucher(Document):
 	@frappe.whitelist()
 	def reject(self, reason: str):
 		approval.reject(self, reason)
+		accrual.drop_reservation(self)
 
 	@frappe.whitelist()
 	def post(self, posting_date: str | None = None):
@@ -156,10 +164,13 @@ class AdministrativePaymentVoucher(Document):
 			frappe.throw(_("Only an approved payment voucher is posted."))
 		if posting_date:
 			self.db_set("posting_date", posting_date)
+		# the accruals its lines settle reversed first, so the budget is checked with them out of it
+		accrual.clear(self)
 		journal = self.make_journal_entry()
 		journal.insert()
 		journal.submit()
 		self.db_set({"journal_entry": journal.name, "status": "Posted", "posted_by": frappe.session.user, "posted_on": now_datetime()})
+		accrual.finalize(self, booked_by=journal.name)
 		self.add_comment("Info", _("Posted: Journal Entry {0}").format(journal.name))
 		self.notify_update()
 		return journal.name
@@ -215,3 +226,5 @@ def journal_entry_cancelled(doc, method=None):
 	if not voucher or doc.flags.get("from_payment_voucher"):
 		return
 	frappe.db.set_value("Administrative Payment Voucher", voucher, {"status": "Approved", "journal_entry": None})
+	# what it settled outstanding again, still reserved for the voucher
+	accrual.restore(frappe.get_doc("Administrative Payment Voucher", voucher))

@@ -41,6 +41,8 @@ frappe.ui.form.on("Approval Setting", {
 				? `<span class="text-muted">${__("Every budget request")}</span>`
 				: doc?.applies_to === "Transfer Application"
 				? `<span class="text-muted">${__("Every transfer application")}</span>`
+				: doc?.applies_to === "Accrual Release Request"
+				? `<span class="text-muted">${__("Every accrual release")}</span>`
 				: doc?.all_accounts
 				? `<span class="text-muted">${__("All other accounts")}</span>`
 				: frappe.form.get_formatter("Link")(value, df, options, doc);
@@ -56,7 +58,7 @@ frappe.ui.form.on("Approval Line", {
 	// a purchase / budget line: no account
 	applies_to(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		if (["Purchase (RFQ/PO)", "Budget", "Transfer Application"].includes(row.applies_to)) frappe.model.set_value(cdt, cdn, { expense_account: null, all_accounts: 0 });
+		if (["Purchase (RFQ/PO)", "Budget", "Transfer Application", "Accrual Release Request"].includes(row.applies_to)) frappe.model.set_value(cdt, cdn, { expense_account: null, all_accounts: 0 });
 		frm.refresh_field("approval_lines");
 	},
 	all_accounts(frm, cdt, cdn) {
@@ -93,17 +95,17 @@ function render_coverage(frm) {
 			const count = (key) => rows.filter((row) => row[key] === frm.doc.name).length;
 			field.$wrapper.html(`
 				<div class="imf-cov">
-					<div class="imf-cov-summary">${__("This setting approves the Expense Requests of {0}, the Payment Vouchers of {1}, the purchases of {2}, the budget requests of {3} and the transfer applications of {4} of the {5} cost centers under it; the others go by a nearer setting of their own.", [count("expense"), count("payment"), count("purchase"), count("budget"), count("transfer"), rows.length])}</div>
+					<div class="imf-cov-summary">${__("This setting approves the Expense Requests of {0}, the Payment Vouchers of {1}, the purchases of {2}, the budget requests of {3}, the transfer applications of {4} and the accrual releases of {5} of the {6} cost centers under it; the others go by a nearer setting of their own.", [count("expense"), count("payment"), count("purchase"), count("budget"), count("transfer"), count("release"), rows.length])}</div>
 					<table class="imf-cov-table">
-						<thead><tr><th>${__("Cost Center")}</th><th>${__("Expense Request")}</th><th>${__("Payment Voucher")}</th><th>${__("Purchase (RFQ/PO)")}</th><th>${__("Budget")}</th><th>${__("Transfer")}</th></tr></thead>
+						<thead><tr><th>${__("Cost Center")}</th><th>${__("Expense Request")}</th><th>${__("Payment Voucher")}</th><th>${__("Purchase (RFQ/PO)")}</th><th>${__("Budget")}</th><th>${__("Transfer")}</th><th>${__("Release")}</th></tr></thead>
 						<tbody>${rows
 							.map(
 								(row, i) =>
 									// a heading for each group (branch / head office), its cost centers under it
 									(rows.length > 1 && row.group !== rows[i - 1]?.group
-										? `<tr class="imf-cov-group"><td colspan="6">${short(row.group)}</td></tr>`
+										? `<tr class="imf-cov-group"><td colspan="7">${short(row.group)}</td></tr>`
 										: "") +
-									`<tr><td class="${rows.length > 1 ? "imf-cov-name" : ""}">${short(row.cost_center)}</td><td>${cell(row.expense)}</td><td>${cell(row.payment)}</td><td>${cell(row.purchase)}</td><td>${cell(row.budget)}</td><td>${cell(row.transfer)}</td></tr>`
+									`<tr><td class="${rows.length > 1 ? "imf-cov-name" : ""}">${short(row.cost_center)}</td><td>${cell(row.expense)}</td><td>${cell(row.payment)}</td><td>${cell(row.purchase)}</td><td>${cell(row.budget)}</td><td>${cell(row.transfer)}</td><td>${cell(row.release)}</td></tr>`
 							)
 							.join("")}</tbody>
 					</table>

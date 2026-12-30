@@ -1,0 +1,402 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 16:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "main_section",
+  "service_name",
+  "branch",
+  "accrual_type",
+  "cost_center",
+  "service_reference",
+  "posting_date",
+  "amount",
+  "column_break_1",
+  "supplier",
+  "service_from",
+  "service_to",
+  "service_period",
+  "status",
+  "outstanding_accrual",
+  "balance_section",
+  "adjustment_amount",
+  "cleared_amount",
+  "column_break_3",
+  "released_amount",
+  "reserved_amount",
+  "history_section",
+  "history_html",
+  "more_section",
+  "company",
+  "method",
+  "journal_entry",
+  "column_break_2",
+  "remarks",
+  "duplicate_reason",
+  "accounting_tab",
+  "expense_account",
+  "project",
+  "column_break_5",
+  "accrued_account",
+  "journal_entry_row",
+  "amended_from",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break",
+   "label": "Accrual Register Information"
+  },
+  {
+   "fieldname": "service_name",
+   "fieldtype": "Data",
+   "label": "Service Name",
+   "in_list_view": 1,
+   "description": "Nama yang gampang dikenali, misalnya Listrik Medan Ring. Kosongkan: diisi jenis dan cabangnya."
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Cabang yang memakai layanan ini. Cost Center terisi sendiri."
+  },
+  {
+   "fieldname": "accrual_type",
+   "fieldtype": "Link",
+   "label": "Accrual Type",
+   "options": "Accrual Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Jenis biaya, misalnya listrik atau air. Menentukan akun yang dipakai."
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "read_only_depends_on": "eval:doc.method == 'Existing Journal Entry'",
+   "description": "Yang menanggung biaya ini. Tagihannya harus di cost center yang sama."
+  },
+  {
+   "fieldname": "service_reference",
+   "fieldtype": "Data",
+   "label": "Service Reference",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Nomor pelanggan atau nomor meter. Dipakai untuk mencocokkan tagihan."
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "default": "Today",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only_depends_on": "eval:doc.method == 'Existing Journal Entry'",
+   "in_list_view": 1,
+   "description": "Tanggal estimasi masuk pembukuan, biasanya tanggal tutup buku."
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Original Accrual",
+   "reqd": 1,
+   "non_negative": 1,
+   "options": "Company:company:default_currency",
+   "description": "Nilai estimasi, sebelum PPN."
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "description": "Vendor yang akan menagih, kalau sudah diketahui."
+  },
+  {
+   "fieldname": "service_from",
+   "fieldtype": "Date",
+   "label": "Service From",
+   "description": "Awal periode pemakaian yang diestimasi."
+  },
+  {
+   "fieldname": "service_to",
+   "fieldtype": "Date",
+   "label": "Service To",
+   "description": "Akhir periode pemakaian. Bulannya dipakai untuk mencocokkan tagihan."
+  },
+  {
+   "fieldname": "service_period",
+   "fieldtype": "Date",
+   "label": "Service Period",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Bulan pemakaian, dari Service To.",
+   "depends_on": "eval:false",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nOpen\nPartially Settled\nCleared\nReleased\nClosed\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "description": "Open: menunggu tagihan. Partially Settled: baru sebagian. Cleared: ditutup tagihan. Released: dibatalkan. Closed: sebagian ditutup tagihan, sisanya dibatalkan."
+  },
+  {
+   "fieldname": "outstanding_accrual",
+   "fieldtype": "Currency",
+   "label": "Outstanding",
+   "no_copy": 1,
+   "in_list_view": 1,
+   "read_only": 1,
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "description": "Sisa estimasi yang belum ditutup."
+  },
+  {
+   "fieldname": "balance_section",
+   "fieldtype": "Section Break",
+   "label": "Balance Details"
+  },
+  {
+   "fieldname": "adjustment_amount",
+   "fieldtype": "Currency",
+   "label": "Approved Adjustments",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "default": "0",
+   "no_copy": 1,
+   "description": "Total koreksi estimasi, bisa tambah atau kurang."
+  },
+  {
+   "fieldname": "cleared_amount",
+   "fieldtype": "Currency",
+   "label": "Cleared",
+   "no_copy": 1,
+   "read_only": 1,
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "description": "Sudah ditutup oleh tagihan atau pembayaran."
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "released_amount",
+   "fieldtype": "Currency",
+   "label": "Released",
+   "no_copy": 1,
+   "read_only": 1,
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "description": "Dibatalkan karena tagihannya tidak akan datang."
+  },
+  {
+   "fieldname": "reserved_amount",
+   "fieldtype": "Currency",
+   "label": "Reserved",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "is_virtual": 1,
+   "description": "Sudah dipesan Expense Request, Payment Voucher, atau Release yang belum selesai."
+  },
+  {
+   "fieldname": "history_section",
+   "fieldtype": "Section Break",
+   "label": "Settlement",
+   "depends_on": "eval:doc.docstatus"
+  },
+  {
+   "fieldname": "history_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "more_section",
+   "fieldtype": "Section Break",
+   "label": "More Information"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "description": "Perusahaan yang menanggung biaya ini."
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Recognition",
+   "options": "New Journal Entry\nExisting Journal Entry",
+   "default": "New Journal Entry",
+   "reqd": 1,
+   "description": "New Journal Entry: jurnal dibuat otomatis. Existing Journal Entry: jurnalnya sudah ada, tinggal didaftarkan."
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "search_index": 1,
+   "read_only": 1,
+   "description": "Jurnal yang mencatat estimasi ini.",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "max_height": "72px"
+  },
+  {
+   "fieldname": "duplicate_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for a Second Accrual",
+   "description": "Isi hanya kalau layanan dan bulan yang sama sudah pernah di-accrual.",
+   "max_height": "72px"
+  },
+  {
+   "fieldname": "accounting_tab",
+   "fieldtype": "Tab Break",
+   "label": "Accounting"
+  },
+  {
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account",
+   "read_only_depends_on": "eval:doc.method == 'Existing Journal Entry'",
+   "description": "Akun biaya, diambil dari Accrual Type."
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "read_only_depends_on": "eval:doc.method == 'Existing Journal Entry'"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accrued_account",
+   "fieldtype": "Link",
+   "label": "Accrued Account",
+   "options": "Account",
+   "description": "Akun utang biaya tempat estimasi menunggu tagihan, diambil dari Accrual Type."
+  },
+  {
+   "fieldname": "journal_entry_row",
+   "fieldtype": "Data",
+   "label": "Journal Entry Line",
+   "read_only": 1,
+   "hidden": 1,
+   "search_index": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Accrual Register",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 23:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "Accrual Register",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "report": 1,
+   "export": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "autoname": "ACR-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "sort_field": "posting_date",
+ "search_fields": "service_name,accrual_type,service_reference,branch"
+}
