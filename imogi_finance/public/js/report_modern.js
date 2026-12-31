@@ -252,14 +252,18 @@
 					if (!smallest || value < smallest[column.fieldname]) smallest = row;
 				} else if (typeof value === "string" && !value.includes("<")) {
 					if (tree) deepest = Math.max(deepest, cint(row.indent));
-					if (value.length > longest.length) longest = value;
+					// (as the cell shows it: an item or an employee has its name after the code)
+					const shown = String((column.fieldtype === "Link" && frappe.form.link_formatters?.[column.options]?.(value, row, column)) || value);
+					if (shown.length > longest.length) longest = shown;
 				}
 			}
 			// (an empty column counts as one of numbers for DataTable: its name to the right)
 			if (!number && !column.align && !longest && !largest) column.align = "left";
 			if (longest && !number) {
 				if (column.fieldtype === "Date") longest = frappe.datetime.str_to_user(longest) || longest;
-				need = Math.max(need, Math.min(320, measure(longest) + 24 + (tree ? 24 + deepest * 20 : 0)));
+				// (the name of an account or a warehouse shows whole; only a longer text, a list of accounts or a remark, stops at 320)
+				const whole = measure(longest) + 24 + (tree ? 24 + deepest * 20 : 0);
+				need = Math.max(need, whole <= 460 ? whole : 320);
 			}
 			if (number) {
 				for (const row of [largest, smallest]) {
