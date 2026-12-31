@@ -1,0 +1,527 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "main_section",
+  "source",
+  "bank_transaction",
+  "cash_account",
+  "journal_entry",
+  "bank_account",
+  "transaction_date",
+  "original_amount",
+  "header_column",
+  "status",
+  "sender_name",
+  "bank_reference",
+  "bank_description",
+  "evidence",
+  "check_section",
+  "similar_html",
+  "check_column",
+  "proceed_reason",
+  "balance_section",
+  "cleared_amount",
+  "reserved_amount",
+  "outstanding_amount",
+  "aging_days",
+  "balance_column",
+  "identification_status",
+  "bank_status",
+  "more_section",
+  "company",
+  "assigned_to",
+  "more_column",
+  "remarks",
+  "accounting_tab",
+  "accounts_section",
+  "cg_account",
+  "bank_ledger",
+  "branch",
+  "accounts_column",
+  "posting_date",
+  "currency",
+  "cost_center",
+  "reversal_section",
+  "reversal_journal",
+  "reversal_date",
+  "reversal_column",
+  "reversal_reason",
+  "active_key",
+  "journal_row",
+  "reminded_on",
+  "amended_from",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break",
+   "label": "CG Register Information"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Bank Transaction\nCash\nExisting Journal",
+   "default": "Bank Transaction",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "description": "Bank Transaction: uang masuk dari mutasi bank. Cash: uang tunai yang diterima langsung. Existing Journal: saldo lama yang jurnalnya sudah ada, tinggal didaftarkan."
+  },
+  {
+   "fieldname": "bank_transaction",
+   "fieldtype": "Link",
+   "label": "Bank Transaction",
+   "options": "Bank Transaction",
+   "search_index": 1,
+   "description": "Uang masuk yang belum ketahuan pengirimnya. Pilih di sini, isian lain terisi sendiri.",
+   "depends_on": "eval:doc.source === 'Bank Transaction'",
+   "mandatory_depends_on": "eval:doc.source === 'Bank Transaction'"
+  },
+  {
+   "fieldname": "cash_account",
+   "fieldtype": "Link",
+   "label": "Cash Account",
+   "options": "Account",
+   "depends_on": "eval:doc.source === 'Cash'",
+   "mandatory_depends_on": "eval:doc.source === 'Cash'",
+   "description": "Kas yang menerima uangnya"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Jurnal yang mencatat uang ini. Dibuat otomatis saat Submit, atau dipilih untuk saldo lama.",
+   "read_only_depends_on": "eval:doc.source !== 'Existing Journal'",
+   "mandatory_depends_on": "eval:doc.source === 'Existing Journal'"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account",
+   "in_standard_filter": 1,
+   "description": "Rekening yang menerima uangnya",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'",
+   "depends_on": "eval:doc.source !== 'Cash'"
+  },
+  {
+   "fieldname": "transaction_date",
+   "fieldtype": "Date",
+   "label": "Transaction Date",
+   "in_standard_filter": 1,
+   "description": "Tanggal uangnya diterima. Umur CG dihitung dari sini.",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'",
+   "mandatory_depends_on": "eval:doc.source === 'Cash'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "original_amount",
+   "fieldtype": "Currency",
+   "label": "Original Amount",
+   "options": "Company:company:default_currency",
+   "description": "Nilai uang yang masuk",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'",
+   "mandatory_depends_on": "eval:doc.source === 'Cash'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nOpen\nPartially Cleared\nCleared\nReversed\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "description": "Open: belum diselesaikan. Partially Cleared: baru sebagian. Cleared: sudah selesai semua."
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Sender Name",
+   "description": "Nama pengirim di mutasi bank. Bisa kosong atau terpotong, tergantung banknya.",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bank_reference",
+   "fieldtype": "Data",
+   "label": "Bank Reference",
+   "description": "Nomor referensi dari bank, kalau ada",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'"
+  },
+  {
+   "fieldname": "bank_description",
+   "fieldtype": "Small Text",
+   "label": "Bank Description",
+   "description": "Keterangan mutasi dari bank",
+   "read_only_depends_on": "eval:doc.source === 'Bank Transaction'",
+   "max_height": "76px"
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Attach",
+   "label": "Evidence",
+   "depends_on": "eval:doc.source === 'Cash'",
+   "mandatory_depends_on": "eval:doc.source === 'Cash'",
+   "description": "Bukti terima uang tunainya, misalnya foto tanda terima. Wajib, karena tidak ada mutasi bank."
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "Possible Match",
+   "depends_on": "eval:(!doc.docstatus && doc.source !== 'Existing Journal') || doc.proceed_reason || (doc.docstatus === 1 && doc.outstanding_amount > doc.reserved_amount)"
+  },
+  {
+   "fieldname": "similar_html",
+   "fieldtype": "HTML",
+   "label": "Possible Match"
+  },
+  {
+   "fieldname": "check_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "proceed_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason to Continue",
+   "no_copy": 1,
+   "description": "Wajib diisi hanya kalau di sebelah kiri ada yang mirip, tapi memang bukan uang yang sama",
+   "max_height": "76px",
+   "depends_on": "eval:!doc.docstatus || doc.proceed_reason"
+  },
+  {
+   "fieldname": "balance_section",
+   "fieldtype": "Section Break",
+   "label": "Balance Details"
+  },
+  {
+   "fieldname": "cleared_amount",
+   "fieldtype": "Currency",
+   "label": "Cleared",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Bagian yang sudah diselesaikan"
+  },
+  {
+   "fieldname": "reserved_amount",
+   "fieldtype": "Currency",
+   "label": "Reserved",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Sudah diajukan, tapi masih menunggu persetujuan atau pembayaran"
+  },
+  {
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "label": "Outstanding",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Sisa yang belum diselesaikan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "aging_days",
+   "fieldtype": "Int",
+   "label": "Aging (Days)",
+   "read_only": 1,
+   "is_virtual": 1,
+   "description": "Sudah berapa hari sejak uangnya masuk"
+  },
+  {
+   "fieldname": "balance_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "identification_status",
+   "fieldtype": "Select",
+   "label": "Identification",
+   "options": "Unidentified\nPartially Identified\nIdentified",
+   "default": "Unidentified",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Apakah pemilik atau tujuan uangnya sudah diketahui"
+  },
+  {
+   "fieldname": "bank_status",
+   "fieldtype": "Data",
+   "label": "Bank Reconciliation",
+   "read_only": 1,
+   "is_virtual": 1,
+   "description": "Apakah mutasi banknya sudah cocok dengan jurnal CG ini",
+   "depends_on": "eval:doc.source === 'Bank Transaction'"
+  },
+  {
+   "fieldname": "more_section",
+   "fieldtype": "Section Break",
+   "label": "More Information",
+   "hidden": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "description": "Perusahaan yang menerima uangnya"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "label": "Assigned To",
+   "options": "User",
+   "allow_on_submit": 1,
+   "in_standard_filter": 1,
+   "description": "Yang bertugas mencari tahu ini uang siapa"
+  },
+  {
+   "fieldname": "more_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "allow_on_submit": 1,
+   "description": "Catatan bebas, misalnya hasil tanya ke customer",
+   "max_height": "76px"
+  },
+  {
+   "fieldname": "accounting_tab",
+   "fieldtype": "Tab Break",
+   "label": "Accounting"
+  },
+  {
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "fieldname": "cg_account",
+   "fieldtype": "Link",
+   "label": "CG Account",
+   "options": "Account",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "Akun penampung uang yang belum dikenal, dari CG Settings"
+  },
+  {
+   "fieldname": "bank_ledger",
+   "fieldtype": "Link",
+   "label": "Received In",
+   "options": "Account",
+   "read_only": 1,
+   "description": "Akun bank atau kas di pembukuan yang menerima uangnya",
+   "in_standard_filter": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "in_standard_filter": 1,
+   "description": "Cabang yang mencatat uang ini selama belum dikenal. Cost Center terisi sendiri."
+  },
+  {
+   "fieldname": "accounts_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "read_only": 1,
+   "description": "Tanggal masuk pembukuan. Sama dengan tanggal uangnya diterima, atau hari terbuka pertama kalau harinya sudah ditutup."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "description": "Mata uang rekeningnya"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "description": "Cost center jurnalnya"
+  },
+  {
+   "fieldname": "reversal_section",
+   "fieldtype": "Section Break",
+   "label": "Reversal",
+   "depends_on": "reversal_date"
+  },
+  {
+   "fieldname": "reversal_journal",
+   "fieldtype": "Link",
+   "label": "Reversal Journal",
+   "options": "Journal Entry",
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Jurnal pembaliknya",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_date",
+   "fieldtype": "Date",
+   "label": "Reversal Date",
+   "no_copy": 1,
+   "description": "Tanggal dibalik",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reversal_reason",
+   "fieldtype": "Small Text",
+   "label": "Reversal Reason",
+   "no_copy": 1,
+   "description": "Alasan dibalik",
+   "read_only": 1
+  },
+  {
+   "fieldname": "active_key",
+   "fieldtype": "Data",
+   "label": "Active Key",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "journal_row",
+   "fieldtype": "Data",
+   "label": "Journal Row",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reminded_on",
+   "fieldtype": "Date",
+   "label": "Reminded On",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "CG Register",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "CG Register",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "autoname": "CG-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "sort_field": "transaction_date",
+ "search_fields": "sender_name,bank_reference,transaction_date"
+}

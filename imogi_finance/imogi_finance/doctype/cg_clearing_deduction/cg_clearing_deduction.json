@@ -1,0 +1,66 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 15:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "account",
+  "cost_center",
+  "description",
+  "amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "Potongan yang membuat uangnya kurang dari invoice, misalnya PPh 23 dibayar di muka atau biaya bank"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Kosong berarti cost center clearing ini"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "Keterangan, misalnya nomor bukti potong"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Nilai potongannya"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 15:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "CG Clearing Deduction",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1,
+ "sort_field": "creation"
+}

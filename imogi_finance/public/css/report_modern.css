@@ -1,0 +1,651 @@
+/* Every query report in one design (report_modern.js): white buttons, the filters in one row, the summary from the left,
+   the table at the size of the modern lists (12px) with its groups, totals and empty rows told apart, the footer. */
+#page-query-report {
+	--itr-line: #d9e1ea;
+	--itr-title: #0a2a6b;
+	--itr-text: #1b2d47;
+	--itr-muted: #64748b;
+	--itr-head: #e3ecf6;
+	--itr-head-text: #17335f;
+	--itr-chip: #f1f4f7;
+	--itr-group: #edf3fb;
+	--itr-total: #f4f6f8;
+	--itr-grand: #dbe7f5;
+	--itr-hover: #f5f9ff;
+	--itr-blue: #1a5fd0;
+	--itr-red: #b42318;
+	--itr-green: #1f7a4d;
+	--itr-card: var(--card-bg, #fff);
+}
+[data-theme="dark"] #page-query-report {
+	--itr-line: var(--border-color);
+	--itr-title: #cfe0ff;
+	--itr-text: var(--text-color);
+	--itr-muted: var(--text-muted);
+	--itr-head: #262c33;
+	--itr-head-text: #c3ccd6;
+	--itr-chip: var(--control-bg);
+	--itr-group: #20272f;
+	--itr-total: #22262b;
+	--itr-grand: #263a52;
+	--itr-hover: #232a33;
+	--itr-blue: #7fb4ea;
+	--itr-red: #f08a80;
+	--itr-green: #6cc598;
+}
+
+/* the buttons at the top */
+#page-query-report .page-head .page-actions .btn-default,
+#page-query-report .itr-menu-button,
+#page-query-report .report-footer .tree-footer .btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 1px solid var(--itr-line);
+	border-radius: 6px;
+	background: var(--itr-card);
+	box-shadow: none;
+	color: var(--itr-text);
+	font-size: 12px;
+	font-weight: 500;
+}
+#page-query-report .page-head .page-actions .btn-default > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+#page-query-report .page-head .page-actions .btn-default.icon-btn {
+	justify-content: center;
+	padding: 0;
+}
+#page-query-report .page-head .page-actions .btn-default:is(:hover, :focus, [aria-expanded="true"]),
+#page-query-report .itr-menu-button:is(:hover, :focus, [aria-expanded="true"]),
+#page-query-report .report-footer .tree-footer .btn:is(:hover, :focus) {
+	border-color: #b9c8da;
+	background: var(--itr-hover);
+	color: var(--itr-title);
+}
+#page-query-report :is(.page-actions .btn-default, .itr-menu-button, .tree-footer .btn) svg {
+	flex: none;
+	margin: 0;
+}
+/* the menus, then the report's own buttons */
+#page-query-report .page-actions .custom-actions > button.btn {
+	order: 2;
+}
+#page-query-report .page-head .page-title .navbar-breadcrumbs > li:last-child > a {
+	color: var(--itr-title) !important;
+	font-weight: 650;
+}
+
+/* filters */
+#page-query-report .page-form.itr-form {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: 0 15px;
+	padding: 8px 0 12px;
+	border-top: 1px solid var(--itr-line);
+	border-bottom: 1px solid var(--itr-line);
+}
+#page-query-report .page-form.itr-form.hide {
+	display: none;
+}
+#page-query-report .itr-filters {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+}
+#page-query-report .itr-form .frappe-control {
+	flex: 0 0 auto;
+	width: auto;
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+}
+#page-query-report .itr-form .frappe-control:is(.hide-control, .hidden, .hide) {
+	display: none !important;
+}
+#page-query-report .itr-filters .frappe-control {
+	width: 170px;
+}
+#page-query-report .itr-filters .frappe-control:is([data-fieldtype="Date"], [data-fieldtype="Datetime"], [data-fieldtype="Int"]) {
+	width: 104px;
+}
+#page-query-report .itr-filters .frappe-control:is([data-fieldtype="DateRange"], [data-fieldtype="MultiSelectList"]) {
+	width: 190px;
+}
+#page-query-report .itr-filters .frappe-control[data-fieldname$="fiscal_year"] {
+	width: 84px;
+}
+/* as wide as what is chosen */
+#page-query-report .itr-filters .frappe-control:is([data-fieldtype="Select"], [data-fieldname="company"]) {
+	width: auto;
+	max-width: 280px !important;
+}
+/* (list_filter_fit.js widens a filter to its longest option: for the others) */
+#page-query-report .itr-filters .frappe-control:is([data-fieldtype="Select"], [data-fieldname="company"]),
+#page-query-report .itr-join > .frappe-control {
+	flex: 0 0 auto !important;
+	min-width: 0 !important;
+}
+#page-query-report .itr-fields .frappe-control {
+	max-width: none !important;
+	min-width: 0 !important;
+}
+#page-query-report .itr-filters :is([data-fieldtype="Select"] select, [data-fieldname="company"] input) {
+	field-sizing: content;
+	width: auto;
+	min-width: 80px;
+	max-width: 100%;
+}
+
+#page-query-report .itr-form :is(input.form-control, select.form-control, .multiselect-list > .form-control) {
+	height: 30px;
+	padding: 4px 10px;
+	border: 1px solid var(--itr-line);
+	border-radius: 6px;
+	background: var(--itr-chip);
+	box-shadow: none;
+	color: var(--itr-text);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 20px;
+}
+#page-query-report .itr-filters :is(input.bold, select.bold) {
+	color: var(--itr-title);
+	font-weight: 650;
+}
+#page-query-report .itr-form select.form-control {
+	padding-right: 28px !important;
+}
+#page-query-report .itr-form :is(input.form-control, select.form-control, .multiselect-list > .form-control):focus {
+	border-color: var(--itr-blue);
+	background: var(--itr-card);
+}
+#page-query-report .itr-form .select-icon {
+	top: auto;
+	right: 9px;
+	bottom: 8px;
+	left: auto !important;
+	display: flex;
+	height: 14px;
+	align-items: center;
+}
+#page-query-report .itr-form .frappe-control > .placeholder {
+	top: auto;
+	bottom: 5px;
+	left: 11px;
+	font-size: 12px;
+	line-height: 20px;
+}
+#page-query-report .itr-form .multiselect-list {
+	height: 30px;
+}
+#page-query-report .itr-form .multiselect-list .status-text {
+	line-height: 20px;
+}
+
+/* a period: one box, "2026 – 2026" */
+#page-query-report .itr-join {
+	display: flex;
+	align-items: center;
+	border: 1px solid var(--itr-line);
+	border-radius: 6px;
+	background: var(--itr-chip);
+}
+#page-query-report .itr-join:not(:has(> .frappe-control:not(.hide-control, .hidden, .hide))) {
+	display: none;
+}
+#page-query-report .itr-form .itr-join :is(input.form-control, select.form-control) {
+	height: 28px;
+	border-color: transparent;
+	background: transparent;
+}
+#page-query-report .itr-join:focus-within {
+	border-color: var(--itr-blue);
+}
+#page-query-report .itr-join > .frappe-control:not([data-fieldtype="Select"]) input.form-control {
+	text-align: center;
+}
+#page-query-report .itr-filters .itr-join > .frappe-control[data-fieldname$="fiscal_year"] {
+	width: 58px;
+}
+#page-query-report .itr-filters .itr-join > .frappe-control:is([data-fieldname$="fiscal_year"], [data-fieldtype="Date"]) input {
+	padding-right: 6px;
+	padding-left: 6px;
+}
+#page-query-report .itr-filters .itr-join > .frappe-control[data-fieldtype="Date"] {
+	width: 92px;
+}
+#page-query-report .itr-join > [data-fieldtype="Select"] {
+	border-right: 1px solid var(--itr-line);
+}
+#page-query-report .itr-join > .itr-to {
+	position: relative;
+	overflow: visible;
+}
+#page-query-report .itr-join > .itr-to::before {
+	position: absolute;
+	z-index: 1;
+	top: 4px;
+	left: -4px;
+	color: var(--itr-muted);
+	content: "–";
+	line-height: 20px;
+	pointer-events: none;
+}
+/* (Link's arrow to open its document: no room, and nothing to open here) */
+#page-query-report .itr-join .link-btn {
+	display: none !important;
+}
+
+/* Filter, Options */
+#page-query-report .itr-side {
+	display: flex;
+	flex: none;
+	gap: 8px;
+}
+#page-query-report .itr-menu {
+	position: relative;
+}
+#page-query-report .itr-menu-button {
+	height: 30px;
+	padding: 0 10px;
+	white-space: nowrap;
+}
+#page-query-report .itr-count {
+	min-width: 18px;
+	padding: 0 5px;
+	border-radius: 9px;
+	background: var(--itr-blue);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+}
+[data-theme="dark"] #page-query-report .itr-count {
+	color: #10233c;
+}
+#page-query-report .itr-panel {
+	position: absolute;
+	z-index: 20;
+	top: calc(100% + 6px);
+	right: 0;
+	width: max-content;
+	max-width: calc(100vw - 32px);
+	padding: 14px 16px;
+	border: 1px solid var(--itr-line);
+	border-radius: 8px;
+	background: var(--itr-card);
+	box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+#page-query-report .itr-panel[hidden],
+#page-query-report .itr-count[hidden] {
+	display: none;
+}
+#page-query-report .itr-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 16px;
+	width: min(480px, calc(100vw - 66px));
+}
+#page-query-report .itr-fields .itr-join {
+	align-items: flex-end;
+}
+#page-query-report .itr-fields .itr-join .frappe-control {
+	flex: 1 1 0 !important;
+}
+#page-query-report .itr-form .awesomplete,
+#page-query-report .itr-form :is(input, select).form-control {
+	display: block;
+}
+#page-query-report .itr-label {
+	margin-bottom: 4px;
+	color: var(--itr-muted);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+}
+/* the label says it already */
+#page-query-report .itr-fields input.form-control::placeholder,
+#page-query-report .itr-fields .frappe-control > .placeholder,
+#page-query-report .itr-fields .status-text .text-extra-muted {
+	opacity: 0;
+}
+#page-query-report .itr-checks {
+	display: grid;
+	gap: 10px;
+	min-width: 200px;
+}
+#page-query-report .itr-checks:has(> :nth-child(7)) {
+	grid-template-columns: repeat(2, max-content);
+	column-gap: 28px;
+}
+#page-query-report .itr-checks .checkbox {
+	margin: 0;
+}
+#page-query-report .itr-checks .checkbox label {
+	margin: 0;
+	font-size: 12px;
+	white-space: nowrap;
+}
+#page-query-report .itr-checks .label-area {
+	color: var(--itr-text);
+	font-size: 12px;
+}
+
+/* summary */
+#page-query-report .report-summary {
+	flex-wrap: wrap;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 12px 0;
+	margin: 0 15px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--itr-line);
+	border-radius: 0;
+	background: transparent;
+}
+#page-query-report .report-summary:empty {
+	display: none !important;
+}
+#page-query-report .report-summary .summary-item {
+	flex: 1 1 0;
+	min-width: max-content;
+	max-width: 340px;
+	height: auto;
+	margin: 0;
+	padding: 2px 20px;
+	place-content: flex-start;
+}
+#page-query-report .report-summary .summary-item:first-child {
+	padding-left: 0;
+}
+#page-query-report .report-summary .summary-item + .summary-item {
+	border-left: 1px solid var(--itr-line);
+}
+#page-query-report .report-summary .summary-label {
+	color: var(--itr-muted);
+	font-size: 12px;
+	line-height: 18px;
+	text-align: left;
+}
+#page-query-report .report-summary .summary-item .summary-value {
+	padding: 4px 0 0;
+	color: var(--itr-title);
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 26px;
+	text-align: left;
+}
+#page-query-report .report-summary .summary-item .summary-value :is(div, span) {
+	text-align: left !important;
+}
+#page-query-report .report-summary .summary-item .summary-value.green {
+	color: var(--itr-green);
+}
+#page-query-report .report-summary .summary-item .summary-value.red {
+	color: var(--itr-red);
+}
+#page-query-report .report-summary .summary-item .summary-value.blue {
+	color: var(--itr-blue);
+}
+#page-query-report .report-summary .summary-separator {
+	display: flex;
+	flex: none;
+	align-items: center;
+	margin: 0;
+}
+#page-query-report .report-summary .summary-separator .summary-value {
+	margin: 0;
+	border-color: var(--itr-line);
+	font-size: 14px;
+}
+#page-query-report .report-summary .summary-separator + .summary-item {
+	padding-left: 20px;
+}
+
+/* the table */
+#page-query-report .report-wrapper .datatable {
+	--dt-border-color: var(--itr-line);
+	margin-left: 0;
+	border-radius: 7px;
+	font-size: 12px;
+}
+#page-query-report .report-wrapper .datatable .dt-cell {
+	color: var(--itr-text) !important;
+}
+#page-query-report .report-wrapper .datatable .dt-cell__content {
+	padding: 0 8px;
+	font-size: 12px;
+	line-height: 26px;
+}
+#page-query-report .report-wrapper .datatable .dt-cell__content a {
+	color: inherit;
+}
+#page-query-report .report-wrapper .datatable .dt-cell__content a:hover {
+	color: var(--itr-blue);
+}
+#page-query-report .report-wrapper .datatable .dt-header :is(.dt-row-header, .dt-cell--header, .dt-cell--header .dt-cell__content) {
+	background-color: var(--itr-head);
+}
+#page-query-report .report-wrapper .datatable .dt-header .dt-cell--header {
+	color: var(--itr-head-text) !important;
+}
+#page-query-report .report-wrapper .datatable .dt-header .dt-cell--header .dt-cell__content {
+	padding-right: 8px;
+	font-weight: 650;
+}
+#page-query-report .report-wrapper .datatable .dt-header .dt-dropdown__toggle {
+	background-color: var(--itr-head);
+}
+#page-query-report .report-wrapper .datatable .dt-row-filter .dt-cell__content {
+	padding: 1px 4px;
+}
+#page-query-report .report-wrapper .datatable .dt-row-filter .dt-filter.dt-input {
+	display: block;
+	height: 22px;
+	padding: 0 8px;
+	border: 1px solid var(--itr-line);
+	border-radius: 4px;
+	background: var(--itr-chip);
+	font-size: 11px;
+	line-height: 20px;
+}
+#page-query-report .report-wrapper .datatable .dt-row-filter .dt-filter.dt-input::placeholder {
+	color: #8593a5;
+	opacity: 1;
+}
+#page-query-report .report-wrapper.itr-serial .datatable .dt-row-filter .dt-cell--col-0 .dt-filter {
+	visibility: hidden;
+}
+/* the row numbers: whole, however many */
+#page-query-report .report-wrapper.itr-serial .datatable .dt-scrollable .dt-cell__content--col-0 {
+	padding: 0;
+	color: var(--itr-muted);
+	font-size: 11px;
+	text-align: center;
+}
+#page-query-report .report-wrapper .datatable .dt-scrollable .dt-row:hover > .dt-cell {
+	background-color: var(--itr-hover);
+}
+
+/* (Frappe: 35px, taller than its cells) */
+#page-query-report .report-wrapper .datatable .dt-row:not(.itr-blank) {
+	height: auto;
+}
+
+/* a tree: its arrows */
+#page-query-report .report-wrapper .datatable .dt-tree-node__toggle svg {
+	width: 13px;
+	height: 13px;
+	stroke: var(--itr-muted);
+}
+
+/* groups, totals, results, empty rows (after the hover: they keep their colour) */
+#page-query-report .report-wrapper .datatable .dt-scrollable .itr-group > .dt-cell {
+	background-color: var(--itr-group);
+}
+#page-query-report .report-wrapper .datatable .dt-scrollable .itr-total > .dt-cell {
+	background-color: var(--itr-total);
+}
+#page-query-report .report-wrapper .datatable .dt-scrollable .itr-grand > .dt-cell,
+#page-query-report .report-wrapper .datatable .dt-footer .dt-row > .dt-cell {
+	background-color: var(--itr-grand);
+}
+#page-query-report .report-wrapper .datatable :is(.itr-group, .itr-total, .itr-grand, .dt-footer .dt-row) .dt-cell__content,
+#page-query-report .report-wrapper .datatable :is(.itr-group, .itr-total, .itr-grand) .dt-cell__content--col-0 {
+	color: var(--itr-title) !important;
+	font-weight: 650;
+}
+#page-query-report .report-wrapper .datatable .dt-row.itr-blank {
+	height: 8px;
+}
+#page-query-report .report-wrapper .datatable .dt-row.itr-blank > .dt-cell {
+	height: 8px !important;
+	border-right-color: transparent;
+	background-color: var(--itr-card);
+}
+#page-query-report .report-wrapper .datatable .dt-row.itr-blank > .dt-cell:first-child {
+	border-left-color: transparent;
+}
+#page-query-report .report-wrapper .datatable .dt-row.itr-blank > .dt-cell > * {
+	display: none;
+}
+#page-query-report .report-wrapper .datatable .itr-result .dt-cell__content :is(span, a) {
+	font-weight: 500 !important;
+}
+#page-query-report .report-wrapper .datatable .dt-cell.itr-minus .dt-cell__content,
+#page-query-report .report-wrapper .datatable .dt-cell.itr-minus .dt-cell__content * {
+	color: var(--itr-red) !important;
+}
+#page-query-report .report-wrapper .datatable .dt-cell.itr-plus .dt-cell__content,
+#page-query-report .report-wrapper .datatable .dt-cell.itr-plus .dt-cell__content * {
+	color: var(--itr-green) !important;
+}
+
+/* the footer */
+#page-query-report .report-wrapper {
+	padding-top: 12px;
+	padding-bottom: 10px;
+}
+#page-query-report .report-footer {
+	padding: 0 15px 12px;
+	border-top: 0;
+}
+#page-query-report .report-footer .tree-footer {
+	margin-bottom: 12px;
+	padding: 0;
+}
+#page-query-report .report-footer .tree-footer .input-group {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 6px;
+}
+#page-query-report .report-footer .tree-footer .input-group > * {
+	margin: 0;
+}
+#page-query-report .report-footer .tree-footer #tree-level {
+	flex: none;
+	width: 48px;
+	height: 30px;
+	border: 1px solid var(--itr-line) !important;
+	border-radius: 6px !important;
+	background: var(--itr-chip);
+	font-size: 12px;
+}
+#page-query-report .report-footer .tree-footer .btn {
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 6px !important;
+}
+#page-query-report .report-footer .tree-footer .btn[style*="display: none"] {
+	display: none !important;
+}
+#page-query-report .itr-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	color: var(--itr-muted);
+	font-size: 11px;
+	line-height: 18px;
+}
+#page-query-report .itr-when {
+	margin-left: auto;
+}
+#page-query-report .itr-when i {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: #c2701c;
+	vertical-align: middle;
+}
+
+@media (max-width: 767px) {
+	#page-query-report .page-form.itr-form {
+		flex-wrap: wrap;
+	}
+	#page-query-report .itr-filters {
+		flex-basis: 100%;
+	}
+	/* from the left edge: the buttons stand there */
+	#page-query-report .itr-side {
+		position: relative;
+	}
+	#page-query-report .itr-menu {
+		position: static;
+	}
+	#page-query-report .itr-panel {
+		right: auto;
+		left: 0;
+	}
+	#page-query-report .itr-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	#page-query-report .report-summary .summary-item {
+		flex: 0 0 50%;
+		min-width: 0;
+		padding: 2px 10px 2px 0;
+		border-left: 0 !important;
+	}
+	#page-query-report .report-summary .summary-separator {
+		display: none;
+	}
+	#page-query-report .report-summary .summary-label {
+		white-space: normal;
+	}
+	/* (a menu whose name is hidden here: its choices are under the three dots) */
+	#page-query-report .page-actions .custom-btn-group > .btn-default {
+		display: none;
+	}
+	#page-query-report .report-summary .summary-item .summary-value {
+		font-size: 15px;
+	}
+}
+
+/* ours: the Budget Variance's "From" / "To" in front of its years (otobitz_budget.css): the dash between them says it */
+#page-query-report .itr-join .link-field::before {
+	display: none !important;
+}
+#page-query-report .itr-filters .itr-join > .frappe-control[data-fieldname$="fiscal_year"] input {
+	padding-right: 6px !important;
+	padding-left: 6px !important;
+}
+/* (a pill whole: its own padding is room enough) */
+#page-query-report .report-wrapper .datatable .dt-cell__content:has(.indicator-pill) {
+	padding-right: 4px;
+	padding-left: 4px;
+	text-overflow: clip;
+}
+/* (in one line also after a report without figures: jQuery shows it as a block then) */
+#page-query-report .report-summary:not(:empty, [style*="display: none"]) {
+	display: flex !important;
+}

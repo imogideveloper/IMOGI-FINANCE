@@ -97,6 +97,8 @@
 			this.check_filter_area = undefined;
 			this._at_check_area_placeholder = false;
 		}
+		// (another report opened: the last one's figures do not stay above it when it has none of its own)
+		this.$summary?.empty().hide();
 		const result = setup_filters.apply(this, arguments);
 		if (!this.check_filter_area) {
 			this.check_filter_area = $();

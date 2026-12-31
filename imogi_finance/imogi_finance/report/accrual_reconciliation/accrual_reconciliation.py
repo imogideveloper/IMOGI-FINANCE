@@ -22,7 +22,7 @@ def execute(filters=None):
 		{"label": _("General Ledger"), "fieldname": "ledger", "fieldtype": "Currency", "width": 145},
 		{"label": _("Outside Register"), "fieldname": "outside", "fieldtype": "Currency", "width": 145},
 		{"label": _("Difference"), "fieldname": "difference", "fieldtype": "Currency", "width": 120},
-		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
+		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "hidden": 1},
 	]
 	if not filters.company:
 		return columns, []
@@ -30,6 +30,8 @@ def execute(filters=None):
 	rows = []
 	for account in accounts_of(filters.company, filters.accrued_account):
 		rows += reconcile(filters.company, account, as_of, cint(filters.outside_register))
+	# (a column only when an account has anything there; what does not match is said by its Difference, in red)
+	next(column for column in columns if column["fieldname"] == "outside")["hidden"] = cint(not any(flt(row.get("outside")) for row in rows))
 	return columns, rows, None, None, summary([row for row in rows if not row["indent"]], filters.company)
 
 
@@ -39,12 +41,13 @@ def summary(accounts, company):
 	difference = total("difference")
 	# (one account's difference is not made up for by another's)
 	wrong = any(row["status"] == "Unmatched" for row in accounts)
-	return [
+	cards = [
 		{"label": _("General Ledger"), "value": total("ledger"), "datatype": "Currency", "currency": currency, "indicator": "Blue"},
 		{"label": _("Accrual Register"), "value": total("outstanding"), "datatype": "Currency", "currency": currency, "indicator": "Blue"},
 		{"label": _("Outside Register"), "value": total("outside"), "datatype": "Currency", "currency": currency},
 		{"label": _("Difference"), "value": difference, "datatype": "Currency", "currency": currency, "indicator": "Red" if wrong else "Green"},
 	]
+	return [card for card in cards if card["value"] or card["label"] != _("Outside Register")]
 
 
 def accounts_of(company, account=None):

@@ -131,6 +131,12 @@ CUSTOM_FIELDS = {
 		# the accrual it recognised (accrual.make_journal)
 		{"fieldname": "accrual_register", "label": "Accrual Register", "fieldtype": "Link", "options": "Accrual Register",
 			"read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "deferred_voucher", "depends_on": "accrual_register"},
+		# the money of an unknown sender it books (customer_guarantee.make_journal)
+		{"fieldname": "cg_register", "label": "CG Register", "fieldtype": "Link", "options": "CG Register",
+			"read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "accrual_register", "depends_on": "cg_register"},
+		# ... and that gives it where it belongs (cg_special.make_journal)
+		{"fieldname": "cg_clearing", "label": "CG Clearing", "fieldtype": "Link", "options": "CG Clearing",
+			"read_only": 1, "no_copy": 1, "search_index": 1, "insert_after": "cg_register", "depends_on": "cg_clearing"},
 	],
 	# a line billing what was accrued: the accrual it settles (accrual.py), as an Expense Request's line
 	"Purchase Invoice Item": [
@@ -187,6 +193,9 @@ CUSTOM_FIELDS = {
 		# the Transfer Application it pays a beneficiary of (transfer_application.py)
 		{"fieldname": "transfer_application", "label": "Transfer Application", "fieldtype": "Link", "options": "Transfer Application",
 			"insert_after": "branch", "read_only": 1, "no_copy": 1, "depends_on": "transfer_application", "in_standard_filter": 1},
+		# the money of an unknown sender given its owner (cg_clearing.make_payment)
+		{"fieldname": "cg_clearing", "label": "CG Clearing", "fieldtype": "Link", "options": "CG Clearing",
+			"insert_after": "transfer_application", "read_only": 1, "no_copy": 1, "search_index": 1, "depends_on": "cg_clearing"},
 	],
 	"Bank Statement Import": [
 		{"fieldname": "statement_from", "label": "Period From", "fieldtype": "Date", "insert_after": "bank",

@@ -47,6 +47,8 @@ frappe.ui.form.on("Administrative Payment Voucher", {
 	},
 
 	refresh(frm) {
+		// (a refund of a Customer Guarantee: its clearing follows this one, not shown as it was)
+		if (frm.doc.cg_clearing) frappe.model.clear_doc("CG Clearing", frm.doc.cg_clearing);
 		imf_number_title(frm, frm.doc.reason);
 		imf_party_name(frm);
 		imf_approval_steps(frm);

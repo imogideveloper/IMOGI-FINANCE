@@ -1,0 +1,771 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 15:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "main_section",
+  "cg_register",
+  "clearing_type",
+  "customer",
+  "customer_receipt",
+  "sales_order",
+  "target_account",
+  "cost_center",
+  "existing_transfer",
+  "transfer_out",
+  "paid_from",
+  "recipient_name",
+  "recipient_bank",
+  "recipient_account_no",
+  "header_column",
+  "status",
+  "posting_date",
+  "sender_name",
+  "bank_description",
+  "reason_section",
+  "reason",
+  "reason_column",
+  "evidence",
+  "duplicate_section",
+  "duplicate_of",
+  "duplicate_column",
+  "proceed_reason",
+  "invoices_section",
+  "invoices",
+  "deductions_section",
+  "deductions",
+  "balance_section",
+  "available_amount",
+  "allocated_total",
+  "deduction_total",
+  "balance_column",
+  "clearing_amount",
+  "remaining_amount",
+  "approval_tab",
+  "approval_setting",
+  "current_level",
+  "approval_steps_section",
+  "approval_steps",
+  "level_1_section",
+  "level_1_user",
+  "level_1_column",
+  "level_1_approved_on",
+  "level_2_section",
+  "level_2_user",
+  "level_2_column",
+  "level_2_approved_on",
+  "level_3_section",
+  "level_3_user",
+  "level_3_column",
+  "level_3_approved_on",
+  "rejection_section",
+  "rejected_by",
+  "rejected_on",
+  "rejection_column",
+  "rejection_reason",
+  "accounting_tab",
+  "accounts_section",
+  "payment_entry",
+  "payment_voucher",
+  "journal_entry",
+  "cg_account",
+  "accounts_column",
+  "receivable_account",
+  "branch",
+  "company",
+  "reversal_section",
+  "reversal_journal",
+  "reversal_date",
+  "reversal_column",
+  "reversal_reason",
+  "currency",
+  "has_receipt",
+  "amended_from",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break",
+   "label": "CG Clearing Information"
+  },
+  {
+   "fieldname": "cg_register",
+   "fieldtype": "Link",
+   "label": "CG Register",
+   "options": "CG Register",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Uang masuk yang mau diselesaikan. Hanya yang masih ada sisanya yang muncul."
+  },
+  {
+   "fieldname": "clearing_type",
+   "fieldtype": "Select",
+   "label": "Clearing Type",
+   "options": "Invoice\nCustomer Advance\nOther Receipt\nInternal Transfer\nRefund",
+   "default": "Invoice",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Invoice: bayar invoice yang sudah ada. Customer Advance: jadi uang muka. Other Receipt: bukan dari customer, misalnya bunga. Internal Transfer: ternyata uang sendiri dari rekening lain. Refund: uangnya dikembalikan."
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Pemilik uangnya",
+   "depends_on": "eval:['Invoice', 'Customer Advance'].includes(doc.clearing_type)",
+   "mandatory_depends_on": "eval:['Invoice', 'Customer Advance'].includes(doc.clearing_type)"
+  },
+  {
+   "fieldname": "customer_receipt",
+   "fieldtype": "Link",
+   "label": "Customer Receipt",
+   "options": "Customer Receipt",
+   "depends_on": "eval:doc.has_receipt",
+   "description": "Customer ini punya kuitansi yang belum lunas, jadi pembayarannya lewat kuitansi itu"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "depends_on": "eval:doc.clearing_type == 'Customer Advance'",
+   "description": "Kalau uang mukanya untuk pesanan tertentu. Boleh kosong."
+  },
+  {
+   "fieldname": "target_account",
+   "fieldtype": "Link",
+   "label": "Target Account",
+   "options": "Account",
+   "depends_on": "eval:doc.clearing_type == 'Other Receipt'",
+   "mandatory_depends_on": "eval:doc.clearing_type == 'Other Receipt'",
+   "description": "Uang ini sebenarnya masuk akun apa. Pilihannya diatur di CG Settings, bagian Allowed Accounts."
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "description": "Cost center untuk jurnalnya",
+   "depends_on": "eval:doc.clearing_type == 'Other Receipt'"
+  },
+  {
+   "fieldname": "existing_transfer",
+   "fieldtype": "Link",
+   "label": "Existing Transfer",
+   "options": "Payment Entry",
+   "depends_on": "eval:doc.clearing_type == 'Internal Transfer'",
+   "search_index": 1,
+   "description": "Payment Entry Internal Transfer yang sudah mencatat uang ini. Kalau belum dicatat, kosongkan dan isi Transfer Out."
+  },
+  {
+   "fieldname": "transfer_out",
+   "fieldtype": "Link",
+   "label": "Transfer Out",
+   "options": "Bank Transaction",
+   "depends_on": "eval:doc.clearing_type == 'Internal Transfer'",
+   "search_index": 1,
+   "description": "Mutasi uang keluar di rekening asal. Isi ini hanya kalau transfernya belum dicatat."
+  },
+  {
+   "fieldname": "paid_from",
+   "fieldtype": "Link",
+   "label": "Paid From",
+   "options": "Account",
+   "depends_on": "eval:doc.clearing_type == 'Refund'",
+   "mandatory_depends_on": "eval:doc.clearing_type == 'Refund'",
+   "description": "Rekening yang dipakai untuk mengembalikan uang"
+  },
+  {
+   "fieldname": "recipient_name",
+   "fieldtype": "Data",
+   "label": "Recipient Name",
+   "depends_on": "eval:doc.clearing_type == 'Refund'",
+   "mandatory_depends_on": "eval:doc.clearing_type == 'Refund'",
+   "description": "Nama pemilik rekening tujuan refund"
+  },
+  {
+   "fieldname": "recipient_bank",
+   "fieldtype": "Data",
+   "label": "Recipient Bank",
+   "depends_on": "eval:doc.clearing_type == 'Refund'",
+   "mandatory_depends_on": "eval:doc.clearing_type == 'Refund'",
+   "description": "Bank tujuan refund"
+  },
+  {
+   "fieldname": "recipient_account_no",
+   "fieldtype": "Data",
+   "label": "Recipient Account No",
+   "depends_on": "eval:doc.clearing_type == 'Refund'",
+   "mandatory_depends_on": "eval:doc.clearing_type == 'Refund'",
+   "description": "Nomor rekening tujuan refund. Cek lagi sebelum Submit."
+  },
+  {
+   "fieldname": "header_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nWaiting for Payment\nPosted\nRejected\nReversed\nCancelled",
+   "default": "Draft",
+   "no_copy": 1,
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "description": "Posted: sudah masuk pembukuan. Waiting for Payment: voucher refundnya belum diposting. Reversed: sudah dibalik karena periodenya tertutup.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "default": "Today",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "description": "Tanggal pencocokan di pembukuan"
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Sender Name",
+   "description": "Nama pengirim di mutasi bank",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_description",
+   "fieldtype": "Small Text",
+   "label": "Bank Description",
+   "description": "Keterangan mutasi dari bank",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason_section",
+   "fieldtype": "Section Break",
+   "label": "Reason",
+   "depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)",
+   "mandatory_depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)",
+   "max_height": "76px",
+   "description": "Kenapa uangnya diselesaikan dengan cara ini. Penyetuju membaca ini."
+  },
+  {
+   "fieldname": "reason_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Attach",
+   "label": "Evidence",
+   "depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)",
+   "mandatory_depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)",
+   "description": "Buktinya, misalnya surat permintaan refund atau rekening koran"
+  },
+  {
+   "fieldname": "duplicate_section",
+   "fieldtype": "Section Break",
+   "label": "Possible Match",
+   "depends_on": "duplicate_of"
+  },
+  {
+   "fieldname": "duplicate_of",
+   "fieldtype": "Link",
+   "label": "Same Payment",
+   "options": "Payment Entry",
+   "no_copy": 1,
+   "description": "Pembayaran customer ini dengan nilai yang sama, belum dicocokkan ke bank",
+   "read_only": 1
+  },
+  {
+   "fieldname": "duplicate_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "proceed_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason to Continue",
+   "no_copy": 1,
+   "max_height": "76px",
+   "description": "Wajib diisi kalau pembayaran di sebelah kiri memang bukan uang yang sama"
+  },
+  {
+   "fieldname": "invoices_section",
+   "fieldtype": "Section Break",
+   "label": "Invoices",
+   "depends_on": "eval:doc.clearing_type == 'Invoice'"
+  },
+  {
+   "fieldname": "invoices",
+   "fieldtype": "Table",
+   "label": "Invoices",
+   "options": "CG Clearing Invoice"
+  },
+  {
+   "fieldname": "deductions_section",
+   "fieldtype": "Section Break",
+   "label": "Deductions",
+   "depends_on": "eval:doc.clearing_type == 'Invoice'"
+  },
+  {
+   "fieldname": "deductions",
+   "fieldtype": "Table",
+   "label": "Deductions",
+   "options": "CG Clearing Deduction"
+  },
+  {
+   "fieldname": "balance_section",
+   "fieldtype": "Section Break",
+   "label": "Balance Details"
+  },
+  {
+   "fieldname": "available_amount",
+   "fieldtype": "Currency",
+   "label": "Available Balance",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "no_copy": 1,
+   "description": "Sisa uang di CG yang belum dipakai clearing lain",
+   "read_only": 1
+  },
+  {
+   "fieldname": "allocated_total",
+   "fieldtype": "Currency",
+   "label": "Total Allocated",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "depends_on": "eval:doc.clearing_type == 'Invoice'",
+   "description": "Total yang dibayarkan ke invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deduction_total",
+   "fieldtype": "Currency",
+   "label": "Total Deductions",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "depends_on": "eval:doc.clearing_type == 'Invoice'",
+   "description": "Total potongan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "balance_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "clearing_amount",
+   "fieldtype": "Currency",
+   "label": "Clearing Amount",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "read_only_depends_on": "eval:['Invoice', 'Internal Transfer'].includes(doc.clearing_type)",
+   "description": "Uang CG yang dipakai. Untuk invoice dihitung sendiri: total dialokasikan dikurangi potongan. Internal Transfer selalu seluruhnya."
+  },
+  {
+   "fieldname": "remaining_amount",
+   "fieldtype": "Currency",
+   "label": "Remaining Balance",
+   "options": "Company:company:default_currency",
+   "default": "0",
+   "no_copy": 1,
+   "description": "Sisa uang di CG setelah clearing ini",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_tab",
+   "fieldtype": "Tab Break",
+   "label": "Approval",
+   "depends_on": "eval:['Other Receipt', 'Internal Transfer'].includes(doc.clearing_type)"
+  },
+  {
+   "fieldname": "approval_setting",
+   "fieldtype": "Link",
+   "label": "Approval Setting",
+   "options": "Approval Setting",
+   "hidden": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_level",
+   "fieldtype": "Int",
+   "label": "Waiting For Level",
+   "hidden": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "approval_steps",
+   "fieldtype": "HTML",
+   "label": "Approval Steps"
+  },
+  {
+   "fieldname": "level_1_section",
+   "fieldtype": "Section Break",
+   "label": "Level 1",
+   "hidden": 1,
+   "depends_on": "level_1_user"
+  },
+  {
+   "fieldname": "level_1_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_1_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_1_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_2_section",
+   "fieldtype": "Section Break",
+   "label": "Level 2",
+   "hidden": 1,
+   "depends_on": "level_2_user"
+  },
+  {
+   "fieldname": "level_2_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_2_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_2_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_3_section",
+   "fieldtype": "Section Break",
+   "label": "Level 3",
+   "hidden": 1,
+   "depends_on": "level_3_user"
+  },
+  {
+   "fieldname": "level_3_user",
+   "fieldtype": "Link",
+   "label": "Approver",
+   "options": "User",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "level_3_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_3_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejection_section",
+   "fieldtype": "Section Break",
+   "label": "Rejection",
+   "hidden": 1,
+   "depends_on": "rejected_by"
+  },
+  {
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "options": "User",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejection_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "accounting_tab",
+   "fieldtype": "Tab Break",
+   "label": "Accounting"
+  },
+  {
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "fieldname": "payment_entry",
+   "fieldtype": "Link",
+   "label": "Payment Entry",
+   "options": "Payment Entry",
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Pembayaran yang dibuat otomatis saat Submit",
+   "read_only": 1,
+   "depends_on": "eval:['Invoice', 'Customer Advance'].includes(doc.clearing_type)"
+  },
+  {
+   "fieldname": "payment_voucher",
+   "fieldtype": "Link",
+   "label": "Payment Voucher",
+   "options": "Administrative Payment Voucher",
+   "no_copy": 1,
+   "search_index": 1,
+   "depends_on": "eval:doc.clearing_type == 'Refund'",
+   "description": "Voucher refund yang dibuat otomatis saat Submit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "no_copy": 1,
+   "search_index": 1,
+   "depends_on": "eval:['Other Receipt', 'Internal Transfer', 'Refund'].includes(doc.clearing_type)",
+   "description": "Jurnal clearing ini, dibuat otomatis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cg_account",
+   "fieldtype": "Link",
+   "label": "CG Account",
+   "options": "Account",
+   "description": "Akun penampung yang dikurangi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accounts_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "receivable_account",
+   "fieldtype": "Link",
+   "label": "Receivable Account",
+   "options": "Account",
+   "description": "Akun piutang customer yang dilunasi",
+   "read_only": 1,
+   "depends_on": "eval:['Invoice', 'Customer Advance'].includes(doc.clearing_type)"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "in_standard_filter": 1,
+   "description": "Cabang pembayarannya, mengikuti invoice atau cost center-nya. Bisa dipilih untuk Customer Advance.",
+   "read_only_depends_on": "eval:doc.clearing_type != 'Customer Advance'"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "description": "Mengikuti CG-nya",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_section",
+   "fieldtype": "Section Break",
+   "label": "Reversal",
+   "depends_on": "reversal_date"
+  },
+  {
+   "fieldname": "reversal_journal",
+   "fieldtype": "Link",
+   "label": "Reversal Journal",
+   "options": "Journal Entry",
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Jurnal pembaliknya",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_date",
+   "fieldtype": "Date",
+   "label": "Reversal Date",
+   "no_copy": 1,
+   "description": "Tanggal dibalik. Uangnya kembali ke CG sejak tanggal ini.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reversal_reason",
+   "fieldtype": "Small Text",
+   "label": "Reversal Reason",
+   "no_copy": 1,
+   "description": "Alasan dibalik",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "has_receipt",
+   "fieldtype": "Check",
+   "label": "Has Receipt",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "CG Clearing",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 21:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "CG Clearing",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Expense Approver",
+   "read": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "autoname": "CGC-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "sort_field": "creation",
+ "search_fields": "customer,cg_register,posting_date"
+}

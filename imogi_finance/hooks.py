@@ -57,7 +57,7 @@ def _asset(path, kind="js"):
 # file not carrying the stamp. An edit to it reached nobody who had already opened the desk once --
 # the page kept its old CSS through every ordinary navigation, so a change looked like it had simply
 # not been deployed.
-app_include_css = _asset("imogi_finance.bundle.css", "css")
+app_include_css = [_asset("imogi_finance.bundle.css", "css"), _asset("report_modern.css", "css")]
 
 
 app_include_js = [
@@ -74,13 +74,16 @@ app_include_js = [
 	_asset("report_chart_toggle.js"),
 	_asset("report_fit_width.js"),
 	_asset("report_view_fit.js"),
-	_asset("report_filter_layout.js"),
+	# (every query report in one design, in place of report_filter_layout.js: user 2026-12-31, as on the Imogi Transport site)
+	_asset("report_modern.js"),
 	_asset("desktop_type_to_search.js"),
 	_asset("form_sidebar_menu.js"),
 	_asset("form_header.js"),
+	_asset("form_number.js"),
 	_asset("form_title_room.js"),
 	_asset("form_tabs_overflow.js"),
 	_asset("image_view_cards.js"),
+	_asset("link_told.js"),
 	_asset("form_utils.js"),
 	_asset("form_smart_buttons.js"),
 	_asset("data_exporter_fluent.js"),
@@ -159,6 +162,8 @@ doctype_js = {
 	"Budget Control Settings": "public/js/budget_control_matrix.js",
 	"Additional Budget Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
 	"Accrual Release Request": ["public/js/approval_steps.js"],
+	"CG Register": "public/js/document_view.js",
+	"CG Clearing": ["public/js/document_view.js", "public/js/approval_steps.js"],
 	"Budget Reclass Request": ["public/js/budget_request.js", "public/js/approval_steps.js"],
 	"Purchase Invoice": ["public/js/document_view.js", "public/js/tax_invoice_tab.js", "public/js/purchase_invoice.js", "public/js/deferred_expense.js", "public/js/accrual_match.js", "public/js/imf_layout.js"],
 	"Sales Invoice": ["public/js/tax_invoice_tab.js", "public/js/customer_receipt_button.js"],
@@ -296,6 +301,8 @@ jinja = {
 # a payment voucher's deferred lines: the months ended expensed (Purchase Invoices': ERPNext's own monthly run)
 scheduler_events = {
 	"monthly_long": ["imogi_finance.deferred_expense.book_due_months"],
+	# (money of an unknown sender waiting too long)
+	"daily": ["imogi_finance.cg_special.remind"],
 }
 
 # scheduler_events = {
@@ -359,6 +366,9 @@ override_whitelisted_methods = {
 	"erpnext.selling.page.point_of_sale.point_of_sale.get_items": "imogi_finance.pos_variant.get_items",
 	# Export Data: a child table nobody picked a column from stops padding the file with blank rows
 	"frappe.core.doctype.data_import.data_import.download_template": "imogi_finance.data_export.download_template",
+	# a Link field's list: date, amount, whose it is beside each document (link_told.py; Frappe's own search, told)
+	"frappe.desk.search.search_link": "imogi_finance.link_told.search_link",
+	"frappe.desk.search.search_widget": "imogi_finance.link_told.search_widget",
 }
 #
 # each overriding function accepts a `data` argument;
@@ -515,6 +525,8 @@ doc_events = {
 		"on_update_after_submit": ["imogi_finance.tax_invoice_check.sync_upload", "imogi_finance.payment_state.recompute_for_invoice"],
 	},
 	"Sales Invoice": {
+		# (what of it was paid from a Customer Guarantee, for its totals)
+		"onload": "imogi_finance.cg_clearing.invoice_onload",
 		"on_cancel": [
 			"imogi_finance.tax_invoice_check.sync_upload",
 			"imogi_finance.pos_bom_stock.reverse_bom_stock",
@@ -605,7 +617,11 @@ doc_events = {
 		"on_update_after_submit": "imogi_finance.payment_state.recompute_for_payment_entry",
 	},
 	# a statement's withdrawal matched with a Transfer Application's payment (Transfer Application Settings)
-	"Bank Transaction": {"on_submit": "imogi_finance.transfer_application.match_bank_transaction"},
+	"Bank Transaction": {
+		"on_submit": "imogi_finance.transfer_application.match_bank_transaction",
+		# (money received from a sender not known: Create > Customer Guarantee)
+		"onload": "imogi_finance.customer_guarantee.transaction_onload",
+	},
 }
 
 

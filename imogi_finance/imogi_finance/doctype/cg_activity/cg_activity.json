@@ -1,0 +1,168 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "activity_section",
+  "activity_date",
+  "cg_register",
+  "activity",
+  "amount",
+  "outstanding_amount",
+  "activity_column",
+  "sender_name",
+  "cg_clearing",
+  "user",
+  "note",
+  "company"
+ ],
+ "fields": [
+  {
+   "fieldname": "activity_section",
+   "fieldtype": "Section Break",
+   "label": "CG Activity Information"
+  },
+  {
+   "fieldname": "activity_date",
+   "fieldtype": "Datetime",
+   "label": "Date",
+   "read_only": 1,
+   "description": "Kapan kejadiannya",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cg_register",
+   "fieldtype": "Link",
+   "label": "CG Register",
+   "options": "CG Register",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "CG yang bersangkutan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity",
+   "fieldtype": "Select",
+   "label": "Activity",
+   "options": "Received\nRequested\nCleared\nRejected\nClearing Cancelled\nClearing Reversed\nCG Cancelled\nCG Reversed\nReminder",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Apa yang terjadi"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Nilai yang bergerak di kejadian ini",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "label": "Outstanding After",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Sisa CG sesudah kejadian ini",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Sender Name",
+   "read_only": 1,
+   "description": "Nama pengirim dari bank"
+  },
+  {
+   "fieldname": "cg_clearing",
+   "fieldtype": "Link",
+   "label": "CG Clearing",
+   "options": "CG Clearing",
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "description": "Clearing yang menyebabkannya, kalau ada",
+   "read_only": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Siapa yang melakukannya",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1,
+   "description": "Tujuan uangnya, atau alasannya",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "description": "Perusahaan pemilik CG ini"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "CG Activity",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "CGA-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "sort_field": "activity_date",
+ "in_create": 1
+}

@@ -34,7 +34,9 @@ TRANSFER = "Transfer Application"
 ACCOUNT_RULES = (EXPENSE, PAYMENT)
 # an Accrual Release Request (accrual.py): one line, every release, by its amount
 RELEASE = "Accrual Release Request"
-SINGLE_LINE = (PURCHASE, BUDGET, TRANSFER, RELEASE)
+# a CG Clearing that is no customer's payment (cg_special.py): one line, every one, by its amount
+CG = "CG Clearing"
+SINGLE_LINE = (PURCHASE, BUDGET, TRANSFER, RELEASE, CG)
 
 
 def get_setting(cost_center, applies_to=EXPENSE):
@@ -129,7 +131,7 @@ def levels_for(line, amount):
 
 
 # documents whose own status says the approval (the others, ERPNext's status theirs: approval_status)
-OWN_STATUS = ("Expense Request", "Administrative Payment Voucher", "Additional Budget Request", "Budget Reclass Request", "Transfer Application", "Accrual Release Request")
+OWN_STATUS = ("Expense Request", "Administrative Payment Voucher", "Additional Budget Request", "Budget Reclass Request", "Transfer Application", "Accrual Release Request", "CG Clearing")
 
 
 def status_field(doc):

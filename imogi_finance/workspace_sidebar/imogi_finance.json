@@ -431,10 +431,98 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 1,
-   "label": "Deferred Expense",
+   "label": "Customer Guarantee",
    "show_arrow": 0,
    "type": "Section Break",
    "idx": 34
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "inbox",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Register",
+   "link_to": "CG Register",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 35
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "list-checks",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Clearing",
+   "link_to": "CG Clearing",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 36
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "hourglass",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Aging",
+   "link_to": "CG Aging",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 37
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "scale",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Reconciliation",
+   "link_to": "CG Reconciliation",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 38
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "history",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Activity",
+   "link_to": "CG Activity",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 39
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "settings",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "CG Settings",
+   "link_to": "CG Settings",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link",
+   "idx": 40
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 1,
+   "label": "Deferred Expense",
+   "show_arrow": 0,
+   "type": "Section Break",
+   "idx": 41
   },
   {
    "child": 1,
@@ -447,7 +535,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 35
+   "idx": 42
   },
   {
    "child": 1,
@@ -460,7 +548,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 36
+   "idx": 43
   },
   {
    "child": 0,
@@ -470,7 +558,7 @@
    "label": "Cash & Bank",
    "show_arrow": 0,
    "type": "Section Break",
-   "idx": 37
+   "idx": 44
   },
   {
    "child": 1,
@@ -483,7 +571,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 38
+   "idx": 45
   },
   {
    "child": 1,
@@ -496,7 +584,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 39
+   "idx": 46
   },
   {
    "child": 1,
@@ -509,7 +597,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 40,
+   "idx": 47,
    "route_options": null
   },
   {
@@ -523,7 +611,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 41
+   "idx": 48
   },
   {
    "child": 1,
@@ -536,7 +624,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 42
+   "idx": 49
   },
   {
    "child": 1,
@@ -549,7 +637,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 43
+   "idx": 50
   },
   {
    "child": 1,
@@ -562,7 +650,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 44
+   "idx": 51
   },
   {
    "child": 1,
@@ -575,7 +663,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 45
+   "idx": 52
   },
   {
    "child": 0,
@@ -585,7 +673,7 @@
    "label": "Billing & Collection",
    "show_arrow": 0,
    "type": "Section Break",
-   "idx": 46
+   "idx": 53
   },
   {
    "child": 1,
@@ -598,7 +686,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 47
+   "idx": 54
   },
   {
    "child": 1,
@@ -611,7 +699,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 48
+   "idx": 55
   },
   {
    "child": 1,
@@ -624,7 +712,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 49
+   "idx": 56
   },
   {
    "child": 1,
@@ -637,7 +725,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 50
+   "idx": 57
   },
   {
    "child": 1,
@@ -650,7 +738,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 51
+   "idx": 58
   },
   {
    "child": 0,
@@ -660,7 +748,7 @@
    "label": "Tax & Compliance",
    "show_arrow": 0,
    "type": "Section Break",
-   "idx": 52
+   "idx": 59
   },
   {
    "child": 1,
@@ -673,7 +761,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 53
+   "idx": 60
   },
   {
    "child": 1,
@@ -686,7 +774,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 54
+   "idx": 61
   },
   {
    "child": 1,
@@ -699,7 +787,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 55
+   "idx": 62
   },
   {
    "child": 1,
@@ -712,7 +800,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 56
+   "idx": 63
   },
   {
    "child": 1,
@@ -725,7 +813,7 @@
    "link_type": "Report",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 57
+   "idx": 64
   },
   {
    "child": 1,
@@ -738,7 +826,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 58
+   "idx": 65
   },
   {
    "child": 1,
@@ -751,7 +839,7 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 59
+   "idx": 66
   },
   {
    "child": 1,
@@ -764,10 +852,10 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link",
-   "idx": 60
+   "idx": 67
   }
  ],
- "modified": "2026-12-29 20:00:00.000000",
+ "modified": "2026-12-31 15:30:00.000000",
  "modified_by": "Administrator",
  "module": "Imogi Finance",
  "name": "Imogi Finance",

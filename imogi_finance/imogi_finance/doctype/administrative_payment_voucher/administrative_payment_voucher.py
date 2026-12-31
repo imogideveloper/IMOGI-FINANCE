@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_first_day, now_datetime
 
-from imogi_finance import accrual, approval, budget_control
+from imogi_finance import accrual, approval, budget_control, cg_special
 
 # who posts an approved voucher (makes its Journal Entry)
 from imogi_finance.imogi_finance.doctype.payment_voucher_settings.payment_voucher_settings import posting_roles
@@ -153,6 +153,7 @@ class AdministrativePaymentVoucher(Document):
 	def reject(self, reason: str):
 		approval.reject(self, reason)
 		accrual.drop_reservation(self)
+		cg_special.voucher_rejected(self)
 
 	@frappe.whitelist()
 	def post(self, posting_date: str | None = None):
@@ -171,6 +172,8 @@ class AdministrativePaymentVoucher(Document):
 		journal.submit()
 		self.db_set({"journal_entry": journal.name, "status": "Posted", "posted_by": frappe.session.user, "posted_on": now_datetime()})
 		accrual.finalize(self, booked_by=journal.name)
+		# (a refund of a Customer Guarantee: its clearing posted with it)
+		cg_special.voucher_posted(self)
 		self.add_comment("Info", _("Posted: Journal Entry {0}").format(journal.name))
 		self.notify_update()
 		return journal.name
@@ -228,3 +231,4 @@ def journal_entry_cancelled(doc, method=None):
 	frappe.db.set_value("Administrative Payment Voucher", voucher, {"status": "Approved", "journal_entry": None})
 	# what it settled outstanding again, still reserved for the voucher
 	accrual.restore(frappe.get_doc("Administrative Payment Voucher", voucher))
+	cg_special.voucher_unposted(frappe.get_doc("Administrative Payment Voucher", voucher))

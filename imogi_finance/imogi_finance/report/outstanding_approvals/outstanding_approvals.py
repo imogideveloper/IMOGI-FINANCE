@@ -24,6 +24,7 @@ KINDS = {
 	"Purchase Order": {"amount": "grand_total", "title": "supplier_name", "by": "owner", "cost_center": "cost_center"},
 	"Transfer Application": {"amount": "total", "title": "purpose", "by": "requested_by", "cost_center": "cost_center"},
 	"Accrual Release Request": {"amount": "release_amount", "title": "reason", "details": "explanation", "by": "requested_by", "cost_center": "cost_center"},
+	"CG Clearing": {"amount": "clearing_amount", "title": "clearing_type", "details": "reason", "by": "owner", "cost_center": "cost_center"},
 }
 MANAGERS = ("Accounts Manager", "System Manager")
 ALL = "All Approvers"

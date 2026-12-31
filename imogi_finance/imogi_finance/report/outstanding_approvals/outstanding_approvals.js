@@ -18,6 +18,7 @@ const IMF_OA_KINDS = {
 	"Internal Charge": "Charge",
 	"Transfer Application": "Transfer",
 	"Accrual Release Request": "Release",
+	"CG Clearing": "CG",
 };
 
 frappe.query_reports["Outstanding Approvals"] = {
@@ -29,7 +30,7 @@ frappe.query_reports["Outstanding Approvals"] = {
 			fieldtype: "Select",
 			options: [
 				{ value: "", label: __("All Documents") },
-				...["Expense Request", "Administrative Payment Voucher", "Additional Budget Request", "Budget Reclass Request", "Request for Quotation", "Purchase Order", "Expense Claim", "Internal Charge", "Transfer Application", "Accrual Release Request"].map(
+				...["Expense Request", "Administrative Payment Voucher", "Additional Budget Request", "Budget Reclass Request", "Request for Quotation", "Purchase Order", "Expense Claim", "Internal Charge", "Transfer Application", "Accrual Release Request", "CG Clearing"].map(
 					(doctype) => ({ value: doctype, label: __(doctype) })
 				),
 			],

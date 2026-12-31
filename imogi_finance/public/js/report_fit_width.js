@@ -17,7 +17,7 @@
 	QueryReport.prototype._imf_fit_width = true;
 
 	const MIN_SLACK = 8; // a few pixels are not worth redrawing for
-	const BODY_PADDING = 12; // the 10px setBodyStyle adds to the row, plus the table border
+	const BODY_PADDING = 2; // the table's border (the body never wider than the table: report_modern.js)
 	const CHROME = ["_rowIndex", "_checkbox"];
 
 	function fit_width(report) {
@@ -36,9 +36,8 @@
 			0
 		);
 
-		// a vertical scrollbar eats into the room the table has to draw in, and setBodyStyle then sizes
-		// .dt-scrollable to the row plus 10px of its own. Filling the page without allowing for both would
-		// only trade the blank strip on the right for a horizontal scrollbar under the table.
+		// a vertical scrollbar eats into the room the table has to draw in. Filling the page without allowing
+		// for it would only trade the blank strip on the right for a horizontal scrollbar under the table.
 		const body = report.$report.find(".dt-scrollable").get(0);
 		const scrollbar = body && body.scrollHeight > body.clientHeight ? body.offsetWidth - body.clientWidth : 0;
 		const slack = Math.floor(report.$report.width() - used - scrollbar - BODY_PADDING);
@@ -63,6 +62,15 @@
 			datatable.datamanager.updateColumn(col.colIndex, { width: col._imf_base + share });
 		});
 		apply(datatable);
+
+		// the cells' borders take fractions of a pixel each: more columns, more of them. What is over comes off the last
+		const row = body && body.querySelector(".dt-row");
+		const over = row ? Math.ceil(row.getBoundingClientRect().width - body.getBoundingClientRect().width + scrollbar) : 0;
+		if (over > 0 && over < 40) {
+			const last = flexible[flexible.length - 1];
+			datatable.datamanager.updateColumn(last.colIndex, { width: cint(last.width) - over });
+			apply(datatable);
+		}
 	}
 
 	// the sequence frappe-datatable itself runs after a column is dragged wider (columnmanager.js): the

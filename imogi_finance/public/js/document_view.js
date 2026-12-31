@@ -3,7 +3,8 @@
 
 // the Currency fields of these doctypes (and their lines) rounded, without ",00"
 window.imf_whole_rupiah = (() => {
-	const doctypes = new Set();
+	// (kept with the formatter: this file runs again with each doctype that loads it, and only the first one's were rounded)
+	const doctypes = (frappe.form.formatters._imf_whole_doctypes ??= new Set());
 	return (...names) => {
 		names.forEach((name) => doctypes.add(name));
 		if (frappe.form.formatters._imf_whole) return;
@@ -30,4 +31,24 @@ window.imf_number_title = (frm, detail) => {
 			crumb.title = detail ? `${frm.doc.name} · ${detail}` : frm.doc.name;
 		}
 	}, 0);
+};
+
+// a Customer Guarantee or its clearing on a closed day: Reverse where Cancel is (cg_special.py)
+window.imf_cg_reverse = (frm) => {
+	if (!frappe.perm.has_perm(frm.doctype, 0, "cancel", frm.doc)) return;
+	const ask = () =>
+		frappe.prompt(
+			{
+				fieldname: "reason",
+				fieldtype: "Small Text",
+				label: __("Reason"),
+				description: __("Tanggal dokumen ini sudah ditutup, jadi koreksinya dicatat dengan jurnal pembalik hari ini."),
+				reqd: 1,
+			},
+			({ reason }) => frm.call("reverse", { reason }).then(() => frm.reload_doc()),
+			__("Reverse {0}", [frm.doc.name]),
+			__("Reverse")
+		);
+	// (after Frappe's own, which puts Cancel there)
+	setTimeout(() => frm.doc.name === cur_frm?.doc?.name && frm.page.set_secondary_action(__("Reverse"), ask), 0);
 };

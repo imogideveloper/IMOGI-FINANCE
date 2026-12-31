@@ -59,6 +59,7 @@
   "rejection_reason",
   "posting_section",
   "journal_entry",
+  "cg_clearing",
   "accrual_journal",
   "posting_column",
   "posted_by",
@@ -445,6 +446,16 @@
    "allow_on_submit": 1
   },
   {
+   "fieldname": "cg_clearing",
+   "fieldtype": "Link",
+   "label": "CG Clearing",
+   "options": "CG Clearing",
+   "no_copy": 1,
+   "search_index": 1,
+   "depends_on": "cg_clearing",
+   "read_only": 1
+  },
+  {
    "fieldname": "accrual_journal",
    "fieldtype": "Link",
    "label": "Accrual Reversal",
@@ -493,7 +504,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-29 20:00:00.000000",
+ "modified": "2026-12-31 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Imogi Finance",
  "name": "Administrative Payment Voucher",

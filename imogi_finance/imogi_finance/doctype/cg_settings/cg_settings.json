@@ -1,0 +1,142 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "settings_section",
+  "company",
+  "enabled",
+  "settings_column",
+  "cg_account",
+  "default_responsible",
+  "aging_alert_days",
+  "refund_reason",
+  "accounts_section",
+  "allowed_accounts"
+ ],
+ "fields": [
+  {
+   "fieldname": "settings_section",
+   "fieldtype": "Section Break",
+   "label": "CG Settings Information"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "description": "Perusahaan yang memakai pengaturan ini"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Customer Guarantee",
+   "default": "0",
+   "description": "Mati: CG baru tidak bisa dibuat. Yang sudah ada tetap aman."
+  },
+  {
+   "fieldname": "settings_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cg_account",
+   "fieldtype": "Link",
+   "label": "CG Account",
+   "options": "Account",
+   "mandatory_depends_on": "eval:doc.enabled",
+   "description": "Akun utang lancar penampung uang yang belum dikenal. Tipe akunnya bukan Payable atau Receivable.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "default_responsible",
+   "fieldtype": "Link",
+   "label": "Default Responsible",
+   "options": "User",
+   "description": "Yang otomatis bertugas menelusuri setiap CG baru. Boleh kosong."
+  },
+  {
+   "fieldname": "aging_alert_days",
+   "fieldtype": "Int",
+   "label": "Aging Alert (Days)",
+   "default": "14",
+   "non_negative": 1,
+   "description": "CG yang terbuka lebih dari sekian hari ditandai merah dan diingatkan lewat lonceng, diulang tiap 7 hari. Isi 0 kalau tidak perlu."
+  },
+  {
+   "fieldname": "refund_reason",
+   "fieldtype": "Link",
+   "label": "Refund Reason",
+   "options": "Payment Voucher Reason",
+   "description": "Alasan yang dipakai di Payment Voucher untuk refund",
+   "hidden": 1
+  },
+  {
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Allowed Accounts"
+  },
+  {
+   "fieldname": "allowed_accounts",
+   "fieldtype": "Table",
+   "label": "Allowed Accounts",
+   "options": "CG Settings Account"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Imogi Finance",
+ "name": "CG Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:company",
+ "naming_rule": "By fieldname",
+ "sort_field": "creation"
+}
